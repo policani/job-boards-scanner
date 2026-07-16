@@ -24,7 +24,15 @@ The app can fetch postings from public job-board endpoints for:
 - Ashby
 - SmartRecruiters
 - Recruitee
-- Himalayas, when its public search endpoint is available
+- Workable
+- Breezy HR
+- BambooHR
+- Personio
+- Remotive (remote-job aggregator; scans many companies by keyword)
+- Arbeitnow (remote-job board aggregator; scans many companies)
+- The Muse (aggregator; scans many companies by role category)
+- Jobicy (remote-job aggregator; scans many companies)
+- Himalayas, when its public endpoint is reachable from the browser
 
 It also creates helper links for sources that should not be treated as direct fetch targets:
 
