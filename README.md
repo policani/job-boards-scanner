@@ -83,6 +83,12 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 
 Current ship-readiness check: after fixing the Lever response parser, a full default-source parser check returned `437` working sources, `34` expected unavailable/link-only sources, and `0` raw run errors.
 
+## Employer expansion validated on October 10, 2026
+
+Added 12 verified employers from Huntr's hidden-job-market list, including Epoch AI, SpruceID, MetaLab, IDMWORKS, Skylight and Truss. In live Edge tests of the added sources, each copy fetched 91 postings with zero source issues or raw run errors. Saved-settings migration, search rendering and CSV export also passed. This check covers the 12 additions, not the entire default source catalog.
+
+See [source-assessment.md](source-assessment.md) for the complete employer list, exclusions, test settings, results and tested file hashes.
+
 ## Responsible Use
 
 This project is intended for personal job-search triage against public job-posting data. It is closer to a public job-board API client than a traditional webpage scraper because it uses public or documented posting endpoints where available.
