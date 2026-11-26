@@ -39,7 +39,11 @@ It also creates helper links for sources that should not be treated as direct fe
 - Workday is link-only in this build.
 - LinkedIn, Indeed, HiringCafe, and Google are search links only. The app does not scrape those sites.
 
-The best use case is a curated target-company search: add companies you care about, run a scan, then review the ranked results and source-health diagnostics.
+The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog takes roughly 15 to 20 minutes. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
+
+## Source Catalog
+
+Most default employer boards were identified from the LastRound AI ATS Company Directory (August 2026), licensed under CC BY 4.0: https://lastroundai.com/blog/salary-transparency-study-2026. Each board was checked against the employer's own public job board and kept only if it had US postings or a US office at the time of the check. Boards that are temporarily down or empty stay listed.
 
 ## What It Does
 
@@ -82,7 +86,7 @@ Current ship-readiness check: after fixing the Lever response parser, a full def
 
 ## Updates
 
-**November 26, 2026.** Search and Configuration are now separate tabs, and the page always opens on Search. A new **Working hours I can cover** setting (Pacific, Mountain, Central, Eastern) screens out roles that explicitly require working hours in a time zone you uncheck. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed. Saved source lists drop those retired entries on the next load.
+**November 26, 2026.** The default catalog grew from about 600 to about 6,800 employer boards with US postings (see Source Catalog). Search and Configuration are now separate tabs, and the page always opens on Search. A new **Working hours I can cover** setting (Pacific, Mountain, Central, Eastern) screens out roles that explicitly require working hours in a time zone you uncheck. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed. Saved source lists drop those retired entries on the next load.
 
 **November 24, 2026.** Added Workable, Breezy HR, BambooHR and Personio feeds, and more employer boards. Ashby structured country and work-model fields now supply missing location evidence. Workable can use an explicit US-remote title when its feed omits a work model. Hybrid delivery methods and residency wording no longer imply office attendance. Saved searches and custom sources merge with new defaults.
 
