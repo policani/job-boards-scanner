@@ -24,7 +24,15 @@ The app can fetch postings from public job-board endpoints for:
 - Ashby
 - SmartRecruiters
 - Recruitee
+- Workable
+- Breezy HR
+- BambooHR
+- Personio
 - Himalayas, when its public search endpoint is available
+- Remotive (remote-job aggregator; scans many companies by keyword)
+- Arbeitnow (remote-job board aggregator; scans many companies)
+- The Muse (aggregator; scans many companies by role category)
+- Jobicy (remote-job aggregator; scans many companies)
 
 It also creates helper links for sources that should not be treated as direct fetch targets:
 
@@ -36,6 +44,7 @@ The best use case is a curated target-company search: add companies you care abo
 ## What It Does
 
 - Filters by posting age, work arrangement, country, metro area, selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
+- Salary: a posted range is suppressed only when its maximum is below the selected minimum; a range that reaches or exceeds the minimum passes. Postings without a salary are kept unless a posted range is required.
 - Routes jobs into Main Candidates, Review Queue, and screened-out diagnostics.
 - Shows which sources worked, which were unavailable, and which are link-only.
 - Exports Main and Review results to CSV.
@@ -43,12 +52,11 @@ The best use case is a curated target-company search: add companies you care abo
 
 ## How To Use
 
-1. Open `job-boards-scanner.html` in a modern desktop browser.
-2. Add title keywords, evidence keywords, exclusions, and source lines.
-3. Choose posting age, location, work arrangement, selected salary amount, and whether to require a posted salary range.
-4. Click **Run Search**.
-5. Review Main Candidates and Review Queue.
-6. Export CSV if you want to work the list elsewhere.
+1. Open `job-boards-scanner.html` in a modern desktop browser. It opens on the **Search** view.
+2. Open the **Configuration** tab to set posting age, location, work arrangement, salary minimum, title keywords, evidence keywords, exclusions, and the source list. Add at least one title keyword; the scanner will not run without one. Settings save automatically in your browser, and the line under the title summarizes them.
+3. Click **Run Search**. The scanner switches to the Search view and shows progress.
+4. Review Main Candidates and Review Queue.
+5. Export CSV if you want to work the list elsewhere.
 
 Source format examples:
 
@@ -71,6 +79,18 @@ Those expected issues do not invalidate the roles fetched from working sources.
 Raw run errors are different. They usually mean the app hit an unhandled response shape or bug. A public release should show zero raw run errors in a representative scan.
 
 Current ship-readiness check: after fixing the Lever response parser, a full default-source parser check returned `437` working sources, `34` expected unavailable/link-only sources, and `0` raw run errors.
+
+## Updates
+
+**November 26, 2026.** Search and Configuration are now separate tabs, and the page always opens on Search. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed.
+
+**November 24, 2026.** Added Workable, Breezy HR, BambooHR and Personio feeds, and more employer boards. Ashby structured country and work-model fields now supply missing location evidence. Workable can use an explicit US-remote title when its feed omits a work model. Hybrid delivery methods and residency wording no longer imply office attendance. Saved searches and custom sources merge with new defaults.
+
+**October 27, 2026.** US searches now require a US location or an explicit statement that the role can be performed remotely from the US or worldwide. An empty location, a bare "Remote" label, "North America" alone, a US office address in the description, and US work-authorization boilerplate do not establish US hiring eligibility. Explicit foreign locations, foreign residency requirements, and US hiring exclusions are screened out with a reason in the Run Report.
+
+The **Exclude roles requiring non-US working hours** option defaults on. It checks explicit requirements involving named foreign business hours or time zones; occasional overseas meetings or global-office lists alone do not trigger it. It is a conservative text screen, not confirmation of employer eligibility or working hours.
+
+**October 10, 2026.** Added verified employers from Huntr's hidden-job-market list, including Epoch AI, SpruceID, MetaLab, IDMWORKS, Skylight and Truss.
 
 ## Responsible Use
 
