@@ -43,7 +43,7 @@ The best use case is a curated target-company search: add companies you care abo
 
 ## What It Does
 
-- Filters by posting age, work arrangement, country, metro area, selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
+- Filters by posting age, work arrangement, country, metro area, US working-hours time zone, selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
 - Salary: a posted range is suppressed only when its maximum is below the selected minimum; a range that reaches or exceeds the minimum passes. Postings without a salary are kept unless a posted range is required.
 - Routes jobs into Main Candidates, Review Queue, and screened-out diagnostics.
 - Shows which sources worked, which were unavailable, and which are link-only.
@@ -82,7 +82,7 @@ Current ship-readiness check: after fixing the Lever response parser, a full def
 
 ## Updates
 
-**November 26, 2026.** Search and Configuration are now separate tabs, and the page always opens on Search. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed.
+**November 26, 2026.** Search and Configuration are now separate tabs, and the page always opens on Search. A new **Working hours I can cover** setting (Pacific, Mountain, Central, Eastern) screens out roles that explicitly require working hours in a time zone you uncheck. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed. Saved source lists drop those retired entries on the next load.
 
 **November 24, 2026.** Added Workable, Breezy HR, BambooHR and Personio feeds, and more employer boards. Ashby structured country and work-model fields now supply missing location evidence. Workable can use an explicit US-remote title when its feed omits a work model. Hybrid delivery methods and residency wording no longer imply office attendance. Saved searches and custom sources merge with new defaults.
 

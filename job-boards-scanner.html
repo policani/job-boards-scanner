@@ -122,6 +122,7 @@
     color:var(--ink);
   }
   .check-option input { width:auto; margin:0; }
+  .tz-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-bottom:4px; }
   .location-grid {
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -335,6 +336,7 @@
     .stats { grid-template-columns:repeat(2,1fr); }
     .report-grid { grid-template-columns:repeat(2,1fr); }
     .check-grid, .location-grid { grid-template-columns:1fr; }
+    .tz-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .source-row { flex-wrap:wrap; overflow-wrap:anywhere; }
     .source-row span:last-child { text-align:left; }
@@ -421,6 +423,14 @@
         <textarea id="metroCities" placeholder="Seattle&#10;Everett&#10;Bellevue"></textarea>
       </div>
       <div class="hint">US searches require a US location or explicit US/worldwide hiring eligibility. A bare "Remote" label is not enough. Check each posting for state restrictions. Metro areas use editable city lists.</div>
+      <label>Working hours I can cover (US time zones)</label>
+      <div class="check-grid tz-grid">
+        <label class="check-option"><input type="checkbox" id="tzPacific" checked> Pacific</label>
+        <label class="check-option"><input type="checkbox" id="tzMountain" checked> Mountain</label>
+        <label class="check-option"><input type="checkbox" id="tzCentral" checked> Central</label>
+        <label class="check-option"><input type="checkbox" id="tzEastern" checked> Eastern</label>
+      </div>
+      <div class="hint">Uncheck a time zone to screen out roles that explicitly require working its hours, such as "must work Eastern Time hours." Roles that name no time zone, or also allow a checked one, stay in.</div>
       <label class="check-option" style="margin-top:8px"><input type="checkbox" id="excludeNonUsHours" checked> Exclude roles requiring non-US working hours</label>
       <div class="hint">Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</div>
 
@@ -651,12 +661,81 @@ const DEFAULT_SOURCE_LIST = [
   "themuse|role-category-discovery",
   "jobicy|remote-board"
 ];
+// Former default sources (employer moved boards, was acquired, or was listed twice).
+// They are removed from saved source lists on load. Maintained with the catalog.
+const RETIRED_DEFAULT_SOURCES = [
+  "ashby|salesloft",
+  "greenhouse|amplitude",
+  "lever|docebo",
+  "lever|freshworks",
+  "smartrecruiters|Veeva",
+  "lever|orum",
+  "ashby|airtable",
+  "lever|plaid",
+  "smartrecruiters|SnapLogic",
+  "ashby|project44",
+  "smartrecruiters|Project44",
+  "smartrecruiters|Coupa",
+  "smartrecruiters|NICE",
+  "smartrecruiters|Anaplan",
+  "smartrecruiters|Celigo",
+  "smartrecruiters|Ivalua",
+  "smartrecruiters|Loadsmart",
+  "smartrecruiters|Samsara",
+  "smartrecruiters|Flexport",
+  "smartrecruiters|FourKites",
+  "greenhouse|webflow",
+  "ashby|mercury",
+  "lever|secureframe",
+  "greenhouse|iterable",
+  "smartrecruiters|Verint",
+  "lever|canva",
+  "greenhouse|sisense",
+  "greenhouse|apollo",
+  "smartrecruiters|Prophix",
+  "smartrecruiters|Recurly",
+  "greenhouse|pleo",
+  "greenhouse|kayak",
+  "greenhouse|7shifts",
+  "greenhouse|philo",
+  "greenhouse|runpod",
+  "ashby|mistral",
+  "greenhouse|marqeta",
+  "ashby|wiz",
+  "lever|kraken",
+  "ashby|boomi",
+  "smartrecruiters|Boomi",
+  "greenhouse|skyscanner",
+  "greenhouse|bridgeu",
+  "ashby|talkdesk",
+  "greenhouse|echodyneinternships",
+  "lever|clari",
+  "greenhouse|dbtlabsinc",
+  "ashby|qualified",
+  "lever|workramp",
+  "ashby|loom",
+  "smartrecruiters|TaxJar",
+  "smartrecruiters|Talend",
+  "smartrecruiters|MuleSoft",
+  "smartrecruiters|AdaptiveInsights",
+  "smartrecruiters|Chargify",
+  "smartrecruiters|Tagetik",
+  "smartrecruiters|Documentum",
+  "smartrecruiters|Proactis",
+  "smartrecruiters|Coyote",
+  "smartrecruiters|Medidata",
+  "smartrecruiters|Determine",
+];
 const RUN_DEFAULTS = {
   ageDays: "1",
   locRemote: true,
   locHybrid: false,
   locOnsite: false,
   excludeNonUsHours: true,
+  tzPacific: true,
+  tzMountain: true,
+  tzCentral: true,
+  tzEastern: true,
   countryPreset: "United States",
   customCountry: "",
   metroPreset: "",
@@ -869,6 +948,7 @@ function currentLocationSettings() {
     },
     locationCountry: country,
     excludeNonUsHours: $("excludeNonUsHours").checked,
+    usTimeZones: US_TIME_ZONES.filter(z => $(z.id).checked).map(z => z.key),
     metroPreset,
     metroCities
   };
@@ -989,7 +1069,8 @@ function loadCriteria(reset = false) {
     // Merge in any newly-added default sources (e.g. aggregators, new companies)
     // so a saved list still picks up sources added in newer versions of the app.
     const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
-    const merged = lines.map(x => String(x || "").trim()).filter(Boolean);
+    const retired = new Set(RETIRED_DEFAULT_SOURCES.map(x => x.toLowerCase()));
+    const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(x.toLowerCase()));
     const seen = new Set(merged);
     for (const line of DEFAULT_SOURCE_LIST) {
       if (!seen.has(line)) { seen.add(line); merged.push(line); }
@@ -1281,8 +1362,39 @@ function hasRequiredNonUsHours(text) {
       /\b(?:business|working|office|core) hours\s+(?:are )?required\b/i.test(clause);
   });
 }
+// US time zones a posting explicitly requires working hours in. Abbreviations are
+// case-sensitive; bare MT and CT are left out because they are also state codes.
+const US_TIME_ZONES = [
+  { key: "pacific", id: "tzPacific", name: "Pacific", abbr: /\b(?:PST|PDT|PT)\b/, word: /\bPacific (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i },
+  { key: "mountain", id: "tzMountain", name: "Mountain", abbr: /\b(?:MST|MDT)\b/, word: /\bMountain (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i },
+  { key: "central", id: "tzCentral", name: "Central", abbr: /\b(?:CST|CDT)\b/, word: /\bCentral (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i },
+  { key: "eastern", id: "tzEastern", name: "Eastern", abbr: /\b(?:EST|EDT|ET)\b/, word: /\bEastern (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i }
+];
+function requiredUsTimeZones(text) {
+  const found = new Set();
+  String(text || "").split(/[.!?;\n]+/).forEach(clause => {
+    const zones = US_TIME_ZONES.filter(z => z.abbr.test(clause) || z.word.test(clause));
+    if (!zones.length) return;
+    if (/\b(?:occasional(?:ly)?|optional|preferred|a plus|flexible|any (?:US )?time ?zone|all (?:US )?time ?zones)\b|\b(?:not required|no requirement|do not require)\b/i.test(clause)) return;
+    const required = /\b(?:must|required|requirement|expected to|needs? to)\b.{0,100}\b(?:work|working|hours|overlap|align|availability|available|time ?zones?|based|located|reside)\b/i.test(clause) ||
+      /\b(?:work|working|business|office|core) (?:hours|schedule)\b/i.test(clause) ||
+      /\b(?:located|based|reside|open to candidates) in\b.{0,40}\btime ?zones?\b/i.test(clause);
+    if (required) zones.forEach(z => found.add(z.key));
+  });
+  return found;
+}
+function timeZoneScreenReason(job, settings) {
+  const allowed = settings.usTimeZones;
+  if (!Array.isArray(allowed) || allowed.length === US_TIME_ZONES.length) return "";
+  const required = requiredUsTimeZones(job.body);
+  if (!required.size || [...required].some(z => allowed.includes(z))) return "";
+  const names = US_TIME_ZONES.filter(z => required.has(z.key)).map(z => z.name).join("/");
+  return `requires ${names} time zone working hours`;
+}
 function locationScreenReason(job, settings) {
   if (settings.excludeNonUsHours !== false && hasRequiredNonUsHours(job.body)) return "required non-US working hours";
+  const zoneReason = timeZoneScreenReason(job, settings);
+  if (zoneReason) return zoneReason;
   if (isUnitedStatesCountry(settings.locationCountry)) return usEligibilityReason(job);
   return "";
 }
@@ -2336,6 +2448,8 @@ function updateConfigSummary() {
   parts.push(work.length ? work.join(", ") : "No work arrangement selected");
   const country = $("countryPreset").value === "custom" ? $("customCountry").value.trim() : $("countryPreset").value;
   parts.push(country || "Any country");
+  const zones = US_TIME_ZONES.filter(z => $(z.id).checked);
+  if (zones.length < US_TIME_ZONES.length) parts.push(zones.length ? `${zones.map(z => z.name).join("/")} hours` : "No US time zone selected");
   const metro = $("metroPreset");
   if (metro.value) parts.push(metro.options[metro.selectedIndex]?.text || metro.value);
   const floor = $("compFloor");
