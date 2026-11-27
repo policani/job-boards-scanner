@@ -4,6 +4,10 @@ Job Boards Scanner is a local, single-file tool for job seekers who want to scan
 
 It runs in your browser, pulls public job postings from supported employer job-board systems, filters them against your search criteria, and exports a review list to CSV. There is no account, no backend, no API key, and no hosted database.
 
+[![Job Boards Scanner mid-scan: a live view of parallel connections beside the run log, run totals, and ranked Main Candidates](https://policani.net/assets/job-boards-scanner-screenshot.webp)](https://policani.net/job-boards-scanner.html)
+
+Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
+
 ## Who It Is For
 
 - Job seekers tracking specific roles across many target companies.
@@ -39,7 +43,7 @@ It also creates helper links for sources that should not be treated as direct fe
 - Workday is link-only in this build.
 - LinkedIn, Indeed, HiringCafe, and Google are search links only. The app does not scrape those sites.
 
-The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog takes roughly 15 to 20 minutes. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
+The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog can take 20 minutes or more, depending on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
 
 ## Source Catalog
 
@@ -47,7 +51,7 @@ Most default employer boards were identified from the LastRound AI ATS Company D
 
 ## What It Does
 
-- Filters by posting age, work arrangement, country, metro area, US working-hours time zone, selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
+- Filters by posting age, work arrangement, country, metro area, required working hours (US time zones), selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
 - Salary: a posted range is suppressed only when its maximum is below the selected minimum; a range that reaches or exceeds the minimum passes. Postings without a salary are kept unless a posted range is required.
 - Routes jobs into Main Candidates, Review Queue, and screened-out diagnostics.
 - Shows which sources worked, which were unavailable, and which are link-only.
@@ -63,7 +67,7 @@ Most default employer boards were identified from the LastRound AI ATS Company D
    - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
-3. Click **Run Search**. The scanner switches to the Search view and shows progress. If a required setting is missing, it opens Configuration at that setting instead.
+3. Click **Run Search**. The scanner switches to the Search view, where a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere.
 
@@ -87,7 +91,7 @@ Those expected issues do not invalidate the roles fetched from working sources.
 
 Raw run errors are different. They usually mean the app hit an unhandled response shape or bug. A public release should show zero raw run errors in a representative scan.
 
-Current ship-readiness check: after fixing the Lever response parser, a full default-source parser check returned `437` working sources, `34` expected unavailable/link-only sources, and `0` raw run errors.
+Board check (November 27, 2026): of the 6,815 employer boards in the default catalog, 6,709 had postings, 48 were empty, and 58 were not found. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
 
