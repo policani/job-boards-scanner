@@ -57,8 +57,13 @@ Most default employer boards were identified from the LastRound AI ATS Company D
 ## How To Use
 
 1. Open `job-boards-scanner.html` in a modern desktop browser. It opens on the **Search** view.
-2. Open the **Configuration** tab to set posting age, location, work arrangement, salary minimum, title keywords, evidence keywords, exclusions, and the source list. Add at least one title keyword; the scanner will not run without one. Settings save automatically in your browser, and the line under the title summarizes them.
-3. Click **Run Search**. The scanner switches to the Search view and shows progress.
+2. Open the **Configuration** tab. Settings are grouped by what they do to a job:
+   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one.
+   - **Hard stops**, **Where & when**, and **Salary** (screen out jobs): excluded titles and phrases, posting age, work arrangement, country, metro area, working hours, and salary minimum.
+   - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
+
+   Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
+3. Click **Run Search**. The scanner switches to the Search view and shows progress. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere.
 
@@ -85,6 +90,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Current ship-readiness check: after fixing the Lever response parser, a full default-source parser check returned `437` working sources, `34` expected unavailable/link-only sources, and `0` raw run errors.
 
 ## Updates
+
+**November 26, 2026 (Configuration).** The Configuration tab is reorganized into five sections grouped by what each setting does: Role match scores jobs; Hard stops, Where & when, and Salary screen jobs out; Sources sets where to look. Keyword lists are now entry chips, longer guidance sits under each section's **How this works**, and the source list and metro city lists collapse to a summary with **Edit list**. Inline messages flag settings that would block a run or screen out every job. Sources you delete from the default list now stay deleted after a reload, and **Restore default list** brings them back. **Reset all settings** now asks for confirmation. Saved settings from earlier versions load unchanged, and job scoring is unchanged.
 
 **November 26, 2026.** The default catalog grew from about 600 to about 6,800 employer boards with US postings (see Source Catalog). Search and Configuration are now separate tabs, and the page always opens on Search. A new **Working hours I can cover** setting (Pacific, Mountain, Central, Eastern) screens out roles that explicitly require working hours in a time zone you uncheck. The public build ships with no keywords and no salary minimum, so every setting is yours to choose. The source catalog was cleaned up: employers that moved to a different job-board system now point to their current board, boards for companies that were acquired were removed or replaced with the acquirer's board, and duplicate entries for the same employer were removed. Saved source lists drop those retired entries on the next load.
 
