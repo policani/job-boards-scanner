@@ -524,14 +524,14 @@
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
       </div>
-      <p class="cfg-section-line">A job must pass every setting here. Within Work arrangement and Hours, any checked option can match.</p>
+      <p class="cfg-section-line">A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match.</p>
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
           <p>One day is the daily scan; use seven days when the window needs backfill.</p>
           <p>The Remote-US preset, in one click: 14-day window, US remote only, clears the metro filter, and turns off "Only show jobs with a posted salary range" (keeps your salary minimum).</p>
           <p>US searches require a US location or explicit US/worldwide hiring eligibility. A bare "Remote" label is not enough. Check each posting for state restrictions. Metro areas use editable city lists.</p>
-          <p>Uncheck a time zone to screen out roles that explicitly require working its hours, such as "must work Eastern Time hours." Roles that name no time zone, or also allow a checked one, stay in.</p>
+          <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
           <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
         </div>
       </details>
@@ -598,8 +598,8 @@
           <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
         </fieldset>
         <fieldset class="cfg-field">
-          <legend class="cfg-label">Hours I can cover (US time zones)</legend>
-          <p class="cfg-lead" id="hours-help">Uncheck a time zone to remove jobs that require working its hours. Jobs that name no time zone stay in.</p>
+          <legend class="cfg-label">Required working hours (US time zones)</legend>
+          <p class="cfg-lead" id="hours-help">This is not a location filter. Keep checked every time zone whose hours you can work; unchecking one removes jobs whose description requires its hours. Most postings state no hours, so they stay in wherever the job is.</p>
           <div class="cfg-toggles cfg-toggles-hours">
             <label class="cfg-toggle"><input type="checkbox" id="tzPacific" checked aria-describedby="hours-help"> Pacific</label>
             <label class="cfg-toggle"><input type="checkbox" id="tzMountain" checked aria-describedby="hours-help"> Mountain</label>
@@ -2188,14 +2188,24 @@ const US_TIME_ZONES = [
   { key: "central", id: "tzCentral", name: "Central", abbr: /\b(?:CST|CDT)\b/, word: /\bCentral (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i },
   { key: "eastern", id: "tzEastern", name: "Eastern", abbr: /\b(?:EST|EDT|ET)\b/, word: /\bEastern (?:standard |daylight )?(?:time|hours|business hours|time ?zone)\b/i }
 ];
+// A list of zone names sharing one noun: "Eastern or Central time zone",
+// "Pacific, Mountain, and Central time".
+const US_ZONE_LIST_RX = /\b(?:Pacific|Mountain|Central|Eastern)(?:\s*(?:,|\/|&|\bor\b|\band\b)\s*(?:(?:or|and)\s+)?(?:Pacific|Mountain|Central|Eastern))+\s+(?:standard |daylight )?(?:time|hours|business hours|time ?zones?)\b/gi;
+// A clock range tied to a zone: "9-5 ET", "8:00 AM - 5:00 PM EST", "9am to 6pm Pacific".
+const US_ZONE_HOURS_RANGE_RX = /\b\d{1,2}(?::\d{2})?\s*(?:[aApP]\.?[mM]\.?)?\s*(?:-|–|—|to|until)\s*\d{1,2}(?::\d{2})?\s*(?:[aApP]\.?[mM]\.?)?\s*(?:PST|PDT|PT|MST|MDT|CST|CDT|EST|EDT|ET|Pacific|Mountain|Central|Eastern)\b/;
 function requiredUsTimeZones(text) {
   const found = new Set();
   String(text || "").split(/[.!?;\n]+/).forEach(clause => {
-    const zones = US_TIME_ZONES.filter(z => z.abbr.test(clause) || z.word.test(clause));
+    const range = clause.match(US_ZONE_HOURS_RANGE_RX);
+    const hoursRange = range && (/[aApP]\.?[mM]\b|:\d{2}/.test(range[0]) || /\b(?:hours|schedule|shift|work|working|available|availability|overlap)\b/i.test(clause)) ? range[0] : "";
+    const listed = (clause.match(US_ZONE_LIST_RX) || []).join(" ") + " " + hoursRange.replace(/^.*?(\w+)$/, "$1");
+    const zones = US_TIME_ZONES.filter(z => z.abbr.test(clause) || z.word.test(clause) || new RegExp(`\\b${z.name}\\b`, "i").test(listed));
     if (!zones.length) return;
     if (/\b(?:occasional(?:ly)?|optional|preferred|a plus|flexible|any (?:US )?time ?zone|all (?:US )?time ?zones)\b|\b(?:not required|no requirement|do not require)\b/i.test(clause)) return;
     const required = /\b(?:must|required|requirement|expected to|needs? to)\b.{0,100}\b(?:work|working|hours|overlap|align|availability|available|time ?zones?|based|located|reside)\b/i.test(clause) ||
       /\b(?:work|working|business|office|core) (?:hours|schedule)\b/i.test(clause) ||
+      /\bhours\s*:/i.test(clause) ||
+      Boolean(hoursRange) ||
       /\b(?:located|based|reside|open to candidates) in\b.{0,40}\btime ?zones?\b/i.test(clause);
     if (required) zones.forEach(z => found.add(z.key));
   });
@@ -3266,8 +3276,8 @@ function updateConfigSummary() {
   parts.push(work.length ? work.join(", ") : "No work arrangement selected");
   const country = $("countryPreset").value === "custom" ? $("customCountry").value.trim() : $("countryPreset").value;
   parts.push(country || "Any country");
-  const zones = US_TIME_ZONES.filter(z => $(z.id).checked);
-  if (zones.length < US_TIME_ZONES.length) parts.push(zones.length ? `${zones.map(z => z.name).join("/")} hours` : "No US time zone selected");
+  const blockedZones = US_TIME_ZONES.filter(z => !$(z.id).checked);
+  if (blockedZones.length) parts.push(blockedZones.length === US_TIME_ZONES.length ? "Excludes jobs requiring US time-zone hours" : `Excludes ${blockedZones.map(z => z.name).join("/")}-hours jobs`);
   const metro = $("metroPreset");
   if (metro.value) parts.push(metro.options[metro.selectedIndex]?.text || metro.value);
   const floor = $("compFloor");
