@@ -62,8 +62,8 @@ Most default employer boards were identified from the LastRound AI ATS Company D
 
 1. Open `job-boards-scanner.html` in a modern desktop browser. The first time, it opens on **Configuration**; once you have saved at least one title, it opens on **Search**.
 2. Open the **Configuration** tab. Settings are grouped by what they do to a job:
-   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list shows the points a match adds.
-   - **Scoring** (scores jobs): the Main candidate score and Review queue score, and the weight of every signal in the score. **Reset scoring to defaults** restores the original weights.
+   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list has its own **points** box: what a match is worth.
+   - **Scoring** (scores jobs): the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
    - **Hard stops**, **Where & when**, and **Salary** (screen out jobs): excluded titles and phrases, posting age, work arrangement, country, metro area, working hours, and salary minimum.
    - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
 
@@ -96,7 +96,7 @@ Board check (November 27, 2026): of the 6,815 employer boards in the default cat
 
 ## Updates
 
-**November 27, 2026 (Scoring settings).** A new **Scoring** section in Configuration sets the Main candidate score (default 75) and Review queue score (default 60) and shows the weight of every signal that adds to a job's score: your title, seniority, body-evidence, and salary settings, the built-in description signals, and the deductions for an unclear location or no posted salary. Every weight can be changed or set to 0, and each Role match list and the salary setting now show the points a match adds. The default weights reproduce the previous scoring exactly. A first visit now opens on Configuration until at least one title is saved, and a search still cannot run without one.
+**November 27, 2026 (Scoring you control).** Scores now come only from what you type. Each Role match list and the salary minimum has its own points box (defaults: Primary title 50, Related title 30, Seniority word 10, Body evidence 10 per phrase up to three, posted salary that meets your minimum 10). A job's score is the share of the available points it earns, and only lists you fill in count, so a primary title match alone scores 100% when titles are all you entered. The Main candidate score (default 60%) and Review queue score (default 30%) are editable in the new **Scoring** section. The built-in description signals tuned for management roles are gone, so the scanner works the same for any kind of job, from entry-level to executive. A first visit now opens on Configuration until at least one title is saved, and a search still cannot run without one.
 
 **November 27, 2026 (Faster Greenhouse scans).** Greenhouse boards now download a light job list first and fetch full descriptions only for jobs inside your posting-age window. Boards with many fresh jobs still use the single full download. Results are unchanged; in a 600-board test the scan took 7 seconds instead of 25. If Greenhouse briefly refuses requests for coming too quickly, the scanner pauses, slows down, and retries instead of marking boards unavailable.
 
