@@ -43,7 +43,7 @@ It also creates helper links for sources that should not be treated as direct fe
 - Workday is link-only in this build.
 - LinkedIn, Indeed, HiringCafe, and Google are search links only. The app does not scrape those sites.
 
-The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog can take 20 minutes or more, depending on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
+The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog takes several minutes, depending on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
 
 ## Source Catalog
 
@@ -60,9 +60,10 @@ Most default employer boards were identified from the LastRound AI ATS Company D
 
 ## How To Use
 
-1. Open `job-boards-scanner.html` in a modern desktop browser. It opens on the **Search** view.
+1. Open `job-boards-scanner.html` in a modern desktop browser. The first time, it opens on **Configuration**; once you have saved at least one title, it opens on **Search**.
 2. Open the **Configuration** tab. Settings are grouped by what they do to a job:
-   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one.
+   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list shows the points a match adds.
+   - **Scoring** (scores jobs): the Main candidate score and Review queue score, and the weight of every signal in the score. **Reset scoring to defaults** restores the original weights.
    - **Hard stops**, **Where & when**, and **Salary** (screen out jobs): excluded titles and phrases, posting age, work arrangement, country, metro area, working hours, and salary minimum.
    - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
 
@@ -94,6 +95,10 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Board check (November 27, 2026): of the 6,815 employer boards in the default catalog, 6,709 had postings, 48 were empty, and 58 were not found. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**November 27, 2026 (Scoring settings).** A new **Scoring** section in Configuration sets the Main candidate score (default 75) and Review queue score (default 60) and shows the weight of every signal that adds to a job's score: your title, seniority, body-evidence, and salary settings, the built-in description signals, and the deductions for an unclear location or no posted salary. Every weight can be changed or set to 0, and each Role match list and the salary setting now show the points a match adds. The default weights reproduce the previous scoring exactly. A first visit now opens on Configuration until at least one title is saved, and a search still cannot run without one.
+
+**November 27, 2026 (Faster Greenhouse scans).** Greenhouse boards now download a light job list first and fetch full descriptions only for jobs inside your posting-age window. Boards with many fresh jobs still use the single full download. Results are unchanged; in a 600-board test the scan took 7 seconds instead of 25. If Greenhouse briefly refuses requests for coming too quickly, the scanner pauses, slows down, and retries instead of marking boards unavailable.
 
 **November 27, 2026 (Live scan view).** The Run Log now shows a live animation beside the text log (stacked on narrow screens). Each row is one parallel connection, checking one board at a time, and left to right is response time on a labeled scale (0 to 8 seconds and over). A dot moves right while a board answers, then stops at the time it took and shows the outcome: a green check with the job count, a hollow circle for an empty board, an amber mark for an unavailable board, or a red cross for an error. Failed boards stay highlighted, and running totals sit under the animation. The text log now stays fast on long runs. With reduced motion turned on, the waiting pulse is off.
 
