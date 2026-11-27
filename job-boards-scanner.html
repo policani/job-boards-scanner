@@ -352,17 +352,11 @@
   }
 
   .cfg-start { margin-top:8px !important; padding:8px 10px; border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:6px; background:var(--soft); font-size:.8125rem; line-height:1.45; color:var(--ink); max-width:80ch; }
-  .cfg-pts { margin-left:4px; padding:1px 6px; border-radius:4px; background:#eaf5ef; color:var(--green); font-size:.6875rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .cfg-pts:empty { display:none; }
-  .config-view input[type="number"] { width:7.5em; border-color:#7f8fa3; font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .cfg-weights { display:grid; grid-template-columns:minmax(0, 1fr); gap:4px 2.5%; margin-top:8px; }
-  @media (min-width:900px) { .cfg-weights { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  .cfg-weight-group { margin:12px 0 0; min-width:0; }
-  .config-view .cfg-weight-group legend { padding:0; margin:0 0 4px; font-size:.8125rem; font-weight:600; color:var(--ink); }
-  .cfg-weight-row { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 10px; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
-  .config-view .cfg-weight-row label { font-size:.8125rem; line-height:1.35; color:var(--ink); }
-  .cfg-weight-row .cfg-help { grid-column:1; margin-top:0 !important; }
-  .cfg-weight-row input[type="number"] { grid-row:1 / span 2; grid-column:2; width:5.5em; }
+  .config-view input[type="number"] { width:6em; border-color:#7f8fa3; font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .cfg-points-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:6px 10px; border-radius:6px; background:#eaf5ef; }
+  .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
+  .cfg-points-row input[type="number"] { width:5em; }
+  .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; }
@@ -459,13 +453,13 @@
     <div class="cfg-section-head">
       <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
     </div>
-    <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. The four lists add points to one score (see Scoring below), and adding entries never removes a job. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
+    <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
     <details class="cfg-how">
       <summary>How this works<span class="sr-only">, Role match</span></summary>
       <div class="cfg-how-body">
         <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.</p>
         <p><b>Primary titles.</b> Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.</p>
-        <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases. Very general words such as Strategy, Strategic, Initiatives, or Readiness add score but do not count as a title match on their own.</p>
+        <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.</p>
         <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.</p>
         <p><b>Body evidence.</b> Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.</p>
       </div>
@@ -473,40 +467,44 @@
     <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
     <div class="cfg-cols cfg-cols-4">
       <div class="cfg-field">
-        <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles <span class="cfg-pts" data-points="titleStrong"></span></label>
+        <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
         <p class="cfg-lead" id="titleStrong-help">The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.</p>
         <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
           <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
           <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Program Manager" aria-describedby="titleStrong-help titlesRequired">
           <textarea id="titleStrong" hidden></textarea>
         </div>
+        <div class="cfg-points-row"><label for="pts_primaryTitle">Points for a match</label><input type="number" id="pts_primaryTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleStrong-help"></div>
       </div>
       <div class="cfg-field">
-        <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles <span class="cfg-pts" data-points="titleModerate"></span></label>
-        <p class="cfg-lead" id="titleModerate-help">Broader title words for roles you would also consider. A match scores lower than a primary title: one usually goes to Review, while two related matches, or one plus two body-evidence matches, can reach Main.</p>
+        <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
+        <p class="cfg-lead" id="titleModerate-help">Broader title words for roles you would also consider. A match usually earns fewer points than a primary title, so these jobs tend to land in Review.</p>
         <div class="chip-box" data-field="titleModerate" data-label="Related titles">
           <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
           <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Operations" aria-describedby="titleModerate-help titlesRequired">
           <textarea id="titleModerate" hidden></textarea>
         </div>
+        <div class="cfg-points-row"><label for="pts_relatedTitle">Points for a match</label><input type="number" id="pts_relatedTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleModerate-help"></div>
       </div>
       <div class="cfg-field">
-        <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words <span class="cfg-pts" data-points="seniorityTerms"></span></label>
-        <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Director or Senior, checked in the job title. A match adds a small boost. Adding words only helps; it never removes a job.</p>
+        <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
+        <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.</p>
         <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
           <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
           <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Director" aria-describedby="seniorityTerms-help">
           <textarea id="seniorityTerms" hidden></textarea>
         </div>
+        <div class="cfg-points-row"><label for="pts_seniority">Points for a match</label><input type="number" id="pts_seniority" min="0" max="100" step="1" inputmode="numeric" aria-describedby="seniorityTerms-help"></div>
       </div>
       <div class="cfg-field">
-        <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence <span class="cfg-pts" data-points="bodyEvidence"></span></label>
-        <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as capacity planning. Each match raises the score, and two or more help a job reach Main. Adding phrases never removes a job.</p>
+        <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
+        <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.</p>
         <div class="chip-box" data-field="bodyEvidence" data-label="Body evidence">
           <ul class="chip-list" role="list" aria-labelledby="bodyEvidence-lbl" hidden></ul>
           <input class="chip-input" id="bodyEvidence-entry" type="text" autocomplete="off" placeholder="e.g. Portfolio governance" aria-describedby="bodyEvidence-help">
           <textarea id="bodyEvidence" hidden></textarea>
         </div>
+        <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
       </div>
     </div>
   </section>
@@ -515,34 +513,34 @@
     <div class="cfg-section-head">
       <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
     </div>
-    <p class="cfg-section-line">Every job that passes the screens gets points for each signal it shows. The total decides whether it goes to Main, to Review, or is screened out. Raise a weight to make that signal count more; set it to 0 to ignore it.</p>
+    <!-- BEGIN scoring section -->
+    <p class="cfg-section-line">A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.</p>
     <details class="cfg-how">
       <summary>How this works<span class="sr-only">, Scoring</span></summary>
       <div class="cfg-how-body">
-        <p><b>Scores.</b> A job at or above the Main candidate score can go to Main; one at or above the Review queue score can go to Review. Reaching the Main score is not enough on its own: the job also needs a title match from your lists, signs that it manages or leads work, and supporting evidence in its description. Scores shown in results top out at 95.</p>
-        <p><b>Your lists.</b> These points come from the Role match lists above and your salary setting. Each list adds its points once, however many of its entries match, except Body evidence, which adds points for each matching phrase up to five.</p>
-        <p><b>Description signals.</b> The scanner also looks for built-in phrases in each description, such as a role that leads a team, works across functions, or reports to executives. They suit program, operations, and management roles; lower them if your search is for individual-contributor work.</p>
-        <p><b>Deductions.</b> Points are taken off when a job's location is unclear or it posts no salary.</p>
+        <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
+        <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
+        <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
       </div>
     </details>
     <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
     <div class="cfg-cols cfg-cols-2 cfg-cols-plain cfg-thresholds">
       <div class="cfg-field">
-        <label class="cfg-label" for="mainScore">Main candidate score</label>
-        <p class="cfg-lead" id="mainScore-help">Jobs at or above this score that also have a title match from your lists go to Main Candidates. Raise it to make Main stricter. Most jobs that miss Main lack a title match rather than points.</p>
-        <input type="number" id="mainScore" min="0" max="95" step="1" inputmode="numeric" aria-describedby="mainScore-help">
+        <label class="cfg-label" for="scoreMain">Main candidate score</label>
+        <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
+        <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
       </div>
       <div class="cfg-field">
-        <label class="cfg-label" for="reviewScore">Review queue score</label>
-        <p class="cfg-lead" id="reviewScore-help">Jobs at or above this score that miss Main go to the Review Queue. Jobs below it are screened out.</p>
-        <input type="number" id="reviewScore" min="0" max="95" step="1" inputmode="numeric" aria-describedby="reviewScore-help">
+        <label class="cfg-label" for="scoreReview">Review queue score</label>
+        <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
+        <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
       </div>
     </div>
-    <div class="cfg-weights" id="weightGroups"></div>
     <div class="cfg-weights-foot">
       <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
       <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
     </div>
+    <!-- END scoring section -->
   </section>
 
   <div class="cfg-group cfg-group-screen">
@@ -685,9 +683,10 @@
       </details>
       <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
         <div class="cfg-field">
-          <label class="cfg-label" for="compFloor">Minimum base salary <span class="cfg-pts" data-points="compFloor"></span></label>
-          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range.</p>
+          <label class="cfg-label" for="compFloor">Minimum base salary</label>
+          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, but miss these points.</p>
           <select id="compFloor" aria-describedby="compFloor-help"></select>
+        <div class="cfg-points-row"><label for="pts_salary">Points when a posted range meets it</label><input type="number" id="pts_salary" min="0" max="100" step="1" inputmode="numeric" aria-describedby="compFloor-help"></div>
         </div>
         <div class="cfg-field">
           <span class="cfg-label" aria-hidden="true">Posted salary</span>
@@ -1661,33 +1660,31 @@ const DEFAULTS = {
   bodyExclude: [],
   sourceList: DEFAULT_SOURCE_LIST
 };
-// Scoring weights. The defaults reproduce the scanner's original scoring exactly.
-const SCORE_DEFAULTS = { mainScore: 75, reviewScore: 60 };
-const SCORE_WEIGHTS = [
-  { key: "passedScreens", group: "lists", label: "Passes every screen", help: "Every job that passes Hard stops, Where & when, and Salary.", def: 15 },
-  { key: "primaryTitle", group: "lists", label: "Primary title match", help: "A Primary title in the job title.", def: 18 },
-  { key: "relatedTitle", group: "lists", label: "Related title match", help: "A Related title in the job title, when no Primary title matches.", def: 12 },
-  { key: "titleInBody", group: "lists", label: "Title word in description", help: "A Primary or Related title appears only in the description.", def: 8 },
-  { key: "seniority", group: "lists", label: "Seniority", help: "A Seniority word in the title, or the description says the role leads a program, team, or function.", def: 6 },
-  { key: "evidenceEach", group: "lists", label: "Each Body evidence match", help: "Per matching phrase, up to five.", def: 3 },
-  { key: "evidenceTwo", group: "lists", label: "Two Body evidence matches", help: "Bonus once two phrases match.", def: 4 },
-  { key: "evidenceThree", group: "lists", label: "Three Body evidence matches", help: "Further bonus once three phrases match.", def: 3 },
-  { key: "salaryRange", group: "lists", label: "Posted salary range", help: "The job posts a range that meets your minimum.", def: 22 },
-  { key: "workFit", group: "signals", label: "Work fit", help: "Any Body evidence match, or planning work such as intake, prioritization, or capacity planning.", def: 16 },
-  { key: "management", group: "signals", label: "Manages or leads", help: "A management title, or the description says the role leads or owns a team, program, or roadmap.", def: 14 },
-  { key: "scale", group: "signals", label: "Scale", help: "Enterprise, global, cross-functional, multi-team, budget, or similar scope.", def: 8 },
-  { key: "ownership", group: "signals", label: "Ownership", help: "The role drives, owns, or is accountable for programs, planning, or delivery.", def: 7 },
-  { key: "planningTerms", group: "signals", label: "Planning vocabulary", help: "Roadmaps, milestones, dependency management, release readiness, and similar.", def: 5 },
-  { key: "execScope", group: "signals", label: "Executive exposure", help: "Works with executive or senior leadership, or board reporting.", def: 3 },
-  { key: "governance", group: "signals", label: "Decision authority", help: "Decision rights, governance authority, or standard reporting.", def: 3 },
-  { key: "unclearLocation", group: "deductions", label: "Location unclear", help: "Taken off when the posting does not say where the job is.", def: 8 },
-  { key: "noSalary", group: "deductions", label: "No posted salary", help: "Taken off when the posting shows no salary range.", def: 4 }
+// BEGIN scoring model
+// Scoring. Points come only from the lists you fill in. A job's score is the share of the
+// available points it earns, where available points count only lists that have entries.
+const SCORE_DEFAULTS = { scoreMain: 60, scoreReview: 30 };
+const POINT_FIELDS = [
+  { key: "primaryTitle", list: "titleStrong", def: 50 },
+  { key: "relatedTitle", list: "titleModerate", def: 30 },
+  { key: "seniority", list: "seniorityTerms", def: 10 },
+  { key: "evidence", list: "bodyEvidence", def: 10 },
+  { key: "salary", list: null, def: 10 }
 ];
-const WEIGHT_GROUPS = { lists: "Your lists", signals: "Description signals", deductions: "Deductions" };
-const weightId = key => "w_" + key;
-const DEFAULT_WEIGHTS = Object.fromEntries(SCORE_WEIGHTS.map(w => [w.key, w.def]));
+const EVIDENCE_MAX = 3;
+const pointsId = key => "pts_" + key;
+const DEFAULT_POINTS = Object.fromEntries(POINT_FIELDS.map(f => [f.key, f.def]));
 Object.assign(DEFAULTS, Object.fromEntries(Object.entries(SCORE_DEFAULTS).map(([k, v]) => [k, String(v)])),
-  Object.fromEntries(SCORE_WEIGHTS.map(w => [weightId(w.key), String(w.def)])));
+  Object.fromEntries(POINT_FIELDS.map(f => [pointsId(f.key), String(f.def)])));
+// The points a job can earn with these lists and settings. Empty lists add nothing.
+function availablePoints(P, criteria, settings) {
+  const titleMax = Math.max(criteria.titleStrong.length ? P.primaryTitle : 0, criteria.titleModerate.length ? P.relatedTitle : 0);
+  return titleMax +
+    (criteria.seniorityTerms.length ? P.seniority : 0) +
+    (criteria.bodyEvidence.length ? P.evidence * EVIDENCE_MAX : 0) +
+    (Number(settings.compFloor) > 0 ? P.salary : 0);
+}
+// END scoring model
 const US_STATE_NAMES = {
   al: "alabama", ak: "alaska", az: "arizona", ar: "arkansas", ca: "california",
   co: "colorado", ct: "connecticut", de: "delaware", fl: "florida", ga: "georgia",
@@ -2380,10 +2377,11 @@ function hardTitleExcludeReason(title, excludeHits) {
 function titleHardRegex(title) {
   return false;
 }
+// BEGIN scoring engine
 function analyzeJob(job, settings, criteria, stats = state.stats) {
-  const W = settings.weights || DEFAULT_WEIGHTS;
-  const mainScore = settings.mainScore ?? SCORE_DEFAULTS.mainScore;
-  const reviewScore = settings.reviewScore ?? SCORE_DEFAULTS.reviewScore;
+  const P = settings.points || DEFAULT_POINTS;
+  const mainScore = settings.scoreMain ?? SCORE_DEFAULTS.scoreMain;
+  const reviewScore = settings.scoreReview ?? SCORE_DEFAULTS.scoreReview;
   const title = job.title || "";
   const body = job.body || "";
   const combined = `${title} ${job.location || ""} ${body}`;
@@ -2397,12 +2395,10 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const moderateTitle = hasAnyTitle(title, criteria.titleModerate);
   const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms);
   const bodyEvidenceHits = hasAny(body, criteria.bodyEvidence);
-  const allFunctionTerms = [...criteria.titleStrong, ...criteria.titleModerate];
-  const bodyFunction = hasAny(body, allFunctionTerms);
 
   if (strongTitle.length || moderateTitle.length || seniorTitle.length) stats.titleMatched++;
 
-  const finish = (bucket, why) => ({ ...job, bucket, reason: why || reason, risks, signals, gates, score: Math.max(0, Math.min(95, Math.round(score))), confidence: confidenceLabel(job, gates, risks, signals, settings) });
+  const finish = (bucket, why) => ({ ...job, bucket, reason: why || reason, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
 
   const excludeHits = hasAny(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
@@ -2423,113 +2419,49 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (hasSalaryRange && !salaryMatchesSelection) return finish("suppressed", "posted salary range is below the selected minimum");
   if (!hasSalaryRange) risks.push("compensation unknown");
 
-  const titleManagement = /\b(manager|management|lead|head of|director|principal|chief of staff|program manager|portfolio manager|pmo manager|operations manager|delivery manager|governance manager)\b/i.test(title);
-  const bodyManagement = /\b(own|owns|lead|leads|oversee|oversees|accountable|responsible for|manage|manages|management|decision rights|governance authority)\b.{0,100}\b(portfolio|program|pmo|operations|function|team|roadmap|delivery|initiative|initiatives|cadence|stakeholders?)\b/i.test(body);
-  gates.seniority = Boolean(seniorTitle.length || /\b(own|owns|lead|leads|oversee|oversees|accountable|decision rights|governance authority)\b.{0,80}\b(portfolio|program|pmo|operations|function|team|roadmap|delivery)\b/i.test(body));
-  gates.function = Boolean(strongTitle.length || moderateTitle.length || bodyFunction.length || bodyEvidenceHits.length);
-  gates.management = Boolean(titleManagement || bodyManagement);
+  const evidenceCount = Math.min(bodyEvidenceHits.length, EVIDENCE_MAX);
+  const salaryCounts = Number(settings.compFloor) > 0;
+  gates.title = Boolean(strongTitle.length || moderateTitle.length);
+  gates.seniority = Boolean(seniorTitle.length);
+  gates.evidence = evidenceCount > 0;
+  gates.salary = salaryCounts && hasSalaryRange && salaryMatchesSelection;
+  if (gates.title || gates.evidence) stats.titleRouted++;
 
-  gates.operatingProblem = Boolean(
-    bodyEvidenceHits.length ||
-    /\b(intake|prioritization|sequencing|operating cadence|operating rhythm|executive decision support|dependency management|value realization|capacity planning|investment prioritization|release readiness|deployment governance|uat)\b/i.test(body)
-  );
-  gates.scale = /\b(enterprise|global|cross-functional|executive leadership|c-suite|board|multi-year|multi-team|multi-product|platform|budget|capital|revenue|regulatory|customer impact)\b/i.test(body);
-
-  if (strongTitle.length) signals.push("strong title: " + strongTitle.slice(0, 2).join(", "));
-  if (!strongTitle.length && moderateTitle.length) signals.push("title route: " + moderateTitle.slice(0, 2).join(", "));
+  if (strongTitle.length) signals.push("primary title: " + strongTitle.slice(0, 2).join(", "));
+  if (!strongTitle.length && moderateTitle.length) signals.push("related title: " + moderateTitle.slice(0, 2).join(", "));
   if (seniorTitle.length) signals.push("seniority: " + seniorTitle.slice(0, 2).join(", "));
   if (bodyEvidenceHits.length) signals.push("body evidence: " + bodyEvidenceHits.slice(0, 3).join(", "));
+  if (gates.salary) signals.push("posted salary meets minimum");
 
-  const evidenceHits = bodyEvidenceHits.length;
-  const authorityOwnership = bodyManagement || /\b(own|owns|lead|leads|oversee|oversees|accountable|responsible for|drive|drives|manage|manages)\b.{0,100}\b(portfolio|program|governance|transformation|operations|roadmap|planning|delivery|initiative|initiatives|cadence)\b/i.test(body);
-  const operatingKeywords = /\b(intake|prioritization|sequencing|operating cadence|operating rhythm|dependency management|value realization|capacity planning|investment prioritization|release readiness|deployment governance|program integrity|milestones|roadmaps?|large-scale transformational)\b/i.test(body);
-  const execScope = /\b(executive leadership|c-suite|senior leadership|board reporting|leadership team|executive forum|exec forum)\b/i.test(body);
-  const governanceAuthority = /\b(decision rights|governance authority|accountable|standardize reporting|portfolio governance|delivery governance)\b/i.test(body);
+  const titlePoints = Math.max(strongTitle.length ? P.primaryTitle : 0, moderateTitle.length ? P.relatedTitle : 0);
+  const earned = titlePoints + (gates.seniority ? P.seniority : 0) + evidenceCount * P.evidence + (gates.salary ? P.salary : 0);
+  const available = availablePoints(P, criteria, settings);
+  score = available > 0 ? (100 * earned) / available : 0;
+  const rounded = Math.round(score);
 
-  if (gates.function) stats.titleRouted++;
-  // Every job reaching this point has passed the location and salary screens.
-  score += W.passedScreens;
-  score += hasSalaryRange && salaryMatchesSelection ? W.salaryRange : 0;
-  score += strongTitle.length ? W.primaryTitle : (moderateTitle.length ? W.relatedTitle : (bodyFunction.length ? W.titleInBody : 0));
-  score += gates.management ? W.management : 0;
-  score += gates.seniority ? W.seniority : 0;
-  score += authorityOwnership ? W.ownership : 0;
-  score += gates.operatingProblem ? W.workFit : 0;
-  score += gates.scale ? W.scale : 0;
-  score += Math.min(evidenceHits, 5) * W.evidenceEach;
-  score += operatingKeywords ? W.planningTerms : 0;
-  score += execScope ? W.execScope : 0;
-  score += governanceAuthority ? W.governance : 0;
-  score += evidenceHits >= 2 ? W.evidenceTwo : 0;
-  score += evidenceHits >= 3 ? W.evidenceThree : 0;
-
-  if (!locationKnown(job.remote)) score -= W.unclearLocation;
-  if (!hasSalaryRange) score -= W.noSalary;
-
-  const allGates = gates.seniority && gates.function && gates.operatingProblem && gates.scale;
-  const gateCount = Object.values(gates).filter(Boolean).length;
-  const meaningfulModerateTitle = moderateTitle.filter(term => !["strategy", "strategic", "initiatives", "readiness", "office of"].includes(norm(term)));
-  const laneTitle = Boolean(strongTitle.length || meaningfulModerateTitle.length);
-  const laneMainReady = Boolean(strongTitle.length || meaningfulModerateTitle.length >= 2 || evidenceHits >= 2);
-  const substantialEvidence = evidenceHits >= 2 ||
-    (evidenceHits >= 1 && (authorityOwnership || operatingKeywords || execScope || governanceAuthority)) ||
-    (operatingKeywords && (authorityOwnership || execScope || governanceAuthority));
-  const evidenceDepth = Math.min(evidenceHits, 3) +
-    (authorityOwnership ? 1 : 0) +
-    (operatingKeywords ? 1 : 0) +
-    (execScope ? 1 : 0) +
-    (governanceAuthority ? 1 : 0);
-  const salaryReady = Boolean((!settings.requireSalaryRange && !hasSalaryRange) || salaryMatchesSelection);
-  const salaryReviewReady = salaryReady;
-  const capabilityReady = Boolean(gates.function && (gates.operatingProblem || substantialEvidence || evidenceDepth >= 2 || bodyFunction.length >= 2));
-  const keyGates = gates.management && capabilityReady;
-  const confidence = confidenceLabel(job, gates, risks, signals, settings);
-  const titleLaneReview = locationMatches(job, settings) && salaryReviewReady && gates.management && laneTitle && (strongTitle.length || meaningfulModerateTitle.length >= 2);
-  const mainRiskBlockers = risks.filter(r => ["selected salary outside posted range", "location unclear"].includes(r) || /^title risk:/.test(r));
-  const mainBlockingRisk = mainRiskBlockers.length > 0;
-  const balancedMain = score >= mainScore && salaryReady && keyGates && laneTitle && laneMainReady && substantialEvidence && confidence !== "Low";
-  const qualifiesMain = balancedMain;
-  const reviewFloor = reviewScore;
-  const balancedNearMiss = score >= mainScore && salaryReviewReady && gates.management && capabilityReady && confidence !== "Low" && (laneTitle || substantialEvidence || allGates);
-  const reviewCandidate = titleLaneReview || balancedNearMiss || (salaryReviewReady && score >= reviewFloor && gates.management && (laneTitle || evidenceHits >= 2 || evidenceDepth >= 3));
-
+  if (rounded < reviewScore && rounded < mainScore) return finish("suppressed", "below the Review queue score");
   const locationGate = screenCandidateLocation(job, body);
-  if (locationGate.decision === 'REVIEW' && (qualifiesMain || reviewCandidate)) {
-    risks.push(locationGate.reasons.join(' '));
-    return finish('review', locationGate.reasons.join(' '));
+  if (locationGate.decision === "REVIEW") {
+    risks.push(locationGate.reasons.join(" "));
+    return finish("review", locationGate.reasons.join(" "));
   }
-  if (qualifiesMain && !mainBlockingRisk) {
-    return finish("main", "strong search match");
-  }
-  if (reviewCandidate) return finish("review", reviewReason(gates, risks, laneTitle, substantialEvidence, mainRiskBlockers));
-  return finish("suppressed", !laneTitle && score >= reviewFloor ? "missing: role-lane title" : (allGates ? "low match score" : missingGateReason(gates)));
+  if (rounded >= mainScore && locationKnown(job.remote)) return finish("main", "meets the Main candidate score");
+  return finish("review", rounded >= mainScore ? "location unclear" : missedPoints(criteria, strongTitle, seniorTitle, evidenceCount));
 }
-function confidenceLabel(job, gates, risks, signals, settings = { locationTypes: {} }) {
-  const gateCount = Object.values(gates || {}).filter(Boolean).length;
-  const materialRisk = risks.some(r => ["location unclear", "compensation unknown", "selected salary outside posted range"].includes(r));
-  if (locationMatches(job, settings) && job.body && gateCount >= 4 && signals.length >= 3 && !materialRisk) return "High";
-  if (gateCount >= 3 && signals.length >= 2) return "Medium";
+// High: a title match plus description evidence and a known location. Medium: a title match.
+function confidenceLabel(job, gates, risks) {
+  if (gates?.title && gates?.evidence && !(risks || []).includes("location unclear")) return "High";
+  if (gates?.title) return "Medium";
   return "Low";
 }
-function missingGateReason(gates) {
-  const missing = [];
-  if (!gates.seniority) missing.push("seniority");
-  if (!gates.function) missing.push("function");
-  if (!gates.operatingProblem) missing.push("operating problem");
-  if (!gates.scale) missing.push("scale");
-  return missing.length ? "missing: " + missing.join(", ") : "weak body evidence";
+function missedPoints(criteria, strongTitle, seniorTitle, evidenceCount) {
+  const missed = [];
+  if (criteria.titleStrong.length && !strongTitle.length) missed.push("no primary title");
+  if (criteria.seniorityTerms.length && !seniorTitle.length) missed.push("no seniority word");
+  if (criteria.bodyEvidence.length && !evidenceCount) missed.push("no body evidence");
+  return missed.length ? missed.join("; ") : "below the Main candidate score";
 }
-function reviewReason(gates, risks, laneTitle, substantialEvidence, mainRiskBlockers) {
-  const reasons = [];
-  const missing = missingGateReason(gates);
-  if (missing.startsWith("missing:")) reasons.push(missing);
-  for (const risk of mainRiskBlockers || []) reasons.push(risk);
-  if (!laneTitle) reasons.push("missing role-lane title");
-  if (!substantialEvidence) reasons.push("thin body evidence");
-  if (!reasons.length && (risks || []).includes("compensation unknown")) reasons.push("salary unknown");
-  if (!reasons.length) reasons.push("needs human review");
-  return [...new Set(reasons)].join("; ");
-}
+// END scoring engine
 function baseJob(company, title, source, url, location, posted, body, comp, remote) {
   return { company, title, source, url, applyUrl: url, location, posted, body: body || "", comp: comp || null, remote };
 }
@@ -4003,55 +3935,45 @@ function scoreInput(id, fallback) {
   const n = Number(raw);
   return raw === "" || raw == null || !Number.isFinite(n) ? fallback : n;
 }
+// BEGIN scoring settings
 function currentScoring() {
-  const clamp = n => Math.max(0, Math.min(95, Math.round(n)));
-  const weights = Object.fromEntries(SCORE_WEIGHTS.map(w => [w.key, Math.max(0, scoreInput(weightId(w.key), w.def))]));
+  const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+  const points = Object.fromEntries(POINT_FIELDS.map(f => [f.key, Math.max(0, scoreInput(pointsId(f.key), f.def))]));
   return {
-    weights,
-    mainScore: clamp(scoreInput("mainScore", SCORE_DEFAULTS.mainScore)),
-    reviewScore: clamp(scoreInput("reviewScore", SCORE_DEFAULTS.reviewScore))
+    points,
+    scoreMain: clamp(scoreInput("scoreMain", SCORE_DEFAULTS.scoreMain)),
+    scoreReview: clamp(scoreInput("scoreReview", SCORE_DEFAULTS.scoreReview))
   };
-}
-function buildWeightInputs() {
-  const host = $("weightGroups");
-  for (const [group, title] of Object.entries(WEIGHT_GROUPS)) {
-    const fs = document.createElement("fieldset");
-    fs.className = "cfg-weight-group";
-    fs.innerHTML = `<legend>${esc(title)}</legend>`;
-    for (const w of SCORE_WEIGHTS.filter(x => x.group === group)) {
-      const id = weightId(w.key);
-      const row = document.createElement("div");
-      row.className = "cfg-weight-row";
-      row.innerHTML = `<label for="${id}">${esc(w.label)}</label><input type="number" id="${id}" min="0" max="99" step="1" inputmode="numeric" aria-describedby="${id}-help"><p class="cfg-help" id="${id}-help">${esc(w.help)}</p>`;
-      fs.appendChild(row);
-    }
-    host.appendChild(fs);
-  }
 }
 function refreshScoringNotes() {
-  const { weights: W, mainScore, reviewScore } = currentScoring();
-  const notes = {
-    titleStrong: `+${W.primaryTitle} points`,
-    titleModerate: `+${W.relatedTitle} points`,
-    seniorityTerms: `+${W.seniority} points`,
-    bodyEvidence: `+${W.evidenceEach} per match`,
-    compFloor: `+${W.salaryRange} with a posted range`
-  };
-  document.querySelectorAll("[data-points]").forEach(el => { el.textContent = notes[el.dataset.points] || ""; });
-  const best = SCORE_WEIGHTS.filter(w => w.group !== "deductions" && !["relatedTitle", "titleInBody"].includes(w.key))
-    .reduce((n, w) => n + (w.key === "evidenceEach" ? 5 : 1) * W[w.key], 0);
-  $("weightTotal").textContent = `A job that shows every signal scores ${best} points before deductions. Main needs ${mainScore}; Review needs ${reviewScore}.`;
-  setAlert("scoreOrderWarning", reviewScore > mainScore && "warning",
-    reviewScore > mainScore && "The Review queue score is above the Main candidate score, so jobs that miss Main also miss Review.");
-  if (best < reviewScore) setAlert("scoreOrderWarning", "warning", `With these weights no job can reach ${reviewScore} points, so every job is screened out. Lower the scores or raise some weights.`);
+  const { points: P, scoreMain, scoreReview } = currentScoring();
+  const criteria = { titleStrong: lines("titleStrong"), titleModerate: lines("titleModerate"), seniorityTerms: lines("seniorityTerms"), bodyEvidence: lines("bodyEvidence") };
+  const compFloor = Number($("compFloor").value || 0);
+  const available = availablePoints(P, criteria, { compFloor });
+  const pct = n => available ? Math.round((100 * n) / available) : 0;
+  const parts = [];
+  if (available) {
+    parts.push(`Your lists add up to ${available} points.`);
+    if (criteria.titleStrong.length) parts.push(`A primary title match alone scores ${pct(P.primaryTitle)}%.`);
+    if (criteria.titleModerate.length) parts.push(`A related title match alone scores ${pct(P.relatedTitle)}%.`);
+  } else {
+    parts.push("Add entries to a Role match list to start scoring.");
+  }
+  if (!compFloor) parts.push("Salary points count once you set a minimum base salary.");
+  $("weightTotal").textContent = parts.join(" ");
+  let warning = "";
+  if (scoreReview > scoreMain) warning = "The Review queue score is above the Main candidate score, so jobs that miss Main also miss Review.";
+  else if (available && P.primaryTitle + P.relatedTitle + P.seniority + P.evidence + P.salary === 0) warning = "Every point value is 0, so every job scores 0% and is screened out.";
+  setAlert("scoreOrderWarning", warning && "warning", warning);
 }
 function resetScoring() {
   for (const [key, val] of Object.entries(SCORE_DEFAULTS)) $(key).value = String(val);
-  for (const w of SCORE_WEIGHTS) $(weightId(w.key)).value = String(w.def);
+  for (const f of POINT_FIELDS) $(pointsId(f.key)).value = String(f.def);
   saveCriteria();
   refreshScoringNotes();
   setStatus("Scoring reset to defaults.", { sticky: true });
 }
+// END scoring settings
 function refreshConfigDerived(announceNew = true) {
   if (hasRoleTitles()) $("cfgStart").hidden = true;
   refreshScoringNotes();
@@ -4134,15 +4056,13 @@ function initConfigWidgets() {
   });
   $("restoreSourcesBtn").addEventListener("click", restoreDefaultSources);
   $("resetScoringBtn").addEventListener("click", resetScoring);
-  $("configView").querySelector(".cfg-thresholds").addEventListener("input", refreshScoringNotes);
-  $("weightGroups").addEventListener("input", refreshScoringNotes);
+  $("configView").addEventListener("input", e => { if (e.target.type === "number") refreshScoringNotes(); });
   refreshConfigWidgets();
 }
 function hasRoleTitles() {
   return Boolean(lines("titleStrong").length || lines("titleModerate").length);
 }
 function init() {
-  buildWeightInputs();
   populateCompFloorOptions();
   populateMetroOptions();
   loadCriteria();
