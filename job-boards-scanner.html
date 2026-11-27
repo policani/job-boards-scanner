@@ -273,7 +273,7 @@
   }
   /* Configuration tab. Every rule is scoped to .config-view so the Search view keeps its styles. */
   .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-  .config-view { max-width:760px; }
+  .config-view { width:100%; }
   .config-view [hidden] { display:none !important; }
   .config-view p { margin:0; }
   .config-view fieldset { min-inline-size:0; border:0; margin:0; padding:0; }
@@ -289,7 +289,7 @@
   .cfg-top-text { flex:1 1 300px; min-width:0; }
   .config-view .cfg-page-title { font-size:1.125rem; font-weight:600; line-height:1.25; color:var(--ink); text-transform:none; letter-spacing:0; margin:0 0 4px; }
   .cfg-intro { font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:72ch; }
-  .cfg-preset { display:flex; flex-direction:column; align-items:flex-end; gap:4px; max-width:280px; }
+  .cfg-preset { display:flex; flex-direction:column; align-items:flex-end; gap:4px; max-width:40%; }
   .cfg-preset .cfg-help { text-align:right; }
   .cfg-status { min-height:3em; margin:6px 0 4px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
@@ -322,8 +322,22 @@
   .config-view .cfg-label { display:block; margin:0 0 6px; padding:0; font-size:.8125rem; font-weight:600; line-height:1.35; color:var(--ink); }
   .config-view .cfg-label .count { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
   .cfg-help { margin-top:4px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
-  .cfg-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; }
-  .cfg-select-narrow { max-width:280px; }
+  .cfg-lead { margin:0 0 8px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
+  .cfg-check-help { margin-left:24px !important; }
+  .config-view .cfg-check-top { margin-top:0; }
+  /* Columns are fractions of the available width. Inside a row, labels, help, and inputs line up across columns. */
+  .cfg-cols { display:grid; grid-template-columns:minmax(0, 1fr); column-gap:2.5%; }
+  .cfg-cols > .cfg-field { display:grid; grid-template-rows:subgrid; grid-row:span 4; align-content:start; }
+  .cfg-cols-plain > .cfg-field { display:block; grid-row:auto; }
+  @media (min-width:720px) {
+    .cfg-cols-2, .cfg-cols-4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width:900px) {
+    .cfg-cols-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width:1280px) {
+    .cfg-cols-4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  }
 
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; }
@@ -374,7 +388,7 @@
   .cfg-footer { margin-top:24px; padding-top:8px; border-top:1px solid var(--line); }
   @media (max-width:640px) {
     .cfg-section { padding:16px; }
-    .cfg-pair, .cfg-formats { grid-template-columns:minmax(0, 1fr); }
+    .cfg-formats { grid-template-columns:minmax(0, 1fr); }
     .cfg-preset { align-items:flex-start; max-width:none; }
     .cfg-preset .cfg-help { text-align:left; }
     .cfg-toggles-hours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -419,52 +433,54 @@
     <div class="cfg-section-head">
       <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
     </div>
-    <p class="cfg-section-line">Strong matches go to Main, near-misses to Review, weak matches are screened out.</p>
+    <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. The four lists add up to one score, and adding entries never removes a job. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
     <details class="cfg-how">
       <summary>How this works<span class="sr-only">, Role match</span></summary>
       <div class="cfg-how-body">
-        <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it.</p>
+        <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.</p>
         <p><b>Primary titles.</b> Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.</p>
-        <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.</p>
+        <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases. Very general words such as Strategy, Strategic, Initiatives, or Readiness add score but do not count as a title match on their own.</p>
         <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.</p>
         <p><b>Body evidence.</b> Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.</p>
       </div>
     </details>
     <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
-    <div class="cfg-pair">
+    <div class="cfg-cols cfg-cols-4">
       <div class="cfg-field">
         <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
+        <p class="cfg-lead" id="titleStrong-help">The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.</p>
         <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
           <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
-          <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Program Manager" aria-describedby="titlesRequired">
+          <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Program Manager" aria-describedby="titleStrong-help titlesRequired">
           <textarea id="titleStrong" hidden></textarea>
         </div>
       </div>
       <div class="cfg-field">
         <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
+        <p class="cfg-lead" id="titleModerate-help">Broader title words for roles you would also consider. A match scores lower than a primary title: one usually goes to Review, while two related matches, or one plus two body-evidence matches, can reach Main.</p>
         <div class="chip-box" data-field="titleModerate" data-label="Related titles">
           <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
-          <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Operations" aria-describedby="titlesRequired">
+          <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Operations" aria-describedby="titleModerate-help titlesRequired">
           <textarea id="titleModerate" hidden></textarea>
         </div>
       </div>
       <div class="cfg-field">
         <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
+        <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Director or Senior, checked in the job title. A match adds a small boost. Adding words only helps; it never removes a job.</p>
         <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
           <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
           <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Director" aria-describedby="seniorityTerms-help">
           <textarea id="seniorityTerms" hidden></textarea>
         </div>
-        <p class="cfg-help" id="seniorityTerms-help">Checked against the job title.</p>
       </div>
       <div class="cfg-field">
         <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
+        <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as capacity planning. Each match raises the score, and two or more help a job reach Main. Adding phrases never removes a job.</p>
         <div class="chip-box" data-field="bodyEvidence" data-label="Body evidence">
           <ul class="chip-list" role="list" aria-labelledby="bodyEvidence-lbl" hidden></ul>
           <input class="chip-input" id="bodyEvidence-entry" type="text" autocomplete="off" placeholder="e.g. Portfolio governance" aria-describedby="bodyEvidence-help">
           <textarea id="bodyEvidence" hidden></textarea>
         </div>
-        <p class="cfg-help" id="bodyEvidence-help">Words in the job description that show the work you want.</p>
       </div>
     </div>
   </section>
@@ -474,6 +490,7 @@
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
       </div>
+      <p class="cfg-section-line">Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.</p>
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Hard stops</span></summary>
         <div class="cfg-how-body">
@@ -481,24 +498,24 @@
           <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
         </div>
       </details>
-      <div class="cfg-pair">
+      <div class="cfg-cols cfg-cols-2">
         <div class="cfg-field">
           <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
+          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
           <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
             <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
             <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
             <textarea id="titleExclude" hidden></textarea>
           </div>
-          <p class="cfg-help" id="titleExclude-help">A title match removes the job.</p>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="bodyExclude-entry" id="bodyExclude-lbl">Body exclusions</label>
+          <p class="cfg-lead" id="bodyExclude-help">Removes any job that mentions one of these in its title, location, or description, even inside a phrase like &ldquo;no security clearance required.&rdquo; Use specific phrases; a common word can remove good jobs.</p>
           <div class="chip-box" data-field="bodyExclude" data-label="Body exclusions">
             <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
             <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
             <textarea id="bodyExclude" hidden></textarea>
           </div>
-          <p class="cfg-help" id="bodyExclude-help">Checked in title, location, and description.</p>
         </div>
       </div>
     </section>
@@ -507,6 +524,7 @@
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
       </div>
+      <p class="cfg-section-line">A job must pass every setting here. Within Work arrangement and Hours, any checked option can match.</p>
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
@@ -518,33 +536,23 @@
         </div>
       </details>
 
-      <div class="cfg-field">
-        <label class="cfg-label" for="ageDays">Posted within</label>
-        <select id="ageDays" class="cfg-select-narrow" aria-describedby="ageDays-help">
+      <div class="cfg-cols cfg-cols-3">
+        <div class="cfg-field">
+          <label class="cfg-label" for="ageDays">Posted within</label>
+          <p class="cfg-lead" id="ageDays-help">Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.</p>
+          <select id="ageDays" aria-describedby="ageDays-help">
           <option value="1" selected>1 day: daily scan</option>
           <option value="2">2 days</option>
           <option value="3">3 days</option>
           <option value="7">7 days: backfill</option>
           <option value="14">14 days</option>
           <option value="30">30 days</option>
-        </select>
-        <p class="cfg-help" id="ageDays-help">Widening the age window is the biggest lever for more matches.</p>
-      </div>
-
-      <fieldset class="cfg-field">
-        <legend class="cfg-label">Work arrangement</legend>
-        <div class="cfg-toggles">
-          <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangementWarning"> Remote</label>
-          <label class="cfg-toggle"><input type="checkbox" id="locHybrid" aria-describedby="arrangementWarning"> Hybrid</label>
-          <label class="cfg-toggle"><input type="checkbox" id="locOnsite" aria-describedby="arrangementWarning"> Onsite</label>
+          </select>
         </div>
-        <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
-      </fieldset>
-
-      <div class="cfg-pair">
         <div class="cfg-field">
           <label class="cfg-label" for="countryPreset">Country</label>
-          <select id="countryPreset">
+          <p class="cfg-lead" id="countryPreset-help">Jobs must be located in this country or open to remote hiring from it.</p>
+          <select id="countryPreset" aria-describedby="countryPreset-help">
             <option value="United States" selected>United States</option>
             <option value="Canada">Canada</option>
             <option value="United Kingdom">United Kingdom</option>
@@ -558,11 +566,11 @@
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="metroPreset">Metro area</label>
+          <p class="cfg-lead" id="metroPreset-help">Limits hybrid and onsite roles to one area's cities. Remote roles ignore it.</p>
           <select id="metroPreset" aria-describedby="metroPreset-help">
             <option value="" selected>Any metro area</option>
             <option value="custom">Custom city list</option>
           </select>
-          <p class="cfg-help" id="metroPreset-help">Applies to hybrid and onsite roles.</p>
         </div>
       </div>
       <div class="cfg-field" id="metroCitiesWrap" hidden>
@@ -578,34 +586,55 @@
         <div class="cfg-alert cfg-alert-note" id="metroEmptyNote" hidden></div>
       </div>
 
-      <fieldset class="cfg-field">
-        <legend class="cfg-label">Hours I can cover (US time zones)</legend>
-        <div class="cfg-toggles cfg-toggles-hours">
-          <label class="cfg-toggle"><input type="checkbox" id="tzPacific" checked> Pacific</label>
-          <label class="cfg-toggle"><input type="checkbox" id="tzMountain" checked> Mountain</label>
-          <label class="cfg-toggle"><input type="checkbox" id="tzCentral" checked> Central</label>
-          <label class="cfg-toggle"><input type="checkbox" id="tzEastern" checked> Eastern</label>
-        </div>
-      </fieldset>
-      <label class="cfg-check"><input type="checkbox" id="excludeNonUsHours" checked> Exclude roles requiring non-US working hours</label>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <fieldset class="cfg-field">
+          <legend class="cfg-label">Work arrangement</legend>
+          <p class="cfg-lead" id="arrangement-help">Check every arrangement you would accept. A job needs to match any one.</p>
+          <div class="cfg-toggles">
+            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
+          </div>
+          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
+        </fieldset>
+        <fieldset class="cfg-field">
+          <legend class="cfg-label">Hours I can cover (US time zones)</legend>
+          <p class="cfg-lead" id="hours-help">Uncheck a time zone to remove jobs that require working its hours. Jobs that name no time zone stay in.</p>
+          <div class="cfg-toggles cfg-toggles-hours">
+            <label class="cfg-toggle"><input type="checkbox" id="tzPacific" checked aria-describedby="hours-help"> Pacific</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzMountain" checked aria-describedby="hours-help"> Mountain</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzCentral" checked aria-describedby="hours-help"> Central</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzEastern" checked aria-describedby="hours-help"> Eastern</label>
+          </div>
+          <label class="cfg-check"><input type="checkbox" id="excludeNonUsHours" checked aria-describedby="nonUsHours-help"> Exclude roles requiring non-US working hours</label>
+          <p class="cfg-help cfg-check-help" id="nonUsHours-help">Removes jobs that require working foreign business hours.</p>
+        </fieldset>
+      </div>
     </section>
 
     <section class="cfg-section cfg-screens" aria-labelledby="secSalary">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secSalary">Salary<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
       </div>
+      <p class="cfg-section-line">Removes jobs by posted pay. Jobs without a posted salary stay in unless you require a range.</p>
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Salary</span></summary>
         <div class="cfg-how-body">
           <p>A job appears when its posted range reaches the selected salary amount, including ranges entirely above it. For example, a role listed at $160,000-$240,000 appears when this is set to $220,000.</p>
         </div>
       </details>
-      <div class="cfg-field">
-        <label class="cfg-label" for="compFloor">Minimum base salary</label>
-        <select id="compFloor" class="cfg-select-narrow" aria-describedby="compFloor-help"></select>
-        <p class="cfg-help" id="compFloor-help">Jobs with no posted salary still appear unless you require a range.</p>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <div class="cfg-field">
+          <label class="cfg-label" for="compFloor">Minimum base salary</label>
+          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range.</p>
+          <select id="compFloor" aria-describedby="compFloor-help"></select>
+        </div>
+        <div class="cfg-field">
+          <span class="cfg-label" aria-hidden="true">Posted salary</span>
+          <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
+          <p class="cfg-help cfg-check-help" id="requireSalaryRange-help">Removes every job that does not post a salary range.</p>
+        </div>
       </div>
-      <label class="cfg-check"><input type="checkbox" id="requireSalaryRange"> Only show jobs with a posted salary range</label>
     </section>
   </div>
 
