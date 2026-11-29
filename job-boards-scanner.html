@@ -586,7 +586,7 @@
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
-          <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Greenhouse counts a job's last update, not its first posting, and boards that give only a posting date, such as Workable, keep anything dated today.</p>
+          <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
           <p>The Remote-US preset, in one click: 14-day window, US remote only, clears the metro filter, and turns off "Only show jobs with a posted salary range" (keeps your salary minimum).</p>
           <p>US searches require a US location or explicit US/worldwide hiring eligibility. A bare "Remote" label is not enough. Check each posting for state restrictions. Metro areas use editable city lists.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
@@ -2536,14 +2536,14 @@ function greenhouseJob(slug, j) {
   const body = words(j.content || "");
   const comp = parseComp(body);
   const remote = remoteClass(j.location?.name, body);
-  return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", String(j.updated_at || ""), body, comp, remote);
+  return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", String(j.first_published || j.updated_at || ""), body, comp, remote);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
   const fetchFull = async () => ((await ghFetchJson(`${base}?content=true`)).jobs || []).map(j => greenhouseJob(slug, j));
   if (!(ageDays > 0)) return fetchFull();
   const list = (await ghFetchJson(base)).jobs || [];
-  const fresh = list.filter(j => isFresh(String(j.updated_at || ""), ageDays));
+  const fresh = list.filter(j => isFresh(String(j.first_published || j.updated_at || ""), ageDays));
   if (fresh.length > GH_DETAIL_LIMIT) return fetchFull();
   const details = new Map();
   try {
@@ -2559,7 +2559,11 @@ async function fetchGreenhouse(slug, ageDays) {
     if (runController?.signal.aborted) throw e;
     return fetchFull();
   }
-  return list.map(j => greenhouseJob(slug, details.get(j.id) || j));
+  // The single-job endpoint omits first_published; keep the list's value.
+  return list.map(j => {
+    const d = details.get(j.id);
+    return greenhouseJob(slug, d ? { ...d, first_published: d.first_published || j.first_published } : j);
+  });
 }
 async function fetchAshby(slug) {
   const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}?includeCompensation=true`, 25000);
