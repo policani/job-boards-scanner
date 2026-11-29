@@ -586,7 +586,7 @@
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
-          <p>One day is the daily scan; use seven days when the window needs backfill.</p>
+          <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Greenhouse counts a job's last update, not its first posting, and boards that give only a posting date, such as Workable, keep anything dated today.</p>
           <p>The Remote-US preset, in one click: 14-day window, US remote only, clears the metro filter, and turns off "Only show jobs with a posted salary range" (keeps your salary minimum).</p>
           <p>US searches require a US location or explicit US/worldwide hiring eligibility. A bare "Remote" label is not enough. Check each posting for state restrictions. Metro areas use editable city lists.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
@@ -599,6 +599,11 @@
           <label class="cfg-label" for="ageDays">Posted within</label>
           <p class="cfg-lead" id="ageDays-help">Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.</p>
           <select id="ageDays" aria-describedby="ageDays-help">
+          <option value="0.0416667">1 hour</option>
+          <option value="0.0833333">2 hours</option>
+          <option value="0.125">3 hours</option>
+          <option value="0.3333333">8 hours</option>
+          <option value="0.5">12 hours</option>
           <option value="1" selected>1 day: daily scan</option>
           <option value="2">2 days</option>
           <option value="3">3 days</option>
@@ -2096,9 +2101,20 @@ function sortTable(target, key) {
 }
 function isFresh(dateLike, maxDays) {
   if (!dateLike) return true;
-  const t = new Date(dateLike).getTime();
+  const raw = String(dateLike).trim();
+  // A date with no time could be any hour of that day: measure from its end.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
+  const t = new Date(raw).getTime() + (dateOnly ? 86400000 - 1 : 0);
   if (!Number.isFinite(t)) return true;
   return (Date.now() - t) / 86400000 <= maxDays;
+}
+function ageLabel(days) {
+  const d = Number(days) || 0;
+  if (d > 0 && d < 1) {
+    const h = Math.round(d * 24);
+    return h === 1 ? "1 hour" : `${h} hours`;
+  }
+  return d === 1 ? "1 day" : `${d} days`;
 }
 function normalizeAmount(raw, kFlag) {
   let n = Number(String(raw).replace(/,/g, ""));
@@ -3261,7 +3277,7 @@ async function runScout() {
   };
   const criteria = currentCriteria();
   state.stats.totalSources = criteria.sources.length;
-  log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${settings.ageDays}d, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
+  log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(settings.ageDays)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
   log(`Sources: ${criteria.sources.length}.`);
   if (!criteria.sources.length) {
     log("No sources are configured. Add at least one source in the Source list, then run the search again.");
@@ -3468,7 +3484,7 @@ function renderDiagnostics() {
   }
   const ageDays = Number($("ageDays")?.value || 0);
   const zeroContext = !state.main.length && !state.review.length && state.stats.fetched
-    ? `<p><b>No surfaced roles under this run.</b> The selected window and filters found no export-ready roles. The run fetched ${esc(state.stats.fetched || 0)} postings, but only ${esc(state.stats.analyzed || 0)} were inside the selected ${esc(ageDays || "?")}-day window. ${ageDays < 7 ? "Use 7-day backfill when the daily scan is empty." : "Broaden the location or keyword filters when you want to audit borderline roles."}</p>`
+    ? `<p><b>No surfaced roles under this run.</b> The selected window and filters found no export-ready roles. The run fetched ${esc(state.stats.fetched || 0)} postings, but only ${esc(state.stats.analyzed || 0)} were inside the selected ${esc(ageDays ? ageLabel(ageDays) : "?")} window. ${ageDays < 7 ? "Use 7-day backfill when a short window comes back empty." : "Broaden the location or keyword filters when you want to audit borderline roles."}</p>`
     : "";
   const errorRows = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
   const sourceNote = sourceIssueCount()
@@ -3544,8 +3560,8 @@ function renderLinks() {
   const floor = $("compFloor") ? Number($("compFloor").value || 0) : 0;
   const linkedInWorkType = selected.length === 1 ? ({ remote: "2", hybrid: "3", onsite: "1" }[selected[0]] || "") : "";
   const geo = searchGeo(settings);
-  const linkedIn = `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query)}&location=${encodeURIComponent(geo)}${linkedInWorkType ? `&f_WT=${linkedInWorkType}` : ""}&f_TPR=r${Number(age) * 86400}`;
-  const indeed = `https://www.indeed.com/jobs?q=${encodeURIComponent(query)}&l=${encodeURIComponent(geo)}&fromage=${age}`;
+  const linkedIn = `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query)}&location=${encodeURIComponent(geo)}${linkedInWorkType ? `&f_WT=${linkedInWorkType}` : ""}&f_TPR=r${Math.round(Number(age) * 86400)}`;
+  const indeed = `https://www.indeed.com/jobs?q=${encodeURIComponent(query)}&l=${encodeURIComponent(geo)}&fromage=${Math.max(1, Math.ceil(Number(age) || 1))}`;
   const hiringCafe = `https://hiring.cafe/?search=${encodeURIComponent(query)}`;
   const workday = `https://www.google.com/search?q=${encodeURIComponent('site:myworkdayjobs.com ' + query + ' "' + geo + '"')}`;
   $("searchLinks").innerHTML = `<a href="${linkedIn}" target="_blank" rel="noreferrer">LinkedIn</a><a href="${indeed}" target="_blank" rel="noreferrer">Indeed</a><a href="${hiringCafe}" target="_blank" rel="noreferrer">HiringCafe</a><a href="${workday}" target="_blank" rel="noreferrer">Workday via Google</a>${floor ? `<span class="hint">Selected salary: ${money(floor)}</span>` : ""}`;
@@ -3626,7 +3642,7 @@ function setView(view) {
 function updateConfigSummary() {
   const parts = [];
   const age = Number($("ageDays").value) || 1;
-  parts.push(age === 1 ? "Posted in the last day" : `Posted in the last ${age} days`);
+  parts.push(age === 1 ? "Posted in the last day" : `Posted in the last ${ageLabel(age)}`);
   const work = [["locRemote", "Remote"], ["locHybrid", "Hybrid"], ["locOnsite", "Onsite"]]
     .filter(([id]) => $(id).checked).map(([, name]) => name);
   parts.push(work.length ? work.join(", ") : "No work arrangement selected");
