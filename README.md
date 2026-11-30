@@ -35,15 +35,9 @@ The app can fetch postings from public job-board endpoints for:
 - Himalayas, when its public search endpoint is available
 - Remotive (remote-job aggregator; scans many companies by keyword)
 - Arbeitnow (remote-job board aggregator; scans many companies)
-- The Muse (aggregator; scans many companies by role category)
 - Jobicy (remote-job aggregator; scans many companies)
 
-It also creates helper links for sources that should not be treated as direct fetch targets:
-
-- Workday is link-only in this build.
-- LinkedIn, Indeed, HiringCafe, and Google are search links only. The app does not scrape those sites.
-
-The public scanner and the personal build share one catalog of 34,822 default sources, including 34,785 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
+The public scanner and the personal build share one catalog of 34,789 default sources, including 34,785 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
@@ -76,7 +70,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
      **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
-3. Click **Run Search**. The scanner switches to the Search view. A dashboard at the top shows elapsed time, time left, boards per minute and how recently a board answered, plus a 10-minute speed chart, the count from boards checked down to matches, each platform's progress, and today's scans. Below it, a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
+3. Click **Run Search**. The scanner switches to the Search view. A dashboard at the top shows elapsed time, time left, boards per minute and how recently a board answered, plus a 10-minute speed chart, the count from boards checked down to matches, each platform's progress, and today's scans. Below it, a live view shows each board being checked and its result. The **Analytics** tab holds the Run Report (screened-out reasons, source health, most active sources, source details and run errors) and the Run Log text. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere. The file lists Main Candidates, then Review close matches, then other roles, with a **List** column naming each. Jobs you marked **Done** are left out.
 
@@ -85,9 +79,9 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - The buttons show what is running. **Run Search** reads **Searching…** with a pulsing dot during a scan. **Continuous Hourly Scan** and **Sound Alerts** are switches: a hollow dot and **Off**, or solid green with **On**. **Stop** turns solid orange while there is a scan to stop.
 - Turning **Continuous Hourly Scan** on runs the current search immediately with your **Posted within** window, then repeats on the hour (local time), at least 15 minutes after the previous scan started: a search started at 2:37 repeats at 3:00. If a scan runs past the hour, the next scan waits for it to finish. **Run Search** can start a full scan early and resets the next start time.
 - Each hourly repeat checks only jobs posted in about the last hour: an hour, stretched to cover the time since the previous scan started plus that scan's length, so a job posted between two scans is never missed.
-- **Sound Alerts** is on by default, and the scanner remembers if you turn it off. Browsers play sound only after you click or press a key on the page, so your first click (Run Search, Continuous Hourly Scan or anywhere else) lets alerts play. Only new **Main Candidates** chime, at most once every 10 seconds; the Review Queue never chimes. A job counts as new the first time this browser lists it as a Main Candidate in 31 days, so jobs found again after a reload stay quiet. Turning alerts on plays a test chime. The Main Candidates table marks each new match and shows the total, including with sound off.
+- **Sound Alerts** is on by default, and the scanner remembers if you turn it off. Browsers play sound only after you click or press a key on the page, so your first click (Run Search, Continuous Hourly Scan or anywhere else) lets alerts play. Only new **Main Candidates** chime, at most once every 10 seconds; the Review Queue never chimes. A job counts as new the first time this browser lists it as a Main Candidate in 31 days, so jobs found again after a reload stay quiet. Turning alerts on plays a test chime. Each alert chimes twice, and the line under the buttons shows when the last one played. The Main Candidates table marks each new match and shows the total, including with sound off.
 - **Main Candidates** and the **Review Queue** stay visible together, and every search adds to them instead of starting over: Run Search, hourly scans and a search after Stop all keep earlier results. A job found again (same company, title and location) updates its existing listing instead of appearing twice, and listed ages keep counting up. Changing your Configuration settings starts the lists over, and the Run Log says so. Found jobs also survive a page reload: they stay until you close the tab, the same as Done marks.
-- The **Review Queue** lists jobs below the Main candidate score. Under the default Match sort, jobs whose title matched your Primary or Related titles list first, then jobs whose title is on neither list but whose description matched your Body evidence phrases. Between Main Candidates and the Review Queue, **Titles to sort** shows words that recur in those other titles, each with **Add to Related titles** and **Exclude** buttons: adding one scores roles like those as matches, and excluding one screens them out. Both change your Configuration, and the next search rescans your full **Posted within** window (even in hourly mode) because the settings changed. Done marks stay.
+- The **Review Queue** lists jobs below the Main candidate score, and jobs that score as Main candidates but don't say they hire in the US (for example, a job labeled only "Remote"). Under the default Match sort, jobs whose title matched your Primary or Related titles list first, then jobs whose title is on neither list but whose description matched your Body evidence phrases. Between Main Candidates and the Review Queue, **Titles to sort** shows words that recur in 8 or more of those other titles, each with **Add to Related titles** and **Exclude** buttons: adding one scores roles like those as matches, and excluding one screens them out. Both change your Configuration, and the next search rescans your full **Posted within** window (even in hourly mode) because the settings changed. Done marks stay.
 - Under each Review score, a short note says what the job missed and which setting would change it: a title not on your lists, a Related rather than Primary title, no Seniority word, or how many Body evidence phrases were found. The Risks column lists only risks, such as compensation unknown or location unclear.
 - Tick **Done** on a job you have finished with, whether you applied or passed on it. It turns gray and moves below the jobs you have not marked, so new matches always list above it. **Hide done jobs** removes marked jobs from view. Marks last until you close the tab, survive a page reload, and are never written to a file.
 - Turning **Continuous Hourly Scan** off cancels future scans and lets the current one finish. **Stop** ends both the current scan and the schedule. Keep the scanner tab open and awake for hourly searches. Browser sleeping tabs and device sleep can delay the next scan.
@@ -100,13 +94,12 @@ ashby|company-slug
 lever|company-slug
 recruitee|company-slug
 smartrecruiters|CompanySlug
-workday|Company|host|tenant|site
 himalayas|keyword-search
 ```
 
 ## Source Health and Errors
 
-Some source issues are normal. Companies rename boards, close public endpoints, block browser-origin requests, rate-limit traffic, or use Workday pages that are better handled as links.
+Some source issues are normal. Companies rename boards, close public endpoints, block browser-origin requests, or rate-limit traffic.
 
 Those expected issues do not invalidate the roles fetched from working sources.
 
@@ -115,6 +108,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**November 30, 2026 (Cleaner Search page).** The Run Report and the Run Log text moved to a new **Analytics** tab, so the Search page holds the dashboard, the live view and your results. Sections you open in the Run Report stay open while a scan updates it. The Source Links card is gone, and so are Workday (link-only) and The Muse, whose public job feed now blocks automated requests; saved source lists drop their lines on load. In a US search, a job that doesn't say where it hires, such as one labeled only "Remote," is no longer screened out: it can reach the Review Queue, marked **US eligibility unverified**, but not Main Candidates. Jobs based in another country are still screened out. The header line now says when **Only show jobs with a posted salary range** is on. **Titles to sort** shows only words found in 8 or more titles. The Today panel lists every scan, newest first, and older scans run off the bottom of the card. Sound Alerts chime twice, a little louder, and show the time of the last chime.
 
 **November 30, 2026 (Platforms spread evenly).** Each job-board platform's boards form their own line, and all of them run side by side from the start of a scan. The next board now always goes to the platform furthest through the smallest share of its boards, so a large or slow platform such as Workable starts in the first seconds and stays spread across the whole scan instead of collecting at the end. Each platform's own boards still go in list order.
 
@@ -205,7 +200,6 @@ Do not paste private resumes, credentials, application drafts, or personal candi
 - Browser CORS behavior can vary by platform and endpoint.
 - Salary parsing is best-effort.
 - Location classification is heuristic and should be checked before applying.
-- Workday is intentionally link-only in this single-file build.
 
 ## License
 
