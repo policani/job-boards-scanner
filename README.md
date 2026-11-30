@@ -78,7 +78,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
 3. Click **Run Search**. The scanner switches to the Search view, where a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
-5. Export CSV if you want to work the list elsewhere.
+5. Export CSV if you want to work the list elsewhere. The file lists Main Candidates, then Review close matches, then other roles, with a **List** column naming each. Jobs you marked **Done** are left out.
 
 ### Hourly searches, sound alerts and done jobs
 
@@ -116,7 +116,7 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
-**November 30, 2026 (Review Queue sections and coaching).** The Review Queue now splits into close matches (title matched) and other roles with matching descriptions (title on neither list), so good title matches are never buried. Recurring title words from the second section can be added to Related titles or excluded with one click, and each Review row explains what it missed under its score. Export CSV has a new **List** column (Main, Review: close match, Review: other role). After a settings change, the next search rescans the full Posted within window, including in hourly mode.
+**November 30, 2026 (Review Queue sections and coaching).** The Review Queue now splits into close matches (title matched) and other roles with matching descriptions (title on neither list), so good title matches are never buried. Recurring title words from the second section can be added to Related titles or excluded with one click, and each Review row explains what it missed under its score. Export CSV has a new **List** column (Main, Review: close match, Review: other role) and leaves out jobs marked Done. After a settings change, the next search rescans the full Posted within window, including in hourly mode.
 
 **November 30, 2026 (Sound Alerts on by default).** Sound Alerts now start on and remember when you turn them off. The first click on the page lets the browser play them, and the page says so if a chime is blocked. The test chime no longer delays the first real alert by 10 seconds. Only new Main Candidates chime. Marking a job **Done** keeps your place on the page. Main Candidates and the Review Queue now survive a page reload until you close the tab. Review Queue reasons now spell out the gap, for example "Scored 40%, Main needs 60%: title has no phrase from your Primary titles", instead of "no primary title".
 
