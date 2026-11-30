@@ -2,11 +2,25 @@
 
 Job Boards Scanner is a local, single-file tool for job seekers who want to scan many employer career pages without opening each one manually.
 
-It runs in your browser, pulls public job postings from supported employer job-board systems, filters them against your search criteria, and exports a review list to CSV. There is no account, no backend, no API key, and no hosted database.
+It runs in your browser, checks public job postings on 34,785 employer job boards and four remote-job feeds, filters them against your search criteria, ranks the matches, and exports a review list to CSV. Continuous Scan can keep checking during the hours you choose, picking up only what was posted since the last pass. There is no account, no backend, no API key, and no hosted database.
 
-[![Job Boards Scanner mid-scan: a live view of parallel connections beside the run log, run totals, and ranked Main Candidates](https://policani.net/assets/job-boards-scanner-screenshot.webp)](https://policani.net/job-boards-scanner.html)
+[![Job Boards Scanner mid-scan: run totals across the top, a 10-minute speed chart beside sixteen parallel connections and each board's response time, then the funnel from boards to matches, per-platform progress, and today's scans](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
 
 Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
+
+## Screenshots
+
+**Ranked matches.** Main Candidates list each job's match score, age, company and source, location, posted salary, the signals that matched and any risks. A job from a remote-job feed credits the feed with a link.
+
+![Main Candidates table: seven ranked remote Program, Product and Project Manager roles with match score, age, company, location, salary, matched-title and seniority signals, risk flags and Apply links](screenshots/main-candidates.png)
+
+**Settings that explain themselves.** Configuration groups settings by what they do to a job: score it, screen it out, or decide where to look. Each list sets its own points.
+
+![Configuration tab: Role match lists for primary titles, related titles, seniority words and body evidence, each with points for a match, above the Main and Review score thresholds](screenshots/configuration.png)
+
+**Source issues, itemized.** The Analytics tab groups boards that could not be read by cause and platform. Open a group to see each board and its error.
+
+![Source Issues on the Analytics tab: 27 missing or renamed boards split by platform, one Himalayas outage and one blocked Recruitee board](screenshots/source-issues.png)
 
 ## Who It Is For
 
@@ -55,7 +69,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - Filters by posting age, work arrangement, country, metro area, required working hours (US time zones), selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
 - Salary: a posted range is suppressed only when its maximum is below the selected minimum; a range that reaches or exceeds the minimum passes. Postings without a salary are kept unless a posted range is required.
 - Routes jobs into Main Candidates, Review Queue, and screened-out diagnostics.
-- Shows which sources worked, which were unavailable, and which are link-only.
+- Shows a live dashboard during each scan (progress, time left, boards per minute, a 10-minute speed chart, each connection's response time, per-platform progress and today's scans), and lists every board that could not be read on the Analytics tab, grouped by cause.
+- Paces requests to each platform's rate limits and each feed's published API terms, and with Continuous Scan on, carries rate-limited boards into the next scan instead of waiting on them.
 - Exports Main and Review results to CSV.
 - Saves settings only in your browser's local storage.
 
