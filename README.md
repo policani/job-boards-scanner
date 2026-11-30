@@ -73,7 +73,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
    - **Scoring** (scores jobs): the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
    - **Hard stops**, **Where & when**, and **Salary** (screen out jobs): excluded titles and phrases, posting age, work arrangement, country, metro area, working hours, and salary minimum.
    - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
-     **Parallel connections** sets how many boards your browser checks at once (1 to 16, default 8). Lower it if many boards time out or are rate limited.
+     **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
 3. Click **Run Search**. The scanner switches to the Search view, where a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
@@ -82,7 +82,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 
 ### Hourly searches and sound alerts
 
-- **Start Hourly Search** runs the current search immediately and schedules the next one an hour after that scan started. If a scan takes longer than an hour, the next scan waits for it to finish. **Run Search** can start a scan early and resets the next start time.
+- **Start Hourly Search** runs the current search immediately with your **Posted within** window, then repeats on the hour (local time), at least 15 minutes after the previous scan started: a search started at 2:37 repeats at 3:00. If a scan runs past the hour, the next scan waits for it to finish. **Run Search** can start a full scan early and resets the next start time.
+- Each hourly repeat checks only jobs posted in about the last hour: an hour, stretched to cover the time since the previous scan started plus that scan's length, so a job posted between two scans is never missed. Earlier results stay listed. A job found again (same company, title and location) replaces its earlier listing instead of appearing twice, and listed ages keep counting up.
 - **Sound Alerts** starts off each time you open the page. Turning it on plays a test chime immediately. After that, new Main Candidates can chime in either search mode, at most once every 10 seconds. The Main Candidates table marks each new match and shows the total, including in silent mode. The first scan can mark existing postings as new. The scanner remembers Main Candidates it has shown in the last 31 days in this browser.
 - **Main Candidates** and the **Review Queue** stay visible together. While a search refreshes the same filters and sources, matches from the previous scan remain available until results finish updating.
 - **Stop Hourly Search** cancels future scans and lets the current one finish. **Stop** ends both the current scan and the schedule. Keep the scanner tab open and awake for hourly searches. Browser sleeping tabs and device sleep can delay the next scan.
@@ -110,6 +111,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**November 30, 2026 (Self-tuning connections, hourly repeats, feedback).** The connection count now tunes itself while a scan runs. Each job-board platform has its own limit: it starts at 2, grows while that platform answers quickly, halves and pauses for a second when the platform refuses requests, overloads or times out, and then probes upward slowly near the level that caused trouble. No platform gets more than 8 connections at once, the total stays under **Maximum parallel connections** (now 1 to 32, default 16), and the total eases off while the page itself lags. A board turned away is retried up to three times instead of being lost. The Run Log reports the connection mix every 30 seconds and the peak at the end. Hourly searches now repeat on the hour, check only about the last hour of postings after the first scan, and keep earlier results, updating a job found again instead of listing it twice. A new **Feedback** tab, beside **Search** and **Configuration**, sends bug reports, feature requests and questions through a form relay.
 
 **November 30, 2026 (Parallel connections).** Configuration > Sources has a new **Parallel connections** setting: how many job boards your browser checks at once, from 1 to 16 (default 8). Every request goes from your own browser straight to the job board, so more connections finish sooner until the job boards start turning requests away or your computer slows down. Lower it if many boards come back unavailable, rate limited or timed out, on a slow, shared or VPN connection, or on a phone or older laptop; the Run Log suggests it when a run sees many timeouts or rate limits. Boards are still checked in list order, but no job-board platform gets more than half the connections at once: when one platform is full, the next free connection takes the next board on another platform, so a long run of one platform in the list no longer puts every request on one service.
 
@@ -151,7 +154,7 @@ Please keep usage in the lower-risk lane:
 - Do not use it for spam or recruiting outreach.
 - Do not collect candidate personal data.
 - Do not bulk republish full job descriptions as a competing job database.
-- Keep source lists, run frequency and Parallel connections reasonable. If a job board starts rate limiting you, lower the setting rather than retrying harder.
+- Keep source lists, run frequency and Maximum parallel connections reasonable. If a job board starts rate limiting you, lower the maximum rather than retrying harder.
 
 Relevant public references:
 
@@ -163,6 +166,8 @@ Relevant public references:
 ## Privacy
 
 The app has no backend and no account system. Settings are saved in browser local storage on your machine. CSV exports are created locally by your browser.
+
+The **Feedback** tab sends only what you type (plus your email if you add one for a reply) through the Web3Forms form relay. Ticking **Include run details** adds your browser, source count, location, posting age, connection maximum and the last run's totals; your keywords and job results are never sent.
 
 Do not paste private resumes, credentials, application drafts, or personal candidate data into public source lists or GitHub issues.
 
