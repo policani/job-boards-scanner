@@ -116,6 +116,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
+**November 30, 2026 (Lighter Workable checks).** Workable boards now download their job list without descriptions first, about 5 KB instead of up to several hundred KB, and download descriptions only when a posting falls inside your **Posted within** window. Most Workable boards now cost one small, quick request, which shortens the long Workable stretch near the end of large scans and keeps the page more responsive. Results are the same as before.
+
 **November 30, 2026 (Pacing instead of one connection).** A platform that refuses requests is now paced instead of being cut to a single connection. Refusals usually mean too many requests per minute, so the scanner spaces that platform's requests to about 60% of the rate that drew the refusal and keeps at least two connections, so slow answers (Workable boards often take three seconds or more) no longer hold it far below what the platform allows. The spacing relaxes a little with every answer. Idle rows in the live view show the pacing, for example **spacing requests after refusals: Workable 1 every 0.8s**.
 
 **November 30, 2026 (One Review Queue).** Results are back to two lists, **Main Candidates** and the **Review Queue**. Title matches still list first in the Review Queue under the default Match sort, so they are not buried among roles found on descriptions alone. The **Titles to sort** panel, with its **Add to Related titles** and **Exclude** buttons, now sits between the two lists.
