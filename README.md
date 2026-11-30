@@ -76,7 +76,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
      **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
-3. Click **Run Search**. The scanner switches to the Search view, where a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
+3. Click **Run Search**. The scanner switches to the Search view. A dashboard at the top shows elapsed time, time left, boards per minute and how recently a board answered, plus a 10-minute speed chart, the count from boards checked down to matches, each platform's progress, and today's scans. Below it, a live view shows each board being checked and its result beside the run log. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere. The file lists Main Candidates, then Review close matches, then other roles, with a **List** column naming each. Jobs you marked **Done** are left out.
 
@@ -115,6 +115,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**November 30, 2026 (Scan dashboard).** The Run Log now opens with a dashboard, so a scan that runs all day shows what it is doing. Four tiles show elapsed time, time left, boards checked per minute (with the peak) and how long ago a board last answered; the dot pulses green while answers arrive and turns amber after 20 quiet seconds. Below them: a chart of the last 10 minutes of speed and connections in use; the count from boards checked to postings fetched, postings within your date range, title matches, Main candidates and Review, with how many were screened out; a progress bar for each job-board platform, with its share of unavailable boards and errors; and a **Today** panel with today's scans, boards checked, new Main and new Review jobs, the countdown to the next Continuous Hourly Scan and a timeline of the day's scans (green where one found a new Main candidate). Today's scans last for the browser tab, like found jobs. The dashboard refreshes once a second from counts the scan already keeps, so it does not slow the scan.
 
 **November 30, 2026 (Faster long scans).** Long scans no longer slow themselves down. The page redrew its results and Run Log after nearly every board, which made the page lag, and the lag guard then cut connections to as few as 2. Results now redraw at most once a second during a scan, the Run Report every five seconds, and the Run Log in batches (it keeps the last 3,000 lines and follows new lines only while you are at the bottom). The lag guard no longer takes the total below 8 connections, or your maximum if it is lower. In the live view, rows without a board to check now read **idle** instead of holding an old result.
 
