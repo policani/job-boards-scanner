@@ -86,7 +86,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - Turning **Continuous Hourly Scan** on runs the current search immediately with your **Posted within** window, then repeats on the hour (local time), at least 15 minutes after the previous scan started: a search started at 2:37 repeats at 3:00. If a scan runs past the hour, the next scan waits for it to finish. **Run Search** can start a full scan early and resets the next start time.
 - Each hourly repeat checks only jobs posted in about the last hour: an hour, stretched to cover the time since the previous scan started plus that scan's length, so a job posted between two scans is never missed.
 - **Sound Alerts** is on by default, and the scanner remembers if you turn it off. Browsers play sound only after you click or press a key on the page, so your first click (Run Search, Continuous Hourly Scan or anywhere else) lets alerts play. Only new **Main Candidates** chime, at most once every 10 seconds; the Review Queue never chimes. A job counts as new the first time this browser lists it as a Main Candidate in 31 days, so jobs found again after a reload stay quiet. Turning alerts on plays a test chime. The Main Candidates table marks each new match and shows the total, including with sound off.
-- **Main Candidates** and the **Review Queue** stay visible together, and every search adds to them instead of starting over: Run Search, hourly scans and a search after Stop all keep earlier results. A job found again (same company, title and location) updates its existing listing instead of appearing twice, and listed ages keep counting up. Changing your Configuration settings starts the lists over, and the Run Log says so.
+- **Main Candidates** and the **Review Queue** stay visible together, and every search adds to them instead of starting over: Run Search, hourly scans and a search after Stop all keep earlier results. A job found again (same company, title and location) updates its existing listing instead of appearing twice, and listed ages keep counting up. Changing your Configuration settings starts the lists over, and the Run Log says so. Found jobs also survive a page reload: they stay until you close the tab, the same as Done marks.
 - Tick **Done** on a job you have finished with, whether you applied or passed on it. It turns gray and moves below the jobs you have not marked, so new matches always list above it. **Hide done jobs** removes marked jobs from view. Marks last until you close the tab, survive a page reload, and are never written to a file.
 - Turning **Continuous Hourly Scan** off cancels future scans and lets the current one finish. **Stop** ends both the current scan and the schedule. Keep the scanner tab open and awake for hourly searches. Browser sleeping tabs and device sleep can delay the next scan.
 
@@ -114,7 +114,7 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
-**November 30, 2026 (Sound Alerts on by default).** Sound Alerts now start on and remember when you turn them off. The first click on the page lets the browser play them, and the page says so if a chime is blocked. The test chime no longer delays the first real alert by 10 seconds. Only new Main Candidates chime. Marking a job **Done** keeps your place on the page.
+**November 30, 2026 (Sound Alerts on by default).** Sound Alerts now start on and remember when you turn them off. The first click on the page lets the browser play them, and the page says so if a chime is blocked. The test chime no longer delays the first real alert by 10 seconds. Only new Main Candidates chime. Marking a job **Done** keeps your place on the page. Main Candidates and the Review Queue now survive a page reload until you close the tab.
 
 **November 30, 2026 (Button states, kept results, Done).** The toolbar now shows what is on: **Run Search** reads **Searching…** while a scan runs, **Continuous Hourly Scan** and **Sound Alerts** are On/Off switches that turn solid green when on, and **Stop** turns solid while it can stop a scan. Every search now keeps and updates earlier Main Candidates and Review Queue results while your settings are unchanged, not only hourly repeats. A new **Done** box on each job, for jobs you applied to or passed on, grays it out and moves it below the others for as long as the tab stays open, with an option to hide done jobs.
 
@@ -171,7 +171,7 @@ Relevant public references:
 
 ## Privacy
 
-The app has no backend and no account system. Settings are saved in browser local storage on your machine. CSV exports are created locally by your browser.
+The app has no backend and no account system. Settings are saved in browser local storage on your machine. Found jobs and Done marks are kept in the tab's session storage and clear when you close the tab. CSV exports are created locally by your browser.
 
 The **Feedback** tab sends only what you type (plus your email if you add one for a reply) through the Web3Forms form relay. Ticking **Include run details** adds your browser, source count, location, posting age, connection maximum and the last run's totals; your keywords and job results are never sent.
 
