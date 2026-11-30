@@ -43,11 +43,18 @@ It also creates helper links for sources that should not be treated as direct fe
 - Workday is link-only in this build.
 - LinkedIn, Indeed, HiringCafe, and Google are search links only. The app does not scrape those sites.
 
-The default catalog covers about 6,800 employer job boards that have posted US jobs, plus aggregators. A full scan of the default catalog takes several minutes, depending on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about, run a scan, then review the ranked results and source-health diagnostics.
+The public scanner and the personal build share one catalog of 34,822 default sources, including 34,785 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
-Most default employer boards were identified from the LastRound AI ATS Company Directory (August 2026), licensed under CC BY 4.0: https://lastroundai.com/blog/salary-transparency-study-2026. Each board was checked against the employer's own public job board and kept only if it had US postings or a US office at the time of the check. Boards that are temporarily down or empty stay listed.
+The original public catalog used the [LastRound AI ATS Company Directory](https://lastroundai.com/blog/salary-transparency-study-2026) (August 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Its boards were checked for US postings or a US office.
+
+The November 29 expansion adds 27,970 employer board identifiers across seven supported platforms. The snapshot counts reflect what each publisher observed at the time. The import keeps provider and board identifiers, preserves provider-specific casing, deduplicates boards, and skips previously retired sources.
+
+- 10,846 from the November 16 [StoreSignal ATS job boards directory](https://github.com/storesignalhq/ats-job-boards), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- 14,621 from the November 28 [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), with open jobs on the selected boards.
+- 135 from [moonie0201's ATS Directory](https://github.com/moonie0201/ats-directory), CC0 1.0, after filtering to boards marked live and compatible with the scanner.
+- 2,368 from the November 5 [Latmay ATS Career Page URLs](https://huggingface.co/datasets/latmay/ats-career-page-urls), CC BY 4.0, cross-checked against the [company-dataset board export](https://github.com/pa-nuzz/company-dataset/tree/8304904b7cdcca7ef1dccd3694da48c483b47f77/data/output).
 
 ## What It Does
 
@@ -72,7 +79,14 @@ Most default employer boards were identified from the LastRound AI ATS Company D
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere.
 
-Source format examples:
+### Hourly searches and sound alerts
+
+- **Start Hourly Search** runs the current search immediately and schedules the next one an hour after that scan started. If a scan takes longer than an hour, the next scan waits for it to finish. **Run Search** can start a scan early and resets the next start time.
+- **Sound Alerts** starts off each time you open the page. Turning it on plays a test chime immediately. After that, new Main Candidates can chime in either search mode, at most once every 10 seconds. The Main Candidates table marks each new match and shows the total, including in silent mode. The first scan can mark existing postings as new. The scanner remembers Main Candidates it has shown in the last 31 days in this browser.
+- **Main Candidates** and the **Review Queue** stay visible together. While a search refreshes the same filters and sources, matches from the previous scan remain available until results finish updating.
+- **Stop Hourly Search** cancels future scans and lets the current one finish. **Stop** ends both the current scan and the schedule. Keep the scanner tab open and awake for hourly searches. Browser sleeping tabs and device sleep can delay the next scan.
+
+### Source format examples
 
 ```text
 greenhouse|company-slug
@@ -92,7 +106,7 @@ Those expected issues do not invalidate the roles fetched from working sources.
 
 Raw run errors are different. They usually mean the app hit an unhandled response shape or bug. A public release should show zero raw run errors in a representative scan.
 
-Board check (November 27, 2026): of the 6,815 employer boards in the default catalog, 6,709 had postings, 48 were empty, and 58 were not found. Boards that are down or empty stay listed because they often come back.
+Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
 
