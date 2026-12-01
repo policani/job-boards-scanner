@@ -405,10 +405,9 @@
   .toolbar button { padding:6px 11px; font-size:13px; }
   .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
   .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
-  /* The header stays one thin row: below 1440px the label is for screen readers only (the menu keeps its tooltip). */
-  @media (max-width:1439px) {
-    .toolbar .toolbar-age { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-  }
+  /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
+     then the Posted within label. Both stay available to screen readers; the menu keeps its tooltip. */
+  .topbar.fit-brand .brand, .topbar.fit-label .toolbar-age { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
@@ -1215,6 +1214,7 @@ function setRunButtons(running) {
   run.textContent = running ? "Searching\u2026" : "Run Search";
   $("stopBtn").disabled = !running;
   $("stopBtn").textContent = "Stop";
+  fitTopbar();
 }
 function stopScout() {
   if (!runController || runController.signal.aborted) return;
@@ -5104,6 +5104,20 @@ function syncAgeMirror() {
   }
   mirror.value = source.value;
 }
+// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right.
+// If the buttons would wrap, hide the title, then the toolbar's Posted within label.
+// Below 900px the tabs move to their own row by design, so nothing is hidden there.
+function fitTopbar() {
+  const bar = document.querySelector(".topbar"), tabs = bar?.querySelector(".tabs"), tools = bar?.querySelector(".toolbar");
+  if (!tabs || !tools) return;
+  bar.classList.remove("fit-brand", "fit-label");
+  if (matchMedia("(max-width:900px)").matches) return;
+  const wrapped = () => tools.getBoundingClientRect().top > tabs.getBoundingClientRect().top + 4;
+  if (wrapped()) bar.classList.add("fit-brand");
+  if (wrapped()) bar.classList.add("fit-label");
+  // Too narrow for one row either way: keep the title rather than hide it for nothing.
+  if (wrapped()) bar.classList.remove("fit-brand", "fit-label");
+}
 function currentCriteria() {
   return {
     titleStrong: lines("titleStrong"),
@@ -8647,6 +8661,8 @@ function init() {
     $("ageDays").dispatchEvent(new Event("change", { bubbles: true }));
   });
   $("ageDays").addEventListener("change", syncAgeMirror);
+  fitTopbar();
+  window.addEventListener("resize", fitTopbar);
   $("runBtn").addEventListener("click", () => startSearch());
   $("continuousBtn").addEventListener("click", toggleContinuousSearch);
   $("hideDone").checked = hideDone;
