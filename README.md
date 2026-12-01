@@ -6,7 +6,7 @@ Every source is an employer's own careers board or an open job feed, so there is
 
 It runs in your browser: no account, no backend, no API key, and no hosted database.
 
-[![Job Boards Scanner mid-scan: run totals across the top, a 10-minute speed chart beside sixteen parallel connections and each board's response time, then the funnel from boards to matches, per-platform progress, and today's scans](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
+[![Job Boards Scanner mid-scan: progress across the top, a 10-minute speed chart beside sixteen parallel connections and each board's response time, then the funnel from boards to matches, per-platform progress, and today's scans](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
 
 Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
 
@@ -22,7 +22,7 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 **Every scan, accounted for.** The Analytics tab sums up the latest scan: what was checked, what matched and what was set aside, why jobs were screened out, board health, and the boards that produced the most matches.
 
-![Source Issues on the Analytics tab: 27 missing or renamed boards split by platform, one Himalayas outage and one blocked Recruitee board](screenshots/source-issues.png)
+![Analytics tab after a scan: checked, matched and set-aside totals in three cards, bars for why jobs were screened out and for board health, and a table of the boards that produced the most matches](screenshots/analytics.png)
 
 ## Who It Is For
 
