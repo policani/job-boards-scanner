@@ -96,6 +96,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 
 Profiles are stored in the browser for the address or local file you use. The hosted scanner and a downloaded file each have their own settings. Sound Alerts and Done marks are shared across profiles within that copy. After loading a profile, run a search to refresh the results.
 
+To keep a copy outside the browser, open **Search profiles** and click **Save backup file…**. Chrome and Edge open your system's Save dialog (File Explorer on Windows, Finder on a Mac) so you can choose a folder such as Documents; other browsers save it the way they save any download. The file holds every saved profile and your Done marks. **Restore from backup file…** brings them back in this browser or another one. It only adds: profiles come in as new entries (a matching profile is skipped, and a different one with the same name gets a number), and Done marks merge with the ones you have. The profile that is active or opens by default can't be deleted.
+
 ### Continuous Scan, sound alerts and done jobs
 
 - **Posted within** also sits in the toolbar, left of **Run Search**. It is the same setting as the one in Configuration, so changing either one changes both. Choices run from 1 hour to 30 days, including 18 hours.
@@ -133,6 +135,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**December 1, 2026 (Backup files).** **Search profiles** now has **Save backup file…** and **Restore from backup file…**. A backup holds every saved profile and your Done marks in one file, saved to a folder you choose, so clearing browser data or moving to another computer no longer loses the settings you built. Restoring never replaces or deletes anything. If you hadn't saved a profile yet, your current settings are kept as **Settings before restore**, and the backup's default profile opens.
 
 **December 1, 2026 (Posted within in the toolbar).** **Posted within** now also appears in the toolbar, left of **Run Search**, so you can change the age window without opening Configuration. Both menus are one setting: a change in either shows in the other and is saved the same way. A new **18 hours** choice sits between 12 hours and 1 day. The header no longer shows a line asking you to click so sound can play, which kept it from staying one thin row; your first click or key press on the page still lets Sound Alerts play. On narrower desktop windows the header hides the **Job Boards Scanner** title, then the toolbar's **Posted within** label, so the tabs stay beside the title area and the buttons stay on one row.
 
