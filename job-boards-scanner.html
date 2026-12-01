@@ -5308,19 +5308,30 @@ async function fetchGreenhouse(slug, ageDays) {
     return greenhouseJob(slug, d ? { ...d, first_published: d.first_published || j.first_published } : j, ageDays);
   });
 }
+// Ashby keeps the pay range in components: summaryComponents spans every tier, and each tier lists
+// its own. Only the Salary component carries the range (equity and bonus are flags). Hourly,
+// weekly and monthly pay is annualized (2,080 hours) so the salary floor compares like with like.
+const ASHBY_PER_YEAR = { HOUR: 2080, DAY: 260, WEEK: 52, MONTH: 12, YEAR: 1 };
+function ashbyComp(c) {
+  if (!c) return null;
+  const parts = [...(c.summaryComponents || []), ...(c.compensationTiers || []).flatMap(t => t?.components || [])];
+  const pay = parts.find(p => p?.compensationType === "Salary" && (p.minValue || p.maxValue));
+  if (!pay) return null;
+  const unit = String(pay.interval || "1 YEAR").trim().split(/\s+/).pop().toUpperCase();
+  const perYear = ASHBY_PER_YEAR[unit];
+  if (!perYear) return null;
+  const low = Math.round((pay.minValue || pay.maxValue) * perYear);
+  const high = Math.round((pay.maxValue || pay.minValue) * perYear);
+  const display = c.scrapeableCompensationSalarySummary || c.compensationTierSummary || "";
+  return { low, high, display, currency: pay.currencyCode || "USD", period: "year" };
+}
 async function fetchAshby(slug, ageDays) {
   const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}?includeCompensation=true`, 25000);
   const company = data.name || slug;
   return (data.jobs || []).map(j => {
     const posted = String(j.publishedAt || "");
     const body = bodyWanted(posted, ageDays) ? words(j.descriptionHtml || j.descriptionPlain || j.description || "") : "";
-    let comp = null;
-    const c = j.compensation || j.compensationTierSummary;
-    if (c?.compensationTiers?.[0]) {
-      const tier = c.compensationTiers[0];
-      if (tier.minValue || tier.maxValue) comp = { low: tier.minValue || "", high: tier.maxValue || "", display: c.summary || "", currency: tier.currencyCode || "USD", period: tier.interval || "year" };
-    }
-    if (!comp) comp = parseComp(body);
+    const comp = ashbyComp(j.compensation) || parseComp(body);
     const country = j.address?.postalAddress?.addressCountry;
     const rawLocation = String(j.location || "").trim();
     const location = country && (!rawLocation || /^remote$/i.test(rawLocation))
