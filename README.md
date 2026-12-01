@@ -48,12 +48,13 @@ The app can fetch postings from public job-board endpoints for:
 - Breezy HR
 - BambooHR
 - Personio
+- Rippling
 - Himalayas, when its public search endpoint is available
 - Remotive (remote-job aggregator; one request reads its whole public feed, which lists jobs 24 hours after posting)
 - Arbeitnow (remote-job board aggregator; scans many companies)
 - Jobicy (remote-job aggregator; scans many companies)
 
-The public scanner and the personal build share one catalog of 34,789 default sources, including 34,785 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
+The public scanner and the personal build share one catalog of 36,353 default sources, including 36,349 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
@@ -65,6 +66,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - 14,621 from the November 28 [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), with open jobs on the selected boards.
 - 135 from [moonie0201's ATS Directory](https://github.com/moonie0201/ats-directory), CC0 1.0, after filtering to boards marked live and compatible with the scanner.
 - 2,368 from the November 5 [Latmay ATS Career Page URLs](https://huggingface.co/datasets/latmay/ats-career-page-urls), CC BY 4.0, cross-checked against the [company-dataset board export](https://github.com/pa-nuzz/company-dataset/tree/8304904b7cdcca7ef1dccd3694da48c483b47f77/data/output).
+
+The December 1 Rippling addition adds 1,564 Rippling boards, each checked that day for open jobs in the United States or open to remote work. The board names come from the [career-ops](https://github.com/career-ops-hq/career-ops) Rippling board list (MIT) and from Rippling careers-page addresses in the [Internet Archive](https://web.archive.org/) index.
 
 ## What It Does
 
@@ -135,6 +138,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**December 1, 2026 (Rippling).** The scanner now reads Rippling job boards, and the catalog adds 1,564 of them. Rippling's job list carries no posting dates, so the scanner opens each job's own page for its date, description and posted pay, and remembers those dates while the scanner tab stays open. Later scans open only new jobs. A board's first scan reads up to 60 job pages, title matches first. Its remaining jobs get dated in the following scans. Each job's remote, hybrid or on-site label comes from Rippling itself. At most three Rippling boards are read at once.
 
 **December 1, 2026 (SmartRecruiters and Workable accuracy).** SmartRecruiters boards were read only to their 100 newest postings; the scanner now reads every page still inside Posted within (up to 2,000 postings a board). SmartRecruiters descriptions are read again: SmartRecruiters had moved them, so description evidence, salaries and remote wording on SmartRecruiters jobs were going unseen. Up to 150 descriptions a board are fetched, four at a time, postings with matching titles first, so boards that post hundreds of store or shift jobs a day stay quick. A SmartRecruiters job marked remote or hybrid by the employer is now read that way even when it names a home city; before, the city made it read as on-site. Workable's remote flag is now read wherever Workable places it, so remote Workable jobs no longer read as on-site or unclear. Main Candidates and the Review Queue now open sorted by Age, newest first, with the best match first among jobs of the same age; click any column header to sort another way.
 
