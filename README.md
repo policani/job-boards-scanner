@@ -1,8 +1,10 @@
 # Job Boards Scanner
 
-Job Boards Scanner is a local, single-file tool for job seekers who want to scan many employer career pages without opening each one manually.
+Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks nearly 35,000 hiring sources across 13 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable to remote-job feeds, covering close to half a million open roles, and scores each role against what you're looking for.
 
-It runs in your browser, checks public job postings on 34,785 employer job boards and four remote-job feeds, filters them against your search criteria, ranks the matches, and exports a review list to CSV. Continuous Scan can keep checking during the hours you choose, picking up only what was posted since the last pass. There is no account, no backend, no API key, and no hosted database.
+Every source is an employer's own careers board or an open job feed, so there is no job-board account or password, and Apply goes straight to the employer. Turn on Continuous Scan and it keeps checking in the background during the hours you choose, chiming when a new strong match appears, so you hear about a role within about an hour of its posting. Export the list to CSV and hand it to any AI assistant along with your resume to rank fit and tailor applications in one pass.
+
+It runs in your browser: no account, no backend, no API key, and no hosted database.
 
 [![Job Boards Scanner mid-scan: run totals across the top, a 10-minute speed chart beside sixteen parallel connections and each board's response time, then the funnel from boards to matches, per-platform progress, and today's scans](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
 
