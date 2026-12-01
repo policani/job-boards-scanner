@@ -78,8 +78,9 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 
 ## How To Use
 
-1. Open `job-boards-scanner.html` in a modern desktop browser. The first time, it opens on **Configuration**; once you have saved at least one title, it opens on **Search**.
+1. Open `job-boards-scanner.html` in a modern desktop browser. On a first visit, **Configuration** opens with a Technology Program Management example ready to review. Once your startup settings contain a title, the scanner opens on **Search**.
 2. Open the **Configuration** tab. Settings are grouped in the order you set them up:
+   - **Search profiles** lets you switch between named searches and role templates. If you already had settings, save them as your default profile before browsing templates. Choose **Create new profile** for a blank search, or save and load a template as an editable copy. You can rename saved profiles and choose which one opens next time. Titles, scoring, filters, sources and scan settings save to the active profile.
    - **What you're looking for** (scores jobs):
      - **Role match**: primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list has its own **points** box: what a match is worth.
      - **Scoring**: the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
@@ -93,8 +94,11 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere. The file lists Main Candidates, then Review close matches, then other roles, with a **List** column naming each. Jobs you marked **Done** are left out.
 
+Profiles are stored in the browser for the address or local file you use. The hosted scanner and a downloaded file each have their own settings. Sound Alerts and Done marks are shared across profiles within that copy. After loading a profile, run a search to refresh the results.
+
 ### Continuous Scan, sound alerts and done jobs
 
+- **Posted within** also sits in the toolbar, left of **Run Search**. It is the same setting as the one in Configuration, so changing either one changes both. Choices run from 1 hour to 30 days, including 18 hours.
 - The buttons show what is running. **Run Search** reads **Searching…** with a pulsing dot during a scan. **Continuous Scan** and **Sound Alerts** are switches: a hollow dot and **Off**, or solid green with **On**. **Stop** turns solid orange while there is a scan to stop.
 - Turning **Continuous Scan** on runs the current search immediately with your **Posted within** window, at any time of day, then starts the next scan 30 seconds after each one finishes. It repeats only during your **Continuous Scan hours** (Configuration > Scanning, by your computer's clock; 7 AM to 5 PM by default), so a scanner left running never keeps scanning overnight by accident. Outside those hours it waits for the next start time, every day, until you turn it off; a scan still running at the end time finishes. Choose the same start and end time to scan around the clock, or an end before the start to scan overnight. **Run Search** can start a full scan at any time.
 - Each repeat checks only jobs posted since the previous scan started (at least the last hour, plus the previous scan's length), so a job posted between two scans is never missed.
@@ -129,6 +133,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**December 1, 2026 (Posted within in the toolbar).** **Posted within** now also appears in the toolbar, left of **Run Search**, so you can change the age window without opening Configuration. Both menus are one setting: a change in either shows in the other and is saved the same way. A new **18 hours** choice sits between 12 hours and 1 day. The header no longer shows a line asking you to click so sound can play, which kept it from staying one thin row; your first click or key press on the page still lets Sound Alerts play.
 
 **November 30, 2026 (Done marks are remembered).** Jobs you mark **Done** now stay marked in your browser on your own computer, across tabs, browser restarts and reboots, and the **Hide done jobs** choice is remembered too. Marks are saved only in your browser's local storage: nothing is uploaded or written to a file. Marks made in an open tab before this update carry over, and marking a job in one scanner tab updates any other open scanner tab. Clearing this site's data in your browser removes them.
 
