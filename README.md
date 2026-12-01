@@ -16,11 +16,11 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Main Candidates table: seven ranked remote Program, Product and Project Manager roles with match score, age, company, location, salary, matched-title and seniority signals, risk flags and Apply links](screenshots/main-candidates.png)
 
-**Settings that explain themselves.** Configuration groups settings by what they do to a job: score it, screen it out, or decide where to look. Each list sets its own points.
+**Settings that explain themselves.** Configuration walks through setup in order: what you're looking for, what to rule out, then where and how to scan. Each list sets its own points.
 
 ![Configuration tab: Role match lists for primary titles, related titles, seniority words and body evidence, each with points for a match, above the Main and Review score thresholds](screenshots/configuration.png)
 
-**Source issues, itemized.** The Analytics tab groups boards that could not be read by cause and platform. Open a group to see each board and its error.
+**Every scan, accounted for.** The Analytics tab sums up the latest scan: what was checked, what matched and what was set aside, why jobs were screened out, board health, and the boards that produced the most matches.
 
 ![Source Issues on the Analytics tab: 27 missing or renamed boards split by platform, one Himalayas outage and one blocked Recruitee board](screenshots/source-issues.png)
 
@@ -71,7 +71,7 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - Filters by posting age, work arrangement, country, metro area, required working hours (US time zones), selected salary amount, posted salary range, title keywords, body evidence, and exclusions.
 - Salary: a posted range is suppressed only when its maximum is below the selected minimum; a range that reaches or exceeds the minimum passes. Postings without a salary are kept unless a posted range is required.
 - Routes jobs into Main Candidates, Review Queue, and screened-out diagnostics.
-- Shows a live dashboard during each scan (progress, time left, boards per minute, a 10-minute speed chart, each connection's response time, per-platform progress and today's scans), and lists every board that could not be read on the Analytics tab, grouped by cause.
+- Shows a live dashboard during each scan (progress, time left, boards per minute, a 10-minute speed chart, each connection's response time, per-platform progress and today's scans). The Analytics tab sums up each scan and lists every board that could not be read, grouped by cause.
 - Paces requests to each platform's rate limits and each feed's published API terms, and with Continuous Scan on, carries rate-limited boards into the next scan instead of waiting on them.
 - Exports Main and Review results to CSV.
 - Saves settings only in your browser's local storage.
@@ -79,22 +79,24 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 ## How To Use
 
 1. Open `job-boards-scanner.html` in a modern desktop browser. The first time, it opens on **Configuration**; once you have saved at least one title, it opens on **Search**.
-2. Open the **Configuration** tab. Settings are grouped by what they do to a job:
-   - **Role match** (scores jobs): primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list has its own **points** box: what a match is worth.
-   - **Scoring** (scores jobs): the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
-   - **Hard stops**, **Where & when**, and **Salary** (screen out jobs): excluded titles and phrases, posting age, work arrangement, country, metro area, working hours, and salary minimum.
-   - **Sources** (where to look): a summary of the source list. Use **Edit list** to change it.
-     **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.
+2. Open the **Configuration** tab. Settings are grouped in the order you set them up:
+   - **What you're looking for** (scores jobs):
+     - **Role match**: primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list has its own **points** box: what a match is worth.
+     - **Scoring**: the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
+   - **What to rule out** (screens jobs out): **Where & when** (posting age, work arrangement, country, metro area, working hours), **Salary** (salary minimum), and **Hard stops** (excluded titles and phrases).
+   - **Where and how to scan**:
+     - **Sources**: a summary of the source list. Use **Edit list** to change it.
+     - **Scanning**: **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop. **Continuous Scan hours** set when Continuous Scan may repeat.
 
-   Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser, and the line under the title summarizes them.
-3. Click **Run Search**. The scanner switches to the Search view. A row of totals at the top counts boards checked, postings in your date range, title hits, Main candidates and the Review queue. Below it, a dashboard shows elapsed time, time left, boards per minute and how recently a board answered, plus a 10-minute speed chart, the count from boards checked down to matches, each platform's progress, and today's scans. Below it, a live view shows each board being checked and its result. The **Analytics** tab holds the Run Report (screened-out reasons, source health, most active sources and source details), **Source Issues** (every board that could not be read, grouped by cause, with each group's platforms, what the cause means, and each board's error) and the Run Log text. If a required setting is missing, it opens Configuration at that setting instead.
+   Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser.
+3. Click **Run Search**. The scanner switches to the Search view. A dashboard shows elapsed time, time left, boards per minute and how recently a board answered, plus a 10-minute speed chart, a live view of each board being checked and its result, the count from boards checked down to matches, each platform's progress, and today's scans. Right below it, a row of totals counts boards checked, postings in your date range, title hits, Main candidates and the Review queue. The **Analytics** tab summarizes the latest scan in three groups (what was checked, what matched, what was set aside), then why jobs were screened out, board health, the most productive boards, every board that could not be read (grouped by cause, with each board's error), near misses, and the Run Log text. If a required setting is missing, it opens Configuration at that setting instead.
 4. Review Main Candidates and Review Queue.
 5. Export CSV if you want to work the list elsewhere. The file lists Main Candidates, then Review close matches, then other roles, with a **List** column naming each. Jobs you marked **Done** are left out.
 
 ### Continuous Scan, sound alerts and done jobs
 
 - The buttons show what is running. **Run Search** reads **Searching…** with a pulsing dot during a scan. **Continuous Scan** and **Sound Alerts** are switches: a hollow dot and **Off**, or solid green with **On**. **Stop** turns solid orange while there is a scan to stop.
-- Turning **Continuous Scan** on runs the current search immediately with your **Posted within** window, then starts the next scan 30 seconds after each one finishes, during your **Continuous Scan hours** (Configuration > Sources, by your computer's clock; 7 AM to 5 PM by default). Outside those hours it waits for the next start time, every day, until you turn it off; a scan still running at the end time finishes. Choose the same start and end time to scan around the clock, or an end before the start to scan overnight. Turned on outside the hours, it waits for the start time. **Run Search** can start a full scan at any time.
+- Turning **Continuous Scan** on runs the current search immediately with your **Posted within** window, at any time of day, then starts the next scan 30 seconds after each one finishes. It repeats only during your **Continuous Scan hours** (Configuration > Scanning, by your computer's clock; 7 AM to 5 PM by default), so a scanner left running never keeps scanning overnight by accident. Outside those hours it waits for the next start time, every day, until you turn it off; a scan still running at the end time finishes. Choose the same start and end time to scan around the clock, or an end before the start to scan overnight. **Run Search** can start a full scan at any time.
 - Each repeat checks only jobs posted since the previous scan started (at least the last hour, plus the previous scan's length), so a job posted between two scans is never missed.
 - **Sound Alerts** is on by default, and the scanner remembers if you turn it off. Browsers play sound only after you click or press a key on the page, so your first click (Run Search, Continuous Scan or anywhere else) lets alerts play. Only new **Main Candidates** chime, at most once every 10 seconds; the Review Queue never chimes. A job counts as new the first time this browser lists it as a Main Candidate in 31 days, so jobs found again after a reload stay quiet. Turning alerts on plays a test chime. Each alert chimes twice. The Main Candidates table marks each new match and shows the total, including with sound off.
 - **Main Candidates** and the **Review Queue** stay visible together, and every search adds to them instead of starting over: Run Search, Continuous Scan repeats and a search after Stop all keep earlier results. A job found again (same company, title and location) updates its existing listing instead of appearing twice, and listed ages keep counting up. Changing your Configuration settings starts the lists over, and the Run Log says so. Found jobs also survive a page reload: they stay until you close the tab, the same as Done marks.
@@ -120,13 +122,15 @@ himalayas|keyword-search
 
 Some source issues are normal. Companies rename boards, close public endpoints, block browser-origin requests, or rate-limit traffic.
 
-Those expected issues do not invalidate the roles fetched from working sources. The **Analytics** tab lists them under **Source Issues**, grouped by cause (missing or renamed board, blocked or unavailable, rate limited, timed out), with each board and its error.
+Those expected issues do not invalidate the roles fetched from working sources. The **Analytics** tab lists them under **Boards that could not be read**, grouped by cause (missing or renamed board, blocked or unavailable, rate limited, timed out), with each board and its error.
 
 Raw run errors are different. They usually mean the app hit an unhandled response shape or bug. A public release should show zero raw run errors in a representative scan.
 
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**November 30, 2026 (Cleaner layout).** The header is one thin row: title, tabs and buttons, with the settings summary line gone. On the Search tab, the totals row now sits right below the scan dashboard, next to the results it counts. The Analytics tab is rebuilt around three groups (checked, matched, set aside) with aligned numbers and light color: blue for coverage, green for matches, amber for what was set aside, red only for errors. Screened-out reasons and board health show as bars, and the most productive boards as a table. Configuration now runs in setup order: **What you're looking for** (Role match, Scoring), **What to rule out** (Where & when, Salary, Hard stops), then **Where and how to scan** (Sources, and a new **Scanning** section holding the connection maximum and Continuous Scan hours). Turning **Continuous Scan** on now always starts a scan right away, even outside your scan hours; the hours only keep it from repeating, so it never keeps scanning overnight by accident.
 
 **November 30, 2026 (Continuous Scan).** **Continuous Hourly Scan** is now **Continuous Scan**. Instead of waiting for the top of the hour, the next scan starts 30 seconds after the previous one finishes, during daily **Continuous Scan hours** you set in Configuration > Sources (7 AM to 5 PM by default, by your computer's clock). Outside those hours it waits for the next start time. Each repeat still checks only jobs posted since the previous scan started, so the first scan of the morning covers the night. The Today panel shows the next start time.
 
