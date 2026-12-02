@@ -81,7 +81,7 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
 
 ## How To Use
 
-1. Open `job-boards-scanner.html` in a modern desktop browser. On a first visit, **Configuration** opens with a Technology Program Management example ready to review. Once your startup settings contain a title, the scanner opens on **Search**.
+1. Open `job-boards-scanner.html` in a modern desktop browser. It opens on **Search**, ready to run: a first visit starts with the Technology Program Management example as your default profile. **Configuration** opens instead only when your profile has no titles to search for.
 2. Open the **Configuration** tab. Settings are grouped in the order you set them up:
    - **Search profile** is one menu at the top. Your settings are kept as your default profile automatically. The menu lists your profiles, then example profiles by role family. Choosing one switches to it right away. The first time you choose an example, the scanner makes your own copy of it, keeping your location, salary, Posted within, scan hours and sources; after that the example opens your copy, so you can switch back and forth without losing edits. **Back to default** returns to the profile that opens by default. **Save as new…** saves the current settings under a new name. **More** holds **Open this profile by default**, **Rename…** and **Delete this profile** (for an example, **Start this example over**). Titles, scoring, filters, sources and scan settings save to the active profile.
    - **What you're looking for** (scores jobs):
@@ -140,7 +140,7 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
-**December 2, 2026 (Search profile bar).** **Search profiles** is now one row: a single menu of your profiles and the examples, which switches as soon as you choose, plus **Back to default**, **Save as new…**, **More**, and the backup buttons. Existing settings become your default profile automatically, and examples keep your copy of them so you can switch back and forth.
+**December 2, 2026 (Search profile bar).** **Search profiles** is now one row: a single menu of your profiles and the examples, which switches as soon as you choose, plus **Back to default**, **Save as new…**, **More**, and the backup buttons. Existing settings become your default profile automatically, and examples keep your copy of them so you can switch back and forth. The scanner now always opens on **Search** when your profile has titles, first visit included.
 
 **December 1, 2026 (Rippling).** The scanner now reads Rippling job boards, and the catalog adds 1,564 of them. Rippling's job list carries no posting dates, so the scanner opens each job's own page for its date, description and posted pay, and remembers those dates while the scanner tab stays open. Later scans open only new jobs. A board's first scan reads up to 60 job pages, title matches first. Its remaining jobs get dated in the following scans. Each job's remote, hybrid or on-site label comes from Rippling itself. At most three Rippling boards are read at once.
 
