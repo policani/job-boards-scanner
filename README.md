@@ -140,6 +140,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
+**December 2, 2026 (Continuous Scan comes back on).** If the browser restarts or closes while Continuous Scan is on, it turns back on by itself when the scanner reopens within 15 minutes, and its first scan rebuilds the results. If the scanner is still open and scanning in another tab, that tab keeps the job and the new one waits. Turn Continuous Scan off before closing the tab if you don't want it to come back on.
+
 **December 2, 2026 (New boards reach saved profiles).** Boards added to the catalog now reach saved search profiles. Before, only settings from before profiles existed picked them up, so a profile saved before December 1 never got the 1,564 Rippling boards. A profile picks up new boards when its list was built from the catalog, meaning it holds at least half the catalog's boards. A short list of your own stays as you made it, and boards you deleted on purpose are not added back. Because the list changes, the first scan after this update starts fresh rather than adding to earlier results.
 
 **December 2, 2026 (Configuration order).** Configuration now runs in the order its settings build on each other: **What you're looking for** (Role match), **What to rule out** (Hard stops, Where & when, Salary), **How jobs are sorted** (Scoring), then **Where and how to scan** (Sources, Scanning). Scoring used to come before Salary, though a job's score includes the salary points set there. Hard stops now sit right after Role match, since they are its opposite: the titles and phrases you don't want.
