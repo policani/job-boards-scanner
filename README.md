@@ -87,7 +87,7 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
    - **What you're looking for** (scores jobs):
      - **Role match**: primary and related titles, seniority words, and body evidence. Add at least one primary or related title; the scanner will not run without one. Each list has its own **points** box: what a match is worth.
      - **Scoring**: the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
-   - **What to rule out** (screens jobs out): **Where & when** (posting age, work arrangement, country, metro area, working hours), **Salary** (salary minimum), and **Hard stops** (excluded titles and phrases).
+   - **What to rule out** (screens jobs out): **Where & when** (posting age, work arrangement, country, metro area, working hours), **Salary** (salary minimum), and **Hard stops** (excluded titles, phrases and employers).
    - **Where and how to scan**:
      - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
      - **Scanning**: **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop. **Continuous Scan hours** set when Continuous Scan may repeat.
@@ -140,6 +140,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**December 4, 2026 (Excluded employers).** **Hard stops** has a third list, **Excluded employers**, that removes every job from the employers you add, whatever the title or description. It matches whole words in the employer name, ignoring capitalization, punctuation and endings like Inc or LLC, so **Amazon** also removes Amazon Web Services and **Meta** leaves Metaview alone. It also matches a board's own name, so **Palo Alto Networks** removes jobs from the paloaltonetworks board. Removed jobs count in the dashboard's **Your hard stops** pile and in Analytics as **Employer exclude**. The two all-time totals now say **per day** above their lines, since each line shows one point per day and today's point keeps rising until midnight.
 
 **December 3, 2026 (Unposted pay is neutral).** A job that doesn't post pay is now scored without the salary points instead of losing them, so it is no longer capped below a job that posts pay. A posted range that meets your minimum still earns the points, and one below it is still screened out. In the Review Queue, **Pay not posted** shows as plain gray rather than as a missed piece.
 
