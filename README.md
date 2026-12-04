@@ -1,6 +1,6 @@
 # Job Boards Scanner
 
-Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks nearly 35,000 hiring sources across 13 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable to remote-job feeds, covering close to half a million open roles, and scores each role against what you're looking for.
+Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks more than 38,000 hiring sources across 14 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and ADP to remote-job feeds, covering close to half a million open roles, and scores each role against what you're looking for.
 
 Every source is an employer's own careers board or an open job feed, so there is no job-board account or password, and Apply goes straight to the employer. Turn on Continuous Scan and it keeps checking in the background during the hours you choose, chiming when a new strong match appears, so you hear about a role within about an hour of its posting. Export the list to CSV and hand it to any AI assistant along with your resume to rank fit and tailor applications in one pass.
 
@@ -49,12 +49,13 @@ The app can fetch postings from public job-board endpoints for:
 - BambooHR
 - Personio
 - Rippling
+- ADP Workforce Now (applying asks for a one-time code by email or text)
 - Himalayas, when its public search endpoint is available
 - Remotive (remote-job aggregator; one request reads its whole public feed, which lists jobs 24 hours after posting)
 - Arbeitnow (remote-job board aggregator; scans many companies)
 - Jobicy (remote-job aggregator; scans many companies)
 
-The public scanner and the personal build share one catalog of 36,353 default sources, including 36,349 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
+The public scanner and the personal build share one catalog of 38,472 default sources, including 38,468 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
@@ -66,6 +67,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - 14,621 from the November 28 [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), with open jobs on the selected boards.
 - 135 from [moonie0201's ATS Directory](https://github.com/moonie0201/ats-directory), CC0 1.0, after filtering to boards marked live and compatible with the scanner.
 - 2,368 from the November 5 [Latmay ATS Career Page URLs](https://huggingface.co/datasets/latmay/ats-career-page-urls), CC BY 4.0, cross-checked against the [company-dataset board export](https://github.com/pa-nuzz/company-dataset/tree/8304904b7cdcca7ef1dccd3694da48c483b47f77/data/output).
+
+The December 4 ADP addition adds 2,119 ADP Workforce Now career centers with open jobs in the December 4 [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The December 1 Rippling addition adds 1,564 Rippling boards, each checked that day for open jobs in the United States or open to remote work. The board names come from the [career-ops](https://github.com/career-ops-hq/career-ops) Rippling board list (MIT) and from Rippling careers-page addresses in the [Internet Archive](https://web.archive.org/) index.
 
@@ -89,7 +92,7 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
      - **Scoring**: the Main candidate score and Review queue score, as percentages. **Reset scoring to defaults** restores the default points and scores.
    - **What to rule out** (screens jobs out): **Where & when** (posting age, work arrangement, country, metro area, working hours), **Salary** (salary minimum), and **Hard stops** (excluded titles, phrases and employers).
    - **Where and how to scan**:
-     - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
+     - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count, grouped by what applying takes: no sign-in, a one-time code, or an account, with job feeds on their own. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
      - **Scanning**: **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop. **Continuous Scan hours** set when Continuous Scan may repeat.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser.
@@ -126,6 +129,7 @@ ashby|company-slug
 lever|company-slug
 recruitee|company-slug
 smartrecruiters|CompanySlug
+adp|career-center-id|Company
 himalayas|keyword-search
 ```
 
@@ -140,6 +144,8 @@ Raw run errors are different. They usually mean the app hit an unhandled respons
 Before the catalog expansion, the November 27, 2026 check found postings on 6,709 of 6,815 employer boards. Another 48 were empty and 58 were unavailable. Boards that are down or empty stay listed because they often come back.
 
 ## Updates
+
+**December 4, 2026 (ADP, and platforms grouped by what applying takes).** The scanner now reads ADP Workforce Now career centers: 2,119 employers with open jobs, from the Stapply Data snapshot of December 4. Each center's list gives the title, place, date and pay; the description is read only for jobs inside **Posted within** whose titles match. ADP's application asks for your name, email and phone and sends a one-time code, with no password. **Configuration > Sources** now groups the platform switches by what applying takes: **No sign-in to apply**, **One-time code to apply**, **Account needed to apply**, and job feeds, whose postings link to each employer's own application. A group shows only when the source list has a platform in it.
 
 **December 4, 2026 (Greenhouse links stay on Greenhouse).** Some employers point their Greenhouse jobs at their own careers site, such as skillsoft.com, where the application is the employer's own copy of the form. Those jobs now link to the application form Greenhouse hosts (`job-boards.greenhouse.io/embed/job_app`), with the full posting and the standard Greenhouse form, so browser tools that fill Greenhouse forms work there. Jobs already linked to greenhouse.io keep their link.
 
