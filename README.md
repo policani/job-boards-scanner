@@ -153,6 +153,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 **December 5, 2026 (Get on Board added; Himalayas left out).** **Get on Board**, a Latin American job board with a public API, is now a default source, searched once an hour by your Primary and Related titles. It adds Spanish- and English-language roles in Mexico, Chile, Colombia and Peru, and remote roles open across Latin America. Each row credits Get on Board and links to the job there, where you apply; pay is shown as posted, in US dollars a month, and the salary minimum compares it by the year. Himalayas is no longer a default source: its job API lets no web page read it, so every scan reported it unavailable. A Himalayas line kept in a saved source list is now left out with one Run Log note instead.
 
+**December 5, 2026 (Color squares in the Theme menu).** Each theme in the open **Theme** menu now shows four squares to the left of its name: the page, card, accent and button colors, so you can see a theme before picking it. Chrome and Edge show the squares; other browsers show the plain list.
+
 **December 5, 2026 (Eleven paired-color themes).** The **Theme** menu adds eleven themes, each built from a five-color palette: Forest & Lime, Midnight & Gold and Indigo & Lavender are dark; Moss & Parchment, Meadow & Walnut, Sky & Navy, Plum & Lilac, Blush & Mauve, Rose & Cocoa, Linen & Taupe and Espresso & Cream are light. Every theme keeps text readable against its background (at least 4.5 to 1 contrast), and Main candidates stay green on the scan dashboard.
 
 **December 5, 2026 (Charcoal Inverse by default).** The scanner now opens in the Charcoal Inverse theme instead of Classic Night. A theme you already picked is kept.
