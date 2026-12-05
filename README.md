@@ -6,23 +6,29 @@ Every source is an employer's own careers board or an open job feed, so there is
 
 It runs in your browser: no account, no backend, no API key, and no hosted database.
 
-[![Job Boards Scanner mid-scan in dark mode: postings flowing through each filter into piles of what each check removed, with the progress bar and totals for boards checked, boards per minute, Main candidates and time left, then the Main Candidates list](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
+[![Job Boards Scanner mid-scan in its default Charcoal Inverse theme: postings flowing through each filter into piles of what each check removed, the progress bar, six running totals with trend lines, then the ranked Main Candidates list](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
 
 Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
 
 ## Screenshots
 
-**Ranked matches.** Main Candidates list each job's match score, age, company and source, location, posted salary, and why it scored: what it earned and what it missed. A job from a remote-job feed credits the feed with a link.
+**Ranked matches.** Main Candidates list each job's match score, age, company and source, location, posted salary, and why it scored: what it earned and what it missed. New matches are marked, and a job from a remote-job feed credits the feed with a link.
 
-![Main Candidates table: seven ranked remote Program, Product and Project Manager roles with match score, age, company, location, salary, matched-title and seniority signals, risk flags and Apply links](screenshots/main-candidates.png)
+![Main Candidates in the Sky & Navy theme: twelve ranked Technical Program Manager roles with match score, age, company and platform, work arrangement and location, posted salary, the title, seniority and evidence pieces of each score, and Apply links](screenshots/main-candidates.png)
 
-**Settings that explain themselves.** Configuration walks through setup in order: what you're looking for, what to rule out, then where and how to scan. Each list sets its own points.
+**A look for every screen.** Choose from 18 themes, from the default Charcoal Inverse to eleven paired-color palettes such as Sky & Navy, Midnight & Gold and Espresso & Cream. Each theme in the menu shows its page, card, accent and button colors before you pick it, and every theme keeps text readable against its background.
 
-![Configuration tab: Role match lists for primary titles, related titles, seniority words and body evidence, each with points for a match, above the Main and Review score thresholds](screenshots/configuration.png)
+![The same scan in six themes: Charcoal Inverse, Sky & Navy, Midnight & Gold, Plum & Lilac, Forest & Lime and Espresso & Cream](screenshots/themes.png)
 
-**Every scan, accounted for.** The Analytics tab sums up the latest scan: what was checked, what matched and what was set aside, why jobs were screened out, board health, and the boards that produced the most matches.
+<img src="screenshots/theme-menu.png" width="360" alt="The open Theme menu: eighteen themes, each with four color squares left of its name">
 
-![Analytics tab after a scan: checked, matched and set-aside totals in three cards, bars for why jobs were screened out and for board health, and a table of the boards that produced the most matches](screenshots/analytics.png)
+**Search where you live, in your language.** Configuration walks through setup in order: what you're looking for, what to rule out, then where and how to scan. *Where & when* picks the United States, Canada or Mexico, the languages a posting may be written in, work arrangement, states or provinces, metro area, posting age and working hours. The whole interface also runs in French and Spanish.
+
+![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
+
+**Every scan, accounted for.** The Analytics tab shows what's left to check and what it's likely to add, each platform's status in plain words, then the latest scan: what was checked, what matched and what was set aside, why jobs were screened out, and board health.
+
+![Analytics in the Midnight & Gold theme mid-scan: boards left with one dot per 1% of the scan, a Platforms table with each platform's status and Main candidates, then checked, matched and set-aside totals, screen-out reasons and board health](screenshots/analytics.png)
 
 ## Who It Is For
 
