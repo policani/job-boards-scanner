@@ -2934,6 +2934,9 @@ UI_STRINGS.push(
   ["non-US hiring region in title", "région de recrutement hors États-Unis dans le titre", "región de contratación fuera de EE. UU. en el título"],
   ["non-US residency required", "résidence hors États-Unis exigée", "se exige residencia fuera de EE. UU."],
   ["non-US job location", "lieu du poste hors États-Unis", "ubicación del puesto fuera de EE. UU."],
+  ["pay posted in another currency, US hiring not stated", "salaire affiché dans une autre devise, recrutement aux États-Unis non précisé", "sueldo publicado en otra moneda, contratación en EE. UU. no indicada"],
+  ["pay posted in another currency, Canada hiring not stated", "salaire affiché dans une autre devise, recrutement au Canada non précisé", "sueldo publicado en otra moneda, contratación en Canadá no indicada"],
+  ["pay posted in another currency, Mexico hiring not stated", "salaire affiché dans une autre devise, recrutement au Mexique non précisé", "sueldo publicado en otra moneda, contratación en México no indicada"],
   ["non-US regional job board without US location", "site d'emploi régional hors États-Unis sans lieu aux États-Unis", "portal regional fuera de EE. UU. sin ubicación en EE. UU."],
   ["Canada hiring eligibility unverified", "admissibilité au recrutement au Canada non vérifiée", "elegibilidad de contratación en Canadá sin verificar"],
   ["Canada hiring explicitly excluded", "recrutement au Canada explicitement exclu", "contratación en Canadá excluida explícitamente"],
@@ -11199,8 +11202,9 @@ function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   if (/\b(?:cannot hire|can not hire|not hiring) (?:candidates )?(?:in|from) (?:the )?(?:united states|usa|u\.?s\.?)\b|\b(?:united states|usa|u\.?s\.?) (?:candidates )?(?:are )?not eligible\b/i.test(text)) return "US hiring explicitly excluded";
   if (titleNamesNonUsRegion(job.title)) return "non-US hiring region in title";
   const restrictedAbroad = body.split(/[.!?;\n]+/).some(clause =>
-    /\b(?:must|need to|required to) (?:be based|be located|reside|live)\b/i.test(clause) &&
-    NON_US_LOCATION_RX.test(norm(clause)) && !/\bunited states\b|\bUSA?\b|\bU\.S\./.test(clause));
+    (/\b(?:must|need to|required to) (?:be based|be located|reside|live)\b/i.test(clause)
+      || /\bopen (?:only )?to (?:candidates|applicants|people|those)(?: who are)? (?:based|located|residing|living)\b/i.test(clause)) &&
+    NON_US_LOCATION_RX.test(norm(clause)) && !/\bunited states\b/i.test(clause) && !/\bUSA?\b|\bU\.S\./.test(clause));
   if (restrictedAbroad) return "non-US residency required";
   if (isUsLocation(loc)) return "";
   if (NON_US_LOCATION_RX.test(norm(loc)) || locationCountryVerdict(loc) === "non-us") return "non-US job location";
@@ -11212,7 +11216,7 @@ function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   if (/\b(worldwide|world wide|globally|anywhere in the world|global remote)\b/i.test(loc) || /^\s*anywhere\s*$/i.test(loc)) return "";
   // Only role-specific remote eligibility can supplement sparse location metadata. A US
   // residency requirement counts too, including "continental", "contiguous" and "lower 48".
-  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
+  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|open (?:only )?to (?:candidates|applicants|people|those)(?: who are)? (?:based |located |residing |living )?(?:in|from|within) |(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
   if (/\b(?:remote|reside|live|based|located|open to candidates)\b[^.!?;\n]{0,40}\b(?:lower|contiguous) 48\b/i.test(body)) return "";
   return US_UNVERIFIED;
 }
@@ -11367,8 +11371,18 @@ function locationScreenReason(job, settings) {
   const langs = postingLanguages(settings);
   const why = nation === "us" ? usEligibilityReason(job, langs) : nation === "ca" ? caEligibilityReason(job, langs) : mxEligibilityReason(job, langs);
   if (why && ![US_UNVERIFIED, CA_UNVERIFIED, MX_UNVERIFIED].includes(why)) return why;
+  // A job that doesn't say it hires in the searched country and posts pay only in another
+  // country's currency (a Canadian salary in a US search) is that country's job. US dollars don't
+  // count against a Canada or Mexico search: employers abroad often post pay in US dollars.
+  if (why && foreignPayCurrency(job, nation)) return PAY_ABROAD_REASON[nation];
   // The posting's own language counts wherever the job is located.
   return nonEnglishPostingReason(job, nation, langs);
+}
+const PAY_ABROAD_REASON = { us: "pay posted in another currency, US hiring not stated", ca: "pay posted in another currency, Canada hiring not stated", mx: "pay posted in another currency, Mexico hiring not stated" };
+function foreignPayCurrency(job, nation) {
+  const currency = String(job.comp?.currency || "").toUpperCase(), home = NATIONS[nation]?.currency;
+  if (!currency || !home || currency === home) return false;
+  return !(home !== "USD" && currency === "USD");
 }
 // Aggregators often list a role as just "Remote" and put the hiring region in the
 // title ("Engagement Manager - EMEA"). A title that names a non-US region, with no
@@ -11703,10 +11717,16 @@ async function fetchAshby(slug, ageDays) {
     const posted = String(j.publishedAt || "");
     const body = bodyWanted(posted, ageDays) ? words(j.descriptionHtml || j.descriptionPlain || j.description || "") : "";
     const comp = ashbyComp(j.compensation) || parseComp(body);
-    const country = j.address?.postalAddress?.addressCountry;
+    const postal = j.address?.postalAddress || {};
+    const country = postal.addressCountry;
     const rawLocation = String(j.location || "").trim();
+    // Some employers name a location after themselves or an office ("Sherpa", "HQ"). When the
+    // label names no known place, the posting's own address stands in for it.
+    const named = rawLocation && (isUsLocation(rawLocation) || locationCountryParts(rawLocation).some(Boolean));
+    const address = [postal.addressLocality, postal.addressRegion, country].map(x => String(x || "").trim()).filter(Boolean).join(", ");
     const location = country && (!rawLocation || /^remote$/i.test(rawLocation))
-      ? [rawLocation, country].filter(Boolean).join(", ") : rawLocation;
+      ? [rawLocation, country].filter(Boolean).join(", ")
+      : country && !named && address ? address : rawLocation;
     const workplace = j.workplaceType || (j.isRemote === true ? "remote" : "");
     const remote = remoteClass(location, body, workplace);
     return baseJob(company, j.title || "", "ashby", j.applyUrl || j.jobUrl || "", location, posted, body, comp, remote);
