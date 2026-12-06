@@ -155,6 +155,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
+**December 6, 2026 (Remote jobs no longer read as onsite from benefit wording).** A remote job could be marked Onsite, and screened out of a remote-only search, when its description mentioned a home-office benefit such as "home office stipend and a $50 monthly stipend," or a company-wide note that people near a hub come to the office one day a week. Benefit wording about a home office no longer counts as an office requirement, and when a job board marks a job Remote and its location says Remote, the description no longer overturns both. Real office requirements, such as "in the office three days per week" or "relocation required," still mark a job onsite, and remote jobs based abroad are still screened out of US searches. Checked against 26,000 current postings from six platforms: 24 jobs changed, all from Onsite to Remote, and nothing else changed.
+
 **December 6, 2026 (Results set aside by a setting come back).** A settings change used to delete every earlier result the new settings screened out, so trying a shorter **Posted within** or a new exclusion and then changing it back left the Review Queue nearly empty until boards were scanned again. Those results are now set aside instead and return when the settings let them through. The scan button's tooltip also shows anywhere on the button: the magnifying glass and play symbol no longer take the pointer, and the tooltip text is only rewritten when it changes, so an open tooltip stays open.
 
 **December 6, 2026 (A play symbol on the scan button).** The magnifying glass that starts Continuous Scan now has a play triangle beside it, so the button reads as "start scanning" at a glance. It works as before: click to scan now and keep scanning, and click again to turn Continuous Scan off while the current scan finishes.
@@ -302,6 +304,10 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 The **Exclude roles requiring non-US working hours** option defaults on. It checks explicit requirements involving named foreign business hours or time zones; occasional overseas meetings or global-office lists alone do not trigger it. It is a conservative text screen, not confirmation of employer eligibility or working hours.
 
 **October 10, 2026.** Added verified employers from Huntr's hidden-job-market list, including Epoch AI, SpruceID, MetaLab, IDMWORKS, Skylight and Truss.
+
+## Tests
+
+The `tests` folder checks the scanner's rules in Node without a browser. Run `node --test "tests/*.test.mjs"` from the repository folder (Node 20 or later). `tests/scanner-sandbox.mjs` loads the page's script with inert browser stand-ins, so tests call the same functions the page uses.
 
 ## Responsible Use
 
