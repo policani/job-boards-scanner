@@ -33,7 +33,8 @@ const BROWSER_NAMES = ["document", "navigator", "location", "history", "indexedD
   "devicePixelRatio", "scrollTo", "alert", "confirm", "crypto", "caches", "getSelection", "open",
   "print", "requestIdleCallback", "cancelAnimationFrame", "FormData", "Headers", "Request", "Response"];
 
-export function loadScanner(htmlPath = SCANNER_HTML, { exports = [] } = {}) {
+// globals: replacements for the stand-ins, such as { fetch, setTimeout } to read live boards.
+export function loadScanner(htmlPath = SCANNER_HTML, { exports = [], globals = {} } = {}) {
   const html = fs.readFileSync(htmlPath, "utf8");
   const scripts = [...html.matchAll(/<script(\b[^>]*)>([\s\S]*?)<\/script>/g)]
     .filter(m => !/type="application/.test(m[1])).map(m => m[2]);
@@ -51,6 +52,7 @@ export function loadScanner(htmlPath = SCANNER_HTML, { exports = [] } = {}) {
     localStorage: storage, sessionStorage: storage, fetch: () => new Promise(() => {})
   };
   for (const name of BROWSER_NAMES) if (!(name in ctx)) ctx[name] = inert();
+  Object.assign(ctx, globals);
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   const names = ["remoteClass", "usEligibilityReason", "words", ...exports];
