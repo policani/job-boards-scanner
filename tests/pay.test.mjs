@@ -1,0 +1,55 @@
+// Pay read from job descriptions (parseComp). Run with: node --test "tests/*.test.mjs"
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadScanner } from "./scanner-sandbox.mjs";
+
+const { parseComp } = loadScanner(undefined, { exports: ["parseComp"] });
+const range = text => { const c = parseComp(text); return c ? [c.low, c.high] : null; };
+
+test("Colorado's pay law number is not read as pay (Ping Identity posting)", () => {
+  assert.deepEqual(range("Compensation Range: $150,000 - $170,000 In accordance with Colorado's Equal Pay for Equal Work Act (SB 19-085) the approximate compensation range for this role in Colorado is listed above."), [150000, 170000]);
+});
+
+test("bare small numbers beside pay words are not hourly pay", () => {
+  assert.equal(parseComp("Pay band 10-15 applies to this level."), null);
+});
+
+test("percentages, counts and weights near pay words are not pay", () => {
+  assert.equal(parseComp("Base pay is competitive. Up to 40-50% onsite time at partner sites."), null);
+  assert.equal(parseComp("Be responsible for the success of 40-60 accounts within your customer base."), null);
+  assert.equal(parseComp("Pay is hourly. Lift up to 25 to 30 pounds."), null);
+  assert.deepEqual(range("Salary band is $157,000 OTE (75-25 split)."), [157000, 157000]);
+});
+
+test("bonuses and stipends added on to a salary do not hide the salary", () => {
+  assert.deepEqual(range("Salary Range: $180,000-235,000 Signing Bonus: $10,000 for candidates with an active BI."), [180000, 235000]);
+  assert.deepEqual(range("Compensation Starting base pay (Cash + RSU): $125,000 + sign on bonus in Boston."), [125000, 125000]);
+  assert.deepEqual(range("Compensation: The monthly rate for this internship is $12,500 + a housing stipend."), [150000, 150000]);
+});
+
+test("deal sizes, stipends and funding after a figure are not pay", () => {
+  assert.equal(parseComp("You will close $30K-$150K+ ARR deals with buying committees."), null);
+  assert.equal(parseComp("Pay includes a $500 - $1,000 stipend for your home office."), null);
+  assert.deepEqual(range("Base salary: $120,000 - $140,000. We raised $50M - $60M in funding."), [120000, 140000]);
+});
+
+test("bare small numbers without a pay period are not pay", () => {
+  assert.equal(parseComp("Salary range: 150-170 depending on experience."), null);
+});
+
+test("a range with a currency beats a higher bare range", () => {
+  assert.deepEqual(range("Salary: $150,000 - $170,000. Pay range for level 2: 160-200."), [150000, 170000]);
+});
+
+// Pay that was read before is still read.
+const kept = [
+  ["$150,000 - $170,000 base salary", [150000, 170000]],
+  ["The pay range is $45 - $60 per hour.", [93600, 124800]],
+  ["Pay: 25-30 per hour, paid weekly.", [52000, 62400]],
+  ["Salary: 150-170 per year, based on experience.", [150000, 170000]],
+  ["Compensation: USD 120,000 - 140,000 per year", [120000, 140000]],
+  ["Base pay $130K-$160K plus equity", [130000, 160000]]
+];
+for (const [text, want] of kept) {
+  test(`still reads: ${text}`, () => assert.deepEqual(range(text), want));
+}
