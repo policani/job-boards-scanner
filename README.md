@@ -159,6 +159,8 @@ Update the footer build date when publishing the scanner. Increment the suffix f
 
 ## Updates
 
+**Build 2026-12-06.2.** Posted within, Continuous Scan, and Stop come first in the sticky header. On narrow screens the tabs sit below the scan controls.
+
 **Build 2026-12-06.1.** Results require a title match, and the shipped example profiles now include Staff alongside Senior, which also matches `Sr.` and `Sr`. Existing saved profiles keep their terms. The update adds visible controls, interactive Why explanations, stricter description pay extraction, a CSV count and an after-hours scan message. Back restores sorting and the scan summary in the same tab.
 
 **December 6, 2026 (Hide done jobs on by default).** **Hide done jobs** now starts checked, so jobs you mark **Done** leave the list. Clear it to see them again; the scanner remembers that choice.
