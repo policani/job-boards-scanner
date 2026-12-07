@@ -14,6 +14,18 @@ test("bare small numbers beside pay words are not hourly pay", () => {
   assert.equal(parseComp("Pay band 10-15 applies to this level."), null);
 });
 
+test("a pay mention does not turn nearby dates, legal codes or counts into pay", () => {
+  assert.equal(parseComp("See our compensation policy under Colorado law SB 19-085."), null);
+  assert.equal(parseComp("We offer competitive pay. Expect 10-15 visits per year."), null);
+  assert.equal(parseComp("Compensation is competitive. Scale the platform from 40,000-80,000 requests."), null);
+});
+
+test("a directly labeled bare range is pay, but explicit currency takes priority", () => {
+  assert.deepEqual(range("Base salary for this role is 120,000–140,000."), [120000, 140000]);
+  assert.deepEqual(range("Base salary: $150,000. Pay band: 180,000–200,000."), [150000, 150000]);
+  assert.equal(parseComp("Salary: $120,000–$140,000", "field").from, "field");
+});
+
 test("percentages, counts and weights near pay words are not pay", () => {
   assert.equal(parseComp("Base pay is competitive. Up to 40-50% onsite time at partner sites."), null);
   assert.equal(parseComp("Be responsible for the success of 40-60 accounts within your customer base."), null);
