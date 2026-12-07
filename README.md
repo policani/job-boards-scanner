@@ -155,6 +155,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
+**December 6, 2026 (Hybrid no longer lets onsite jobs in).** **Work arrangement** treated Hybrid and Onsite as one choice, so checking **Hybrid** without **Onsite** still listed onsite jobs, and checking **Onsite** without **Hybrid** still listed hybrid ones. Each arrangement now needs its own box checked. A job whose arrangement is unclear but whose place is in your chosen states or metro area still counts when either Hybrid or Onsite is checked. Results saved before this update are checked again when the page opens, so onsite jobs listed under Remote and Hybrid settings are set aside, not deleted, and come back if you check **Onsite**.
+
 **December 6, 2026 (Three dashboard cells).** The six totals under the scan now share three cells. Each cell switches between a pair every 5 seconds: **Jobs checked, all time** with **Boards checked, all time**, **Jobs checked today** with **Boards per hour**, and **How early you saw it** with **Time to next scan**. Hovering the strip, or moving keyboard focus into it, holds the current pair so you can read a value or its tooltip. With reduced motion turned on in your system, the switch happens without a fade. On a phone the three cells stack.
 
 **December 6, 2026 (Review Queue fold removed).** The **Show/Hide N roles found on descriptions alone** row is gone. The Review Queue is one plain list again: under the default Match sort, title matches list first and roles found on descriptions alone follow, as before.
