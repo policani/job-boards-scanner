@@ -156,7 +156,9 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 ## Updates
 
-The build number at the bottom of the page, such as **Build 2026-12-07.4**, names the release you are running. The public download and the hosted page show the same build.
+The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 7, 2026 (Build 2026-12-07.5: Done marks survive reordered places).** A job marked **Done** came back when its board listed the same places in a different order, such as "Austin, TX; Raleigh, NC" one day and "Raleigh, NC; Austin, TX" the next, because the scanner saw a new company, title and place. A Done mark now also matches the same company and title with the same places in any order, and unticking **Done** clears both. A different place, title or company is still a separate job.
 
 **December 7, 2026 (Build 2026-12-07.4: Function phrases).** Description scoring now uses its own short list, **Function phrases**, under the setting in **Scoring**. A job whose title matches neither title list needs at least two of these in its description to be scored without the title points. Build 2026-12-07.3 used Body evidence for this, and a broad Body evidence list let unrelated senior roles reach Main. Body evidence still scores every job as before. With an empty Function phrases list, description scoring adds nothing.
 
