@@ -2365,7 +2365,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.5</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.6</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -15096,8 +15096,8 @@ function renderTable(found, title, target, emptyText) {
     <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td class="c-role"><span translate="no">${esc(r.title)}</span></td>
-    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span>${riskTags(r)}</td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
+    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span>${riskTags(r)}</td>
     ${travelCell(r)}
     <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
@@ -15107,8 +15107,8 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Age", "age", target),
     sortHeader("Company", "company", target),
     sortHeader("Role", "role", target),
-    sortHeader("Location", "location", target),
     sortHeader("Salary", "salary", target),
+    sortHeader("Location", "location", target),
     sortHeader("Travel", "travel", target),
     sortHeader("Link", "link", target),
   ].join("");

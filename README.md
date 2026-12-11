@@ -162,6 +162,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**December 11, 2026 (Build 2026-12-11.6: column order).** Main Candidates and the Review Queue list their columns as Done, Match, Age, Company, Role, Salary, Location, Travel and Link, so where a job is and how much travel it asks for sit side by side.
+
 **December 11, 2026 (Build 2026-12-11.5: Travel column and limit, What earns your matches).** A **Travel** column replaces **Why** in Main Candidates and the Review Queue. It reads the travel a description asks for (a percentage, a cap, a range, words such as occasional or frequent, none, or Unknown when it isn't mentioned), and hovering shows the sentence it came from. A **Travel limit** slider in Configuration > Where & when screens out jobs that ask for more travel than you choose; travel that isn't stated counts as 0%. The score's pieces moved from the Why chips to the Match % hover, flags such as **US hiring not stated** moved under the location, and **Published late** moved beside the Age. Analytics adds **What earns your matches**: what the jobs in Main and Review earned (title, seniority, evidence phrases, pay, tools), their travel, why Review jobs aren't in Main, and, for each of your lists, the entries that match the most jobs and the ones that match none.
 
 **December 11, 2026 (Build 2026-12-11.4: New tag).** A green **New** tag beside a job's Age marks every job inside your New window: posted that recently, or, for a job published late, first seen on its board that recently.
