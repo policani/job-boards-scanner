@@ -1071,41 +1071,6 @@
   .dash-now-plat .bar i { display:block; height:100%; background:var(--accent); transition:width 1s linear; }
   .dash-now-plat .wait .bar i { background:var(--amber); }
   .dash-now-plat .done-line { grid-column:1 / -1; color:var(--muted); }
-  /* What's left and Platforms: the live scan's status, at the top of the Analytics tab. */
-  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
-  @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
-  .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
-  .dash-left { display:grid; grid-template-columns:8.5em minmax(0, 1fr); gap:6px 10px; margin:0; font-size:13px; }
-  .dash-left dt { font-size:12px; font-weight:700; color:var(--accent-strong); }
-  .dash-left dd { margin:0; color:var(--ink); }
-  .dash .g, .dash-pair .g { color:var(--green); font-weight:800; }
-  .dash-dots { display:grid; grid-template-columns:repeat(20, 10px); gap:4px; margin:14px 0 0; }
-  .dash-dots:empty { display:none; }
-  .dash-dots i { width:10px; height:10px; border-radius:50%; border:1.5px solid var(--dot-line); }
-  .dash-dots i.c { background:var(--green); border-color:var(--green); }
-  .dash-dots i.h { background:var(--dot-held); border-color:var(--dot-held); }
-  .dash-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 0; font-size:12px; }
-  .dash-key[hidden] { display:none; }
-  .dash-key .cover-only, .dash-key.is-cover .scan-only { display:none; }
-  .dash-key.is-cover .cover-only { display:inline; }
-  .dash-key span { display:inline-flex; align-items:center; gap:6px; }
-  .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--dot-line); }
-  .dash-key i.c { background:var(--green); border-color:var(--green); }
-  .dash-key i.h { background:var(--dot-held); border-color:var(--dot-held); }
-  .dash-plat { table-layout:fixed; font-size:13px; }
-  .dash-plat th, .dash-plat td { padding:6px 8px; vertical-align:middle; }
-  .dash-plat .n { width:5.4em; text-align:right; font-variant-numeric:tabular-nums; }
-  .dash-plat th:first-child { width:9.8em; }
-  .dash-plat th:nth-child(2) { width:8.4em; }
-  .dash-plat td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .dash-plat-note { color:var(--muted); }
-  .dash-plat .st-run { color:var(--accent); font-weight:700; }
-  .dash-plat .st-wait { color:var(--amber); font-weight:700; }
-  .dash-plat .st-done { color:var(--green); font-weight:700; }
-  .dash-plat-done td { white-space:normal; color:var(--muted); }
-  .dash-plat-done b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .dash-plat-empty { color:var(--muted); white-space:normal !important; }
-  @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
   /* Your four totals in a row above the scan: two columns on a narrow window, one on a phone. */
   .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; box-shadow:var(--shadow); }
   .dash-beat > .dash-tile { background:var(--paper); }
@@ -1126,13 +1091,6 @@
   @media (max-width:900px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
   @media (max-width:900px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width:420px) { .dash-beat { grid-template-columns:minmax(0, 1fr); } }
-  /* Analytics > Scanner activity: the scanner's own six totals, all shown at once (no rotation). */
-  .dash-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-  .dash-grid > .dash-tile { background:var(--paper); }
-  .dash-grid.dash-grid-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-  .an-pace { margin:14px 0; }
-  @media (max-width:700px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  @media (max-width:440px) { .dash-grid { grid-template-columns:minmax(0, 1fr); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -1157,34 +1115,32 @@
     border-right:1px solid var(--progress-edge);
     transition:width .22s ease;
   }
-  /* Analytics. Teal = what was checked, green = matches, amber = set aside, red = errors. */
+  /* Analytics (2026-12-11 redesign): Your pace, then Tune your search, Where matches come from and
+     Scanner health. Teal = matches, amber = held back or turned away, slate = screened out. */
   .analytics-view { display:flex; flex-direction:column; gap:14px; }
-  .an-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
-  .an-title { margin:0; font-size:18px; color:var(--ink); }
+  .analytics-view > .view-head { margin:0; }
+  .an-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; margin-top:8px; }
+  .an-head .an-title { margin:0; font-size:18px; text-transform:none; letter-spacing:0; color:var(--ink); }
   .an-sub { color:var(--muted); font-size:13px; }
-  .an-card { background:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); padding:16px 18px; min-width:0; }
   #diagnostics { display:flex; flex-direction:column; gap:14px; }
-  .an-h { margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-strong); }
-  .an-count { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; background:var(--count-bg); color:var(--amber); letter-spacing:0; }
-  .an-groups { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
-  .an-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
-  .tone-line-accent { border-top:3px solid var(--summary-accent); }
-  .tone-line-green { border-top:3px solid var(--summary-green); }
-  .tone-line-amber { border-top:3px solid var(--summary-amber); }
-  .an-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid var(--divider); }
-  .an-row:first-of-type { border-top:0; }
-  .an-k { color:var(--ink); min-width:0; overflow-wrap:anywhere; }
-  .an-v { font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent-strong); white-space:nowrap; text-align:right; }
-  .an-v small { margin-left:6px; font-weight:400; color:var(--muted); font-size:12px; }
-  .an-row.is-main .an-v { color:var(--green); }
-  .an-row.is-warn .an-v { color:var(--amber); }
-  .an-row.is-bad .an-v { color:var(--red); }
-  .an-bar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; padding:6px 0; }
-  .an-bar .an-k { font-size:13px; }
+  .an-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .an-split { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:14px; align-items:start; }
+  @media (max-width:980px) { .an-split { grid-template-columns:minmax(0, 1fr); } }
+  .an-cards > .dash-card, .an-split > .dash-card { display:flex; flex-direction:column; }
+  .dash-head h4 { margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-strong); }
+  .an-count { display:inline-block; padding:0 8px; border-radius:999px; background:var(--count-bg); color:var(--amber); font-size:12px; font-weight:700; letter-spacing:0; font-variant-numeric:tabular-nums; }
+  .an-link { align-self:flex-start; margin-top:auto; padding:10px 0 0; border:0; background:none; color:var(--accent); font:inherit; font-size:13px; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+  .an-link:hover { color:var(--accent-strong); }
+  .an-foot + .an-link { margin-top:0; }
+  .an-bar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; padding:5px 0; }
+  .an-k { min-width:0; color:var(--ink); font-size:13px; overflow-wrap:anywhere; }
+  .an-k small { margin-left:4px; color:var(--muted); font-size:12px; }
+  .an-v { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent-strong); white-space:nowrap; text-align:right; }
+  .an-bar.is-warn .an-v { color:var(--amber); }
+  .an-bar.is-quiet .an-v { color:var(--ink); }
+  .an-terms { grid-column:1 / -1; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
   .an-track { grid-column:1 / -1; height:6px; border-radius:3px; background:var(--analytics-track); overflow:hidden; }
   .an-track i { display:block; height:100%; border-radius:3px; }
-  .an-strip { display:flex; height:10px; gap:2px; margin:0 0 10px; border-radius:5px; overflow:hidden; }
-  .an-strip i { display:block; min-width:3px; }
   .tone-good { background:var(--chart-good); }
   .tone-quiet { background:var(--chart-quiet); }
   .tone-warn { background:var(--chart-warn); }
@@ -1192,23 +1148,60 @@
   .an-note { padding:10px 14px; border:1px solid var(--accent-line); border-left:3px solid var(--note-accent, var(--accent)); border-radius:8px; background:var(--note-bg); }
   .an-note p { margin:2px 0; }
   .an-empty { margin:0; color:var(--muted); }
-  .an-sub-h { margin:12px 0 2px; font-size:12px; font-weight:700; color:var(--muted); }
-  .an-list { padding:7px 0; border-top:1px solid var(--divider); }
-  .an-list:first-of-type { border-top:0; }
-  .an-list p { margin:3px 0 0; font-size:13px; overflow-wrap:anywhere; }
-  .an-list small { color:var(--muted); }
-  .an-list-k { display:inline-block; min-width:11ch; color:var(--muted); font-size:12px; }
-  .an-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  .an-table th { text-align:right; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); padding:0 0 6px 12px; border-bottom:1px solid var(--line); }
-  .an-table th:first-child, .an-table td:first-child { text-align:left; padding-left:0; }
-  .an-table td { text-align:right; padding:6px 0 6px 12px; border-top:1px solid var(--divider); }
-  .an-table td:first-child { overflow-wrap:anywhere; }
+  .an-list + .an-list { margin-top:12px; }
+  .an-list > b { font-size:13px; }
+  .an-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .an-chip { padding:2px 9px; border:1px solid var(--accent-line); border-radius:999px; background:var(--note-bg); font-size:12px; overflow-wrap:anywhere; }
+  .an-chip b { margin-left:5px; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+  .an-chip.is-quiet { border-style:dashed; border-color:var(--line); background:transparent; color:var(--muted); }
+  .an-foot { margin:auto 0 0; padding-top:12px; font-size:12px; color:var(--muted); }
+  .an-scroll { overflow-x:auto; }
+  .an-table { width:100%; border:0; border-radius:0; border-collapse:collapse; background:none; font-size:13px; font-variant-numeric:tabular-nums; }
+  .an-table th { padding:0 0 6px 12px; border-bottom:1px solid var(--line); background:none; text-align:left; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+  .an-table td { padding:7px 0 7px 12px; border-top:1px solid var(--divider); border-bottom:0; text-align:left; vertical-align:top; }
+  .an-table th:first-child, .an-table td:first-child { padding-left:0; }
+  .an-table .n { text-align:right; }
+  .an-table td small { display:block; color:var(--muted); font-size:12px; }
   .an-table td.is-main { color:var(--green); font-weight:700; }
   .an-table td.is-warn { color:var(--amber); font-weight:700; }
-  .an-card .report-details { margin-top:6px; }
-  .an-card .log { margin-top:8px; }
-  @media (max-width:900px) { .an-groups, .an-two { grid-template-columns:minmax(0, 1fr); } }
-  @media (max-width:600px) { .an-card { padding:14px; } .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
+  .an-table td.is-review { color:var(--amber); }
+  .an-table tfoot td { border-top:1px solid var(--line); color:var(--muted); }
+  @media (max-width:600px) { .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
+  /* Your pace: new matches each day as bars, jobs marked Done as a line. */
+  .an-pace { display:flex; flex-wrap:wrap; gap:14px 28px; }
+  .an-pace-main { flex:999 1 520px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+  .an-pace-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+  .an-pace-head h3 { margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-strong); }
+  .an-key { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .an-key i { width:10px; height:10px; border-radius:2px; background:var(--chart-good); }
+  .an-key i.k-done { width:16px; height:0; border-radius:0; border-top:2.5px solid var(--ink); background:none; }
+  .an-range { display:flex; gap:6px; margin-left:auto; }
+  .an-range button { min-height:32px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+  .an-range button[aria-pressed="true"] { border-color:var(--accent); background:var(--note-bg); color:var(--accent-strong); font-weight:600; }
+  .an-chart { position:relative; height:170px; }
+  .an-chart > .an-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .an-bars, .an-days { position:absolute; left:0; right:0; display:flex; gap:6px; }
+  .an-bars { top:0; bottom:22px; align-items:flex-end; border-bottom:1px solid var(--line); }
+  .an-bars.is-long, .an-days.is-long { gap:3px; }
+  .an-col { flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; }
+  .an-col i { display:block; width:100%; border-radius:3px 3px 0 0; background:var(--chart-good); opacity:.7; }
+  .an-col.is-today i, .an-col:hover i { opacity:1; }
+  .an-line { position:absolute; left:0; top:0; width:100%; height:calc(100% - 22px); overflow:visible; pointer-events:none; }
+  .an-line path { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .an-days { bottom:0; height:18px; font-size:11px; color:var(--muted); }
+  .an-days span { flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:visible; }
+  .an-pace-stats { flex:1 1 220px; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  .an-pace-stats > div + div { padding-top:12px; border-top:1px solid var(--divider); }
+  .an-pace-stats span { display:block; font-size:12px; color:var(--muted); }
+  .an-pace-stats b { display:block; margin:2px 0 1px; font-size:24px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+  .an-pace-stats b.is-behind { color:var(--amber); }
+  .an-pace-stats small { display:block; font-size:12px; color:var(--muted); }
+  .an-lifetime { margin:0; font-size:12px; color:var(--muted); }
+  .an-lifetime:empty { display:none; }
+  .an-log > summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; cursor:pointer; }
+  .an-log > summary b { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-strong); }
+  .an-log > summary span { font-size:13px; color:var(--muted); }
+  .an-log .log { margin-top:10px; }
   .issue-group { border-top:1px solid var(--divider); padding:8px 0; }
   .issue-group:first-of-type { border-top:0; }
   .issue-group summary { cursor:pointer; font-size:13px; list-style:none; }
@@ -1218,6 +1211,7 @@
   .issue-group summary b { color:var(--accent-strong); margin-right:6px; }
   .issue-group summary .quiet { color:var(--muted); font-size:12px; }
   .issue-group .hint { display:block; margin:2px 0 6px 18px; }
+  .issue-rows { max-height:260px; overflow:auto; }
   .issue-group .source-row { margin-left:18px; }
   table {
     width:100%;
@@ -2311,59 +2305,32 @@
 </main>
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
-  <div class="view-head"><h2 class="view-title">Analytics</h2></div>
-  <div class="dash-pair">
-    <div class="dash-card">
-      <div class="dash-head">
-        <h3>What's left</h3>
-        <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
-      </div>
-      <b class="dash-big" id="dLeftBig">No scan yet</b>
-      <dl class="dash-left" id="dLeftList"></dl>
-      <div class="dash-dots" id="dDots" aria-hidden="true"></div>
-      <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked<span class="cover-only"> in the last hour</span></span><span class="scan-only"><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
-    </div>
-    <div class="dash-card">
-      <div class="dash-head">
-        <h3>Platforms</h3>
-        <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
-      </div>
-      <table class="dash-plat">
-        <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
-        <tbody id="dPlat"></tbody>
-      </table>
-    </div>
-  </div>
+  <div class="view-head"><h2 class="view-title">Analytics</h2><p class="view-intro">Are you keeping up, is your search tuned, and is the scanner healthy?</p></div>
   <section class="dash-card an-pace" aria-labelledby="anPace">
-    <div class="dash-head">
-      <h3 id="anPace">Your pace</h3>
-      <p>How fresh the jobs waiting for you are, and whether you are keeping up with new matches.</p>
+    <div class="an-pace-main">
+      <div class="an-pace-head">
+        <h3 id="anPace">Your pace</h3>
+        <span class="an-key"><i aria-hidden="true"></i>New matches</span>
+        <span class="an-key"><i class="k-done" aria-hidden="true"></i>Marked Done</span>
+        <div class="an-range" role="group" aria-label="Days shown">
+          <button type="button" data-days="14" aria-pressed="true">14 days</button>
+          <button type="button" data-days="30" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div class="an-chart" id="aPace" role="img" aria-label="New matches and jobs marked Done each day"></div>
     </div>
-    <div class="dash-grid dash-grid-2">
-      <div class="dash-tile" title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count."><svg class="dash-spark" id="uFreshSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posted in the last day<em class="dash-spark-key">per day</em></span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
-      <div class="dash-tile" title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day."><svg class="dash-spark" id="uKeepSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Keeping up<em class="dash-spark-key">per day</em></span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
-    </div>
-  </section>
-  <section class="dash-card an-activity" aria-labelledby="anActivity">
-    <div class="dash-head">
-      <h3 id="anActivity">Scanner activity</h3>
-      <p>The work the scanner does for you, counted in this browser.</p>
-    </div>
-    <div class="dash-grid">
-      <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
-      <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
-      <div class="dash-tile" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
-      <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
-      <div class="dash-tile" title="How old new matches' postings already were when the scanner first found them: the middle value across new Main Candidates and listed Review Queue roles from the last 7 days. It reflects your settings as much as the scanner: widening Posted within, adding boards or adding titles brings in older postings that are new to you, and some boards date a refreshed posting as new. Postings dated without a time are left out. The line shows each day's middle value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posting age when found<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
-      <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+    <div class="an-pace-stats">
+      <div title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows."><span>Keeping up</span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
+      <div title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first."><span>Posted in the last day</span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
+      <div title="How old new matches' postings already were when the scanner first found them: the middle value across new Main Candidates and listed Review Queue roles from the last 7 days. It reflects your settings as much as the scanner: widening Posted within, adding boards or adding titles brings in older postings that are new to you, and some boards date a refreshed posting as new. Postings dated without a time are left out."><span>Posting age when found</span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
     </div>
   </section>
   <div id="diagnostics"></div>
-  <section class="an-card" aria-labelledby="anLog">
-    <h3 class="an-h" id="anLog">Run log</h3>
-    <p class="hint">Each scan's messages as they happened, newest at the bottom.</p>
+  <p class="an-lifetime" id="aLifetime"></p>
+  <details class="dash-card an-log">
+    <summary><b>Run log</b><span>Each scan's messages as they happened, newest at the bottom.</span></summary>
     <div class="log analytics-log" id="log"></div>
-  </section>
+  </details>
 </section>
 
 <section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
@@ -2402,7 +2369,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.13</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.14</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2993,6 +2960,72 @@ UI_STRINGS.push(
   ["Added to Related titles. Applies from the next scan.", "Ajouté aux titres connexes. S'applique dès la prochaine analyse.", "Agregado a títulos relacionados. Se aplica desde el próximo escaneo."],
 
   // Analytics
+  ["Are you keeping up, is your search tuned, and is the scanner healthy?", "Suivez-vous le rythme, votre recherche est-elle bien réglée, et l'outil fonctionne-t-il bien ?", "¿Llevas el ritmo, está bien ajustada tu búsqueda y funciona bien el escáner?"],
+  ["Marked Done", "Marquées Terminé", "Marcadas como Hecho"],
+  ["Days shown", "Jours affichés", "Días mostrados"],
+  ["New matches and jobs marked Done each day", "Nouvelles correspondances et offres marquées Terminé chaque jour", "Coincidencias nuevas y ofertas marcadas como Hecho cada día"],
+  ["Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows.", "Les offres marquées Terminé ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente.", "Las ofertas que marcaste como Hecho en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan."],
+  ["Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first.", "Les offres en attente dont la date de publication remonte à moins de 24 heures : celles à regarder en premier.", "Las ofertas que te esperan con fecha de publicación de las últimas 24 horas: las primeras que conviene ver."],
+  ["Shows after your first new match.", "S'affiche après votre première nouvelle correspondance.", "Aparece tras tu primera coincidencia nueva."],
+  ["{0}: {#1} new matches, {#2} marked Done", "{0} : {1} nouvelles correspondances, {2} marquées Terminé", "{0}: {1} coincidencias nuevas, {2} marcadas como Hecho"],
+  ["Last {#0} days: {#1} new matches, {#2} marked Done.", "{0} derniers jours : {1} nouvelles correspondances, {2} marquées Terminé.", "Últimos {0} días: {1} coincidencias nuevas, {2} marcadas como Hecho."],
+  ["In this browser:", "Dans ce navigateur :", "En este navegador:"],
+  ["New matches", "Nouvelles correspondances", "Coincidencias nuevas"],
+  ["Near misses", "Presque retenues", "Casi coincidencias"],
+  ["{0} postings read since {1}", "{0} offres lues depuis le {1}", "{0} ofertas leídas desde el {1}"],
+  ["{0} board checks since {1}", "{0} vérifications de sites depuis le {1}", "{0} revisiones de portales desde el {1}"],
+  ["{0} postings read today", "{0} offres lues aujourd'hui", "{0} ofertas leídas hoy"],
+  ["about {#0} boards an hour so far", "environ {0} sites par heure jusqu'ici", "unos {0} portales por hora hasta ahora"],
+  ["{#0} boards in the last hour", "{0} sites dans la dernière heure", "{0} portales en la última hora"],
+  ["next scan in {0}", "prochaine analyse dans {0}", "próximo escaneo en {0}"],
+  ["Every other board's postings are unaffected. Open a group to see each board and its error.", "Les offres des autres sites ne sont pas touchées. Ouvrez un groupe pour voir chaque site et son erreur.", "Las ofertas de los demás portales no se ven afectadas. Abre un grupo para ver cada portal y su error."],
+  ["Every board checked so far answered.", "Chaque site vérifié jusqu'ici a répondu.", "Todos los portales revisados hasta ahora respondieron."],
+  ["Tune your search", "Réglez votre recherche", "Ajusta tu búsqueda"],
+  ["From the {#0} jobs in Main and Review. Each card links to the settings behind it.", "D'après les {0} offres dans Principaux et À revoir. Chaque carte renvoie aux réglages concernés.", "Según las {0} ofertas en Principales y Revisión. Cada tarjeta enlaza con los ajustes que la determinan."],
+  ["What earns a match", "Ce qui rapporte une correspondance", "Qué consigue una coincidencia"],
+  ["Share of your matches that got each score piece.", "Part de vos correspondances ayant obtenu chaque élément du score.", "Proporción de tus coincidencias que obtuvo cada parte de la puntuación."],
+  ["At least one evidence phrase", "Au moins un indice", "Al menos una frase de evidencia"],
+  ["All {#0} evidence phrases", "Les {0} indices", "Las {0} frases de evidencia"],
+  ["{#0} of {#1} jobs", "{0} offres sur {1}", "{0} de {1} ofertas"],
+  ["What keeps jobs in Review", "Ce qui garde les offres dans À revoir", "Qué mantiene las ofertas en Revisión"],
+  ["{#0} scored below Main", "{0} sous le score Principaux", "{0} por debajo de Principales"],
+  ["{#0} reached Main but were held back", "{0} ont atteint Principaux mais ont été retenues", "{0} alcanzaron Principales pero se retuvieron"],
+  ["below Main", "sous Principaux", "por debajo de Principales"],
+  ["held back", "retenues", "retenidas"],
+  ["Nothing is holding them back.", "Rien ne les retient.", "Nada las retiene."],
+  ["Title matches you lost", "Titres correspondants écartés", "Coincidencias de título descartadas"],
+  ["Postings whose title matched, then a later check set aside. Latest scan.", "Offres dont le titre correspondait, puis écartées par un contrôle suivant. Dernière analyse.", "Ofertas cuyo título coincidía y que un control posterior descartó. Último escaneo."],
+  ["No salary range posted", "Aucune fourchette de salaire publiée", "Sin rango salarial publicado"],
+  ["Salary below your minimum", "Salaire sous votre minimum", "Sueldo por debajo de tu mínimo"],
+  ["Work arrangement or metro", "Mode de travail ou zone urbaine", "Modalidad de trabajo o zona metropolitana"],
+  ["Location outside your area", "Lieu hors de votre zone", "Ubicación fuera de tu zona"],
+  ["More travel than your limit", "Plus de déplacements que votre limite", "Más viajes que tu límite"],
+  ["Employer exclusion", "Employeur exclu", "Empleador excluido"],
+  ["Description exclusion", "Exclusion du descriptif", "Exclusión de la descripción"],
+  ["Title exclusion", "Exclusion de titre", "Exclusión de título"],
+  ["Review jobs within 5 points of Main ({#0}%), and what each one missed.", "Offres À revoir à 5 points ou moins de Principaux ({0} %), et ce qui manquait à chacune.", "Ofertas en Revisión a 5 puntos o menos de Principales ({0} %) y lo que le faltó a cada una."],
+  ["Missed", "Manquant", "Faltó"],
+  ["{#0} points short of Main", "{0} points sous Principaux", "{0} puntos por debajo de Principales"],
+  ["No Review jobs within 5 points of Main.", "Aucune offre À revoir à 5 points ou moins de Principaux.", "Ninguna oferta en Revisión a 5 puntos o menos de Principales."],
+  ["What your matches hit most, with the count of jobs.", "Ce que vos correspondances touchent le plus, avec le nombre d'offres.", "Lo que más coincide en tus ofertas, con el número de ofertas."],
+  ["No matches yet.", "Aucune correspondance pour l'instant.", "Aún sin coincidencias."],
+  ["Dashed: {0}. Reword or remove them.", "En pointillé : {0}. Reformulez-les ou retirez-les.", "Con borde punteado: {0}. Reformúlalas o quítalas."],
+  ["no match since {0}", "aucune correspondance depuis le {0}", "sin coincidencias desde el {0}"],
+  ["no match in {#0} days", "aucune correspondance en {0} jours", "sin coincidencias en {0} días"],
+  ["Run a search to see what earns your matches, what keeps jobs in Review and which title matches a later check set aside.", "Lancez une recherche pour voir ce qui rapporte vos correspondances, ce qui garde des offres dans À revoir et quels titres correspondants un contrôle suivant a écartés.", "Haz una búsqueda para ver qué consiguen tus coincidencias, qué mantiene ofertas en Revisión y qué coincidencias de título descartó un control posterior."],
+  ["Where matches come from", "D'où viennent les correspondances", "De dónde vienen las coincidencias"],
+  ["Ranked by Main candidates, then Review.", "Classés par candidats principaux, puis À revoir.", "Ordenados por candidatos principales y luego Revisión."],
+  ["No board has a title hit yet.", "Aucun site n'a encore de titre correspondant.", "Ningún portal tiene aún coincidencias de título."],
+  ["Matches per 10,000 postings", "Correspondances pour 10 000 offres", "Coincidencias por cada 10.000 ofertas"],
+  ["Main and Review, by platform: where your roles cluster.", "Principaux et À revoir, par plateforme : là où vos postes se concentrent.", "Principales y Revisión, por plataforma: dónde se concentran tus puestos."],
+  ["{0} postings read", "{0} offres lues", "{0} ofertas leídas"],
+  ["{#0} matches from {#1} postings", "{0} correspondances sur {1} offres", "{0} coincidencias de {1} ofertas"],
+  ["No postings read yet.", "Aucune offre lue pour l'instant.", "Aún no se ha leído ninguna oferta."],
+  ["Scanner health", "État de l'outil", "Estado del escáner"],
+  ["How fresh each platform's check is, and what got in the way.", "La fraîcheur de la vérification de chaque plateforme, et ce qui a gêné.", "Qué tan reciente es la revisión de cada plataforma y qué la dificultó."],
+  ["A full pass checks every board on a platform once. Amber: a board has waited over 6 hours, or the site turned requests away today. A platform that refuses requests is held to a steady pace for 7 days.", "Un passage complet vérifie une fois chaque site d'une plateforme. En ambre : un site attend depuis plus de 6 heures, ou la plateforme a refusé des requêtes aujourd'hui. Une plateforme qui refuse des requêtes garde un rythme régulier pendant 7 jours.", "Una pasada completa revisa una vez cada portal de una plataforma. En ámbar: un portal lleva más de 6 horas esperando o el sitio rechazó solicitudes hoy. Una plataforma que rechaza solicitudes mantiene un ritmo estable durante 7 días."],
+  ["Ended {0}", "Terminé {0}", "Terminó {0}"],
+  ["All platforms", "Toutes les plateformes", "Todas las plataformas"],
   ["Latest scan", "Dernière analyse", "Último escaneo"],
   ["Run a search to see what was checked, what matched and what was set aside.", "Lancez une recherche pour voir ce qui a été vérifié, ce qui correspond et ce qui a été mis de côté.", "Haz una búsqueda para ver qué se revisó, qué coincidió y qué se dejó de lado."],
   ["Boards checked", "Sites vérifiés", "Portales revisados"],
@@ -3862,6 +3895,50 @@ const firstSeen = (() => {
     records() { return data.jobs; },
   };
 })();
+// Analytics > Your pace (2026-12-11): new matches each day as bars and jobs marked Done as a line,
+// for the last 14 or 30 days (paceDays, remembered in this browser). newPts and donePts are
+// userWorkFigures' daily lines, which start at this browser's first record, so earlier days have no bar.
+function paceSeries(newPts = [], donePts = [], days = 14, now = Date.now()) {
+  const made = new Map(newPts), done = new Map(donePts);
+  const midnight = new Date(now).setHours(0, 0, 0, 0);
+  const list = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(midnight);
+    d.setDate(d.getDate() - i);
+    const day = d.getTime();
+    list.push({ day, made: made.has(day) ? made.get(day) : null, done: done.has(day) ? done.get(day) : null, today: i === 0 });
+  }
+  const sum = key => list.reduce((n, d) => n + (d[key] || 0), 0);
+  return { days: list, max: Math.max(1, ...list.map(d => Math.max(d.made || 0, d.done || 0))), made: sum("made"), done: sum("done"),
+    any: list.some(d => d.made !== null || d.done !== null) };
+}
+const PACE_DAYS_KEY = `${STORAGE_KEY}:paceDays`;
+let paceDays = (() => { try { return Number(localStorage.getItem(PACE_DAYS_KEY)) === 30 ? 30 : 14; } catch { return 14; } })();
+function paceChartHtml(series) {
+  if (!series.any) return `<p class="an-empty">Shows after your first new match.</p>`;
+  const n = series.days.length, top = series.max * 1.1, every = n > 14 ? 5 : 2, long = n > 14 ? " is-long" : "";
+  const num = v => Number(v || 0).toLocaleString();
+  const date = t => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+  const cols = series.days.map(d => `<div class="an-col${d.today ? " is-today" : ""}" title="${esc(`${date(d.day)}: ${num(d.made)} new matches, ${num(d.done)} marked Done`)}"><i style="height:${((d.made || 0) / top * 100).toFixed(1)}%"></i></div>`).join("");
+  const pts = series.days.map((d, k) => d.done === null ? null : [(k + 0.5) / n * 100, 100 - d.done / top * 100]).filter(Boolean);
+  const path = pts.length === 1 ? `M${(pts[0][0] - 1).toFixed(2)} ${pts[0][1].toFixed(2)} H${(pts[0][0] + 1).toFixed(2)}`
+    : pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+  const labels = series.days.map((d, k) => `<span>${(n - 1 - k) % every ? "" : d.today ? "Today" : esc(date(d.day))}</span>`).join("");
+  return `<div class="an-bars${long}">${cols}</div>${pts.length ? `<svg class="an-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg>` : ""}<div class="an-days${long}" aria-hidden="true">${labels}</div>`;
+}
+// Drawn only while Analytics is open, and only when a day's numbers change.
+function paceChart(now = Date.now()) {
+  const box = $("aPace");
+  if (!box || $("analyticsView").hidden) return;
+  const u = userWork.figures(now);
+  const series = paceSeries(u.lines.new, u.lines.done, paceDays, now);
+  const sig = `${paceDays}|${new Date(now).toDateString()}|${series.days.map(d => `${d.made},${d.done}`).join(";")}`;
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = paceChartHtml(series);
+  box.setAttribute("aria-label", `Last ${paceDays} days: ${series.made.toLocaleString()} new matches, ${series.done.toLocaleString()} marked Done.`);
+  for (const b of document.querySelectorAll(".an-range button")) b.setAttribute("aria-pressed", String(Number(b.dataset.days) === paceDays));
+}
 const USER_TILES = ["uWait", "uFresh", "uNew", "uDone", "uKeep", "uAct"];
 // Search > your own work (2026-12-09): the dashboard tiles under the scan animation follow what you
 // do with the results; the scanner's own totals are under Analytics > Scanner activity.
@@ -12434,12 +12511,16 @@ function confidenceLabel(job, gates, risks) {
 // Why a job sits in Review, in one line: how far it is from Main and the pieces it missed.
 // (The table shows the same pieces as chips; this text is for the CSV export and Analytics.)
 const PART_MISSED = { title: "title not on your lists", related: "related title, not primary", level: "no seniority word" };
-function missedPoints(parts, score) {
+function missedPieces(parts) {
   const missed = [];
   if (parts.title && !parts.title.got && !parts.title.described) missed.push(PART_MISSED.title);
   else if (parts.title?.got === "related" && parts.title.miss) missed.push(PART_MISSED.related);
   if (parts.level && parts.level.miss) missed.push(PART_MISSED.level);
   if (parts.evidence && parts.evidence.n < parts.evidence.of) missed.push(`${parts.evidence.n} of ${parts.evidence.of} evidence phrases`);
+  return missed;
+}
+function missedPoints(parts, score) {
+  const missed = missedPieces(parts);
   return `${parts.main - score} points short of Main${missed.length ? ": " + missed.join("; ") : ""}.`;
 }
 // Travel (2026-12-11): how much travel a posting asks for, read from its description. Most postings
@@ -13703,9 +13784,9 @@ const scanDash = (() => {
   function init() {
     loadCounts();
     window.addEventListener("pagehide", () => saveCounts(true));
-    ["dNow", "dNowPlat", "dNowPace", "dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark", ...USER_TILES.flatMap(id => [id, `${id}Sub`, `${id}Spark`])]
+    ["dNow", "dNowPlat", "dNowPace", "dFlowText", "dEarly", "dEarlySub", "aLifetime", ...USER_TILES.flatMap(id => [id, `${id}Sub`, `${id}Spark`])]
       .forEach(id => { els[id] = $(id); });
-    if (!els.dPlat) return;
+    if (!els.dNow) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
     flow.init();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) flow.kick(); });
@@ -13738,12 +13819,10 @@ const scanDash = (() => {
     }
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms, feed:[], fed:0,
-      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
-      spark:{ every:5000, at:0, hour:[], next:[] } };
+      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0 };
     session.scans = (session.scans || 0) + 1;
     if (!session.since) session.since = run.startedAt;
     saveCounts(true);
-    drawSparks(Date.now());
     flow.reset();
     tick();
   }
@@ -13891,26 +13970,9 @@ const scanDash = (() => {
     });
   }
   function tick() {
-    if (!els.dPlat) return;
+    if (!els.dNow) return;
     const now = Date.now();
-    const today = scans.filter(sc => sc.start >= dayStart(now));
-    const current = run && !run.endedAt ? { start:run.startedAt, end:now, boards:run.done, ...newCounts(), live:true } : null;
-    const all = current ? [...today, current] : today;
-    const next = nextScanAt();
-    const nextText = runController
-      ? (!continuousSearch ? "None planned: Continuous Scan is off."
-        : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan)."
-        : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so the next one starts at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`)
-      : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Each repeat checks your whole Posted within window.`
-      : `None planned. Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.`;
-    const todayText = all.length ? `${fmt(all.length)} scan${all.length === 1 ? "" : "s"} · ${fmt(all.reduce((n, sc) => n + sc.boards, 0))} boards · <span class="g">${fmt(all.reduce((n, sc) => n + sc.newMain, 0))}</span> new Main` : "No scans yet";
-    const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     if (!run) {
-      set(els.dLeftBig, "No scan yet");
-      html(els.dLeftList, row("Next scan", esc(nextText)) + row("Today", todayText));
-      html(els.dDots, "");
-      if (els.dDotsKey) els.dDotsKey.hidden = true;
-      html(els.dPlat, `<tr><td colspan="5" class="dash-plat-empty">Each platform's progress shows here during a search.</td></tr>`);
       nowCard(now, [], 0);
       totals(now, null, NaN);
       return;
@@ -13933,121 +13995,44 @@ const scanDash = (() => {
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, pay:s.dropPay || 0, travel:s.dropTravel || 0, score:s.dropScore || 0 };
     flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
     set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.score)} scored below Review, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.pay)} were below your salary minimum, ${fmt(drops.place)} were outside your location, ${fmt(drops.travel)} were over your Travel limit. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
-    // What's left
-    const checking = rows.filter(x => x.left && (x.st === "Checking" || x.st === "Queued"));
-    const slowed = rows.filter(x => x.left && (x.st === "Waiting" || x.st === "Slowed"));
-    const carried = rows.filter(x => x.st === "Next scan");
-    const carriedN = carried.reduce((n, x) => n + x.p.carried, 0);
-    const sum = list => list.reduce((n, x) => n + x.left, 0);
-    let list = "";
-    if (live) {
-      set(els.dLeftBig, cov ? `${fmt(cov.total - cov.n)} boards not checked ${cov.span}` : run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
-      list += row("Still checking", checking.length ? `${esc(names(checking.map(x => x.key)))} · ${fmt(sum(checking))} boards` : "Nothing else");
-      if (slowed.length) list += row("Waiting on sites", `${esc(names(slowed.map(x => x.key)))} · ${fmt(sum(slowed))} boards. ${continuousSearch ? "Any not checked by the end go first in the next scan." : "The scanner keeps retrying them."}`);
-      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards`);
-      if (run.done < 500) list += row("Likely to add", "Estimating after the first 500 boards");
-      else {
-        const per = run.main / run.done, exp = (sum(checking) + sum(slowed)) * per;
-        const txt = exp >= 1.5 ? `About ${fmt(exp)} more Main candidates` : exp >= 0.5 ? "Maybe 1 more Main candidate" : "Probably no more Main candidates";
-        list += row("Likely to add", `<span class="g">${txt}</span>, at this scan's rate of ${(per * 1000).toFixed(per * 1000 < 10 ? 1 : 0)} per 1,000 boards`);
-      }
-    } else {
-      set(els.dLeftBig, run.stopped ? "Scan stopped" : "Scan finished");
-      list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates, ${fmt(run.newMain)} new`);
-      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. These platforms carry on in the next scan, where they stopped, so the platforms that finished start over without waiting.`);
-      list += row("Next scan", esc(nextText));
-      list += row("Today", todayText);
-    }
-    html(els.dLeftList, list);
-    // Each dot is 1% of this scan's boards.
-    const pct = n => Math.round(n / Math.max(1, run.total) * 100);
-    const checkedDots = cov ? Math.min(100, Math.floor(cov.n / Math.max(1, cov.total) * 100)) : Math.min(100, pct(run.done));
-    const heldDots = cov ? 0 : Math.min(100 - checkedDots, pct(carriedN));
-    if (els.dDotsKey) {
-      els.dDotsKey.hidden = false;
-      els.dDotsKey.classList.toggle("is-cover", Boolean(cov));
-      const first = els.dDotsKey.firstElementChild;
-      const text = cov ? "Each dot is 1% of your boards:" : "Each dot is 1% of this scan's boards:";
-      if (first.textContent !== text && first.textContent !== uiText(text)) first.textContent = text;
-      const span = els.dDotsKey.querySelector(".cover-only");
-      if (cov && span && span.textContent !== ` ${cov.span}`) span.textContent = ` ${cov.span}`;
-    }
-    html(els.dDots, '<i class="c"></i>'.repeat(checkedDots) + '<i class="h"></i>'.repeat(heldDots) + "<i></i>".repeat(100 - checkedDots - heldDots));
-    // Platforms: one line each while working; finished platforms share one line.
-    const working = rows.filter(x => x.cls !== "done").sort((a, b) => b.left - a.left);
-    const done = rows.filter(x => x.cls === "done").sort((a, b) => b.p.main - a.p.main || b.p.total - a.p.total);
-    const icon = { run:"●", wait:"❙❙", done:"✓" };
-    const lines = working.map(x => `<tr><td>${esc(name(x.key))}</td><td class="st-${x.cls}">${icon[x.cls]} ${x.st}</td><td class="dash-plat-note" title="${esc(x.note)}">${esc(x.note)}</td><td class="n">${x.left ? fmt(x.left) : "–"}</td><td class="n">${x.p.main ? fmt(x.p.main) : "–"}</td></tr>`);
-    if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
-    html(els.dPlat, lines.join(""));
   }
-  // Analytics > Scanner activity: jobs and boards checked all time, jobs checked today, boards per
-  // hour, posting age when found, and time to next scan; then the Search tiles (userTiles). eta:
-  // this scan's time left (NaN while unknown or between scans).
+  // Analytics: the line under Scanner health (postings read and board checks all time in this browser,
+  // postings read today, boards an hour and the next scan) and Posting age when found; then the Search
+  // tiles (userTiles) and Your pace. eta: this scan's time left (NaN while unknown or between scans).
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
-    // Boards and the job postings read from them, both all time in this browser. Jobs began counting
-    // later than boards (2026-12-03), so each says its own start.
-    const since = t => `since ${new Date(t).toLocaleDateString([], { month:"short", day:"numeric" })}, kept after restarts`;
-    // Millions read as 12.3M so the number fits beside its trend line; hovering shows the exact count.
+    // Millions read as 12.3M; the exact counts were never needed at this size.
     const big = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : fmt(n);
-    els.dBoards.title = total.n >= 1e6 ? fmt(total.n) : "";
-    els.dJobs.title = total.jobs >= 1e6 ? fmt(total.jobs) : "";
-    set(els.dBoards, total.n ? big(total.n) : "–");
-    set(els.dBoardsSub, total.since ? since(total.since) : "Click the magnifying glass to start");
-    set(els.dJobs, total.jobsSince ? big(total.jobs) : "–");
-    set(els.dJobsSub, total.jobsSince ? since(total.jobsSince) : "");
-    // Boards per hour, with the pace per minute beneath it while a scan runs.
-    const hour = perHour(now), perMinuteNow = live && r ? `${fmt(r)} a minute now` : "";
-    set(els.dHour, hour.n ? fmt(hour.n) : "–");
-    set(els.dHourSub, perMinuteNow || (!hour.n ? "" : hour.projected ? "at the pace so far" : "last 60 minutes"));
-    // Time to next scan: under Continuous Scan the next one follows this one (never sooner than
+    const date = t => new Date(t).toLocaleDateString([], { month:"short", day:"numeric" });
+    const parts = [];
+    // Jobs began counting later than boards (2026-12-03), so each says its own start.
+    if (total.jobsSince) parts.push(`${big(total.jobs)} postings read since ${date(total.jobsSince)}`);
+    if (total.since) parts.push(`${big(total.n)} board checks since ${date(total.since)}`);
+    if (total.jobsSince) parts.push(`${big(total.jobDays[dayKey(now)] || 0)} postings read today`);
+    // Boards checked in the last 60 minutes; before the session is an hour old, the pace so far.
+    const hour = perHour(now);
+    if (hour.n) parts.push(hour.projected ? `about ${fmt(hour.n)} boards an hour so far` : `${fmt(hour.n)} boards in the last hour`);
+    // Next scan: under Continuous Scan the next one follows this one (never sooner than
     // CONTINUOUS_MIN_CYCLE_MS after this one started) inside scan hours.
     const next = nextScanAt();
-    let wait = NaN, sub = "";
-    if (live) {
-      if (!continuousSearch) sub = "Continuous Scan is off";
-      else if (Number.isFinite(eta)) {
-        const at = nextInScanHours(Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS));
-        wait = at - now;
-        sub = `this scan ends in about ${clock(eta)}`;
-      } else sub = "after this scan";
-    } else if (next) {
-      wait = Math.max(0, next - now);
-      sub = `at ${whenLabel(next)}`;
-    } else sub = continuousSearch ? "" : "Continuous Scan is off";
-    set(els.dNext, Number.isFinite(wait) ? clock(wait) : live && continuousSearch ? "estimating" : "–");
-    set(els.dNextSub, sub);
-    if (live) sampleSparks(now, { hour:hour.n, next:Number.isFinite(wait) ? wait : null });
-    // Both all-time tiles: one point per day for the last 30 days.
-    const perDay = counts => {
-      const days = [];
-      for (let i = 29; i >= 0; i--) {
-        const t = now - i * DAY_MS;
-        const n = counts[dayKey(t)];
-        if (n !== undefined || days.length) days.push([t, n || 0]);
-      }
-      return days;
-    };
-    const boardDays = perDay(total.days), jobDays = perDay(total.jobDays);
-    drawLine(els.dBoardsSpark, boardDays, boardDays[0]?.[0] || now, now, false);
-    drawLine(els.dJobsSpark, jobDays, jobDays[0]?.[0] || now, now, false);
-    // Jobs checked today: since midnight, one point per hour so far.
-    const today = dayKey(now), yesterday = dayKey(now - DAY_MS), midnight = new Date(now).setHours(0, 0, 0, 0);
-    const todayN = total.jobDays[today] || 0, yesterdayN = total.jobDays[yesterday];
-    set(els.dToday, total.jobsSince ? big(todayN) : "–");
-    els.dToday.title = todayN >= 1e6 ? fmt(todayN) : "";
-    const seen = firstSeen.stats(now);
-    set(els.dTodaySub, yesterdayN !== undefined ? `${big(yesterdayN)} yesterday` : "");
-    const hours = [];
-    for (let h = 0; h <= new Date(now).getHours(); h++) hours.push([midnight + h * HOUR_MS, total.jobHours[`${today} ${String(h).padStart(2, "0")}`] || 0]);
-    drawLine(els.dTodaySpark, hours, midnight, now, false);
+    let wait = NaN;
+    if (live && continuousSearch && Number.isFinite(eta)) wait = nextInScanHours(Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS)) - now;
+    else if (!live && next) wait = Math.max(0, next - now);
+    if (Number.isFinite(wait)) parts.push(`next scan in ${clock(wait)}`);
+    else if (!continuousSearch) parts.push("Continuous Scan is off");
+    // Each piece is its own element, so the page language translates them one at a time.
+    const line = parts.length ? ["In this browser:", ...parts] : [], key = line.join("|");
+    if (els.aLifetime && els.aLifetime.dataset.en !== key && !$("analyticsView").hidden) {
+      els.aLifetime.dataset.en = key;
+      els.aLifetime.innerHTML = line.map((part, i) => `${i > 1 ? " · " : i ? " " : ""}<span>${esc(part)}</span>`).join("") + (line.length ? "." : "");
+    }
     // Posting age when found: how old new matches' postings were when they first appeared, last 7 days.
+    const seen = firstSeen.stats(now);
     set(els.dEarly, seen.earlyN ? spanText(seen.early * 60000) : "–");
     set(els.dEarlySub, !seen.earlyN ? "shows after your first new match" : seen.earlyN === 1 ? "middle of 1 new match, last 7 days" : `middle of ${fmt(seen.earlyN)} new matches, last 7 days`);
-    drawLine(els.dEarlySpark, seen.days, seen.days[0]?.[0] || now, now, false);
     userTiles(now);
+    paceChart(now);
   }
   // Search: your own work. Waiting for you / Posted in the last day, New matches today / Done today,
   // Keeping up / Time to Done (userWorkFigures).
@@ -14069,25 +14054,12 @@ const scanDash = (() => {
     set(els.uDoneSub, `${fmt(u.doneWeek)} last 7 days`);
     draw("uDone", u.lines.done);
     set(els.uKeep, Number.isFinite(u.keep) ? `${Math.round(u.keep)}%` : "–");
+    els.uKeep.classList.toggle("is-behind", Number.isFinite(u.keep) && u.keep < 100);
     set(els.uKeepSub, u.keepNew ? `${fmt(u.keepDone)} done of ${fmt(u.keepNew)} new, last 7 days` : "shows after your first new match");
     draw("uKeep", u.lines.keep);
     set(els.uAct, u.actN ? spanText(u.act) : "–");
     set(els.uActSub, !u.actN ? "shows after you mark a new match Done" : `${Math.round(u.actWithinDay / u.actN * 100)}% within a day · ${plural(u.actN, "1 job", "{n} jobs")}`);
     draw("uAct", u.lines.act);
-  }
-  // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
-  // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
-  const SPARKS = { hour:"dHourSpark", next:"dNextSpark" };
-  function sampleSparks(now, values) {
-    const sp = run.spark;
-    if (now - sp.at < sp.every) return;
-    sp.at = now;
-    for (const key in SPARKS) if (values[key] !== null) sp[key].push([now, values[key]]);
-    if (sp.hour.length > 240) {
-      for (const key in SPARKS) sp[key] = sp[key].filter((_, i, all) => i % 2 === 0 || i === all.length - 1);
-      sp.every *= 2;
-    }
-    drawSparks(now);
   }
   function drawLine(svg, pts, t0, t1, steps) {
     if (!svg) return;
@@ -14100,9 +14072,6 @@ const scanDash = (() => {
     for (let i = 1; i < pts.length; i++) d += steps ? ` H${X(pts[i][0])} V${Y(pts[i][1])}` : ` L${X(pts[i][0])} ${Y(pts[i][1])}`;
     line.setAttribute("d", d);
     fill.setAttribute("d", `${d} V40 H${X(pts[0][0])} Z`);
-  }
-  function drawSparks(now) {
-    for (const key in SPARKS) drawLine(els[SPARKS[key]], run?.spark?.[key] || [], run?.startedAt || now, (run?.endedAt || now), false);
   }
   function rolled(platform, count) {
     const p = run?.platforms.get(platform);
@@ -15325,15 +15294,6 @@ function classifySourceRun(run) {
   if (/timed out|timeout|aborted/i.test(run.error || "")) return "Timed out";
   return "Other source error";
 }
-function groupedSourceHealth() {
-  const groups = {};
-  for (const run of state.sourceRuns) {
-    const key = classifySourceRun(run);
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(run);
-  }
-  return groups;
-}
 // What each kind of source issue means, for the Analytics list.
 const ISSUE_HELP = {
   "Missing or renamed board": "The platform has no board at this address (HTTP 404). The company may have moved to another platform or renamed its board.",
@@ -15361,139 +15321,28 @@ function sourceIssuesHtml() {
       .map(([pl, n]) => `${PLATFORM_NAMES[pl] || pl} ${n.toLocaleString()}`).join(" · ");
     const rows = runs.slice().sort((a, b) => String(a.source).localeCompare(String(b.source)))
       .map(r => `<div class="source-row"><span>${esc(r.source)}</span><span>${esc(r.error || "")}</span></div>`).join("");
-    return `<details class="issue-group" data-k="issue-${esc(k)}"><summary><b>${runs.length.toLocaleString()}</b>${esc(k)} <span class="quiet">(${esc(split)})</span></summary><span class="hint">${esc(ISSUE_HELP[k] || "")}</span>${rows}</details>`;
+    return `<details class="issue-group" data-k="issue-${esc(k)}"><summary><b>${runs.length.toLocaleString()}</b>${esc(k)} <span class="quiet">(${esc(split)})</span></summary><span class="hint">${esc(ISSUE_HELP[k] || "")}</span><div class="issue-rows">${rows}</div></details>`;
   }).join("");
   const errors = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
-  const errorGroup = errors ? `<details class="issue-group" data-k="issue-errors"><summary><b>${state.errors.length.toLocaleString()}</b>Run errors</summary><span class="hint">Unexpected errors while reading a board's answer.</span>${errors}</details>` : "";
+  const errorGroup = errors ? `<details class="issue-group" data-k="issue-errors"><summary><b>${state.errors.length.toLocaleString()}</b>Run errors</summary><span class="hint">Unexpected errors while reading a board's answer.</span><div class="issue-rows">${errors}</div></details>` : "";
   const total = sourceIssueCount() + state.errors.length;
-  return `<section class="an-card" aria-labelledby="anIssues"><h3 class="an-h" id="anIssues">Boards that could not be read <span class="an-count">${total.toLocaleString()}</span></h3>
-    <div>${html || errorGroup ? `<p class="hint" style="margin-top:0">Grouped by cause from the latest scans. Open a group to see each board and its error. Postings from every other board are unaffected.</p>${html}${errorGroup}` : "<p class='hint' style='margin:0'>No source issues so far.</p>"}</div></section>`;
+  return `<section class="dash-card" aria-labelledby="anIssues"><div class="dash-head"><h4 id="anIssues">Boards that could not be read</h4>${total ? `<span class="an-count">${total.toLocaleString()}</span>` : ""}<p>${total ? "Every other board's postings are unaffected. Open a group to see each board and its error." : "Every board checked so far answered."}</p></div>${html}${errorGroup}</section>`;
 }
+// Analytics below Your pace (2026-12-11): Tune your search, Where matches come from and Scanner
+// health. Drawn when the tab opens and every few seconds during a scan; open groups stay open.
 function renderDiagnostics() {
   if ($("analyticsView").hidden) return;
-  const dropCounts = {};
-  for (const r of state.suppressed) dropCounts[r.reason || "suppressed"] = (dropCounts[r.reason || "suppressed"] || 0) + 1;
-
-  const health = groupedSourceHealth();
-  const allSourceDetails = state.sourceRuns
-    .map(r => {
-      const detail = r.status === "ok"
-        ? `fetched ${r.fetched || 0}, analyzed ${r.analyzed || 0}, stale ${r.stale || 0}, title hits ${r.titleMatched || 0}, role-lane routed ${r.titleRouted || 0}, main ${r.main || 0}, review ${r.review || 0}`
-        : `${classifySourceRun(r)}${r.error ? ": " + r.error : ""}`;
-      return `<div class="source-row"><span>${esc(r.source)}</span><span>${esc(detail)}</span></div>`;
-    })
-    .join("");
-
-  const nearMisses = state.suppressed
-    .filter(r => r.score >= 40 && !/^title exclude|^employer exclude|location mismatch|body exclude/.test(r.reason || ""))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 12)
-    .map(r => `<div class="source-row"><span><b>${esc(r.score)}% ${esc(companyLabel(r))}</b><br>${esc(r.title)}</span><span>${esc(r.reason || "")}</span></div>`)
-    .join("");
-
-  const suggestions = [];
-  if (!state.main.length && state.stats.sourcesAttempted) {
-    suggestions.push(Number($("ageDays")?.value || 0) < 7 ? "use a 7-day Posted within window" : "widen Posted within");
-    suggestions.push("lower the salary minimum");
-    if (state.stats.titleMatched && state.stats.titleRouted < state.stats.titleMatched) suggestions.push("check the location and exclusion screens below");
-    if (state.stats.titleMatched && !state.stats.titleRouted) suggestions.push("select more work arrangements");
-  }
-  const ageDays = Number($("ageDays")?.value || 0);
-  const s = state.stats;
   const fmt = n => Number(n || 0).toLocaleString();
-  const pct = (n, d) => d ? `${Math.round(n / d * 100)}%` : "";
-  const row = (label, value, note = "", cls = "") =>
-    `<div class="an-row${cls ? " " + cls : ""}"><span class="an-k">${esc(label)}</span><span class="an-v">${esc(value)}${note ? `<small>${esc(note)}</small>` : ""}</span></div>`;
-  const total = s.totalSources || s.sourcesAttempted || 0;
-  const issues = sourceIssueCount();
-  // Where posted pay came from: the board's own pay field, or read from the description.
-  const listed = [...state.main, ...state.review];
-  const paid = listed.filter(r => r.comp?.low && r.comp?.high);
-  const paidFrom = from => paid.filter(r => r.comp.from === from).length;
-
-  // Ranked bars: label, count, and a thin bar scaled to the largest.
-  const bars = (rows, tone) => {
-    const max = Math.max(1, ...rows.map(r => r[1]));
-    return rows.map(([label, n, rowTone]) => `<div class="an-bar"><span class="an-k">${esc(label)}</span><span class="an-v">${fmt(n)}</span><span class="an-track"><i class="tone-${rowTone || tone}" style="width:${Math.max(1.5, n / max * 100).toFixed(1)}%"></i></span></div>`).join("");
-  };
-  const dropList = Object.entries(dropCounts).sort((a, b) => b[1] - a[1]);
-  const shownDrops = dropList.slice(0, 10);
-  const otherDrops = dropList.slice(10).reduce((n, [, v]) => n + v, 0);
-  if (otherDrops) shownDrops.push([`${dropList.length - 10} other reasons`, otherDrops]);
-  const reasonLabel = k => k.charAt(0).toUpperCase() + k.slice(1);
-  const healthTone = k => k === "Fetched postings" ? "good" : k === "No postings returned" ? "quiet" : k === "Other source error" ? "bad" : "warn";
-  const healthList = Object.entries(health).sort((a, b) => b[1].length - a[1].length);
-  const healthTotal = healthList.reduce((n, [, runs]) => n + runs.length, 0);
-  const healthStrip = healthTotal ? `<div class="an-strip" role="img" aria-label="${esc(healthList.map(([k, runs]) => `${k} ${runs.length}`).join(", "))}">${healthList.map(([k, runs]) => `<i class="tone-${healthTone(k)}" style="flex:${runs.length}" title="${esc(k)}: ${fmt(runs.length)}"></i>`).join("")}</div>` : "";
-
-  const productive = state.sourceRuns
-    .filter(r => r.status === "ok" && (r.main || r.review || r.titleMatched))
-    .sort((a, b) => (b.main || 0) - (a.main || 0) || (b.review || 0) - (a.review || 0) || (b.titleMatched || 0) - (a.titleMatched || 0) || b.fetched - a.fetched)
-    .slice(0, 10);
-  const productiveTable = productive.length ? `<table class="an-table"><thead><tr><th scope="col">Board</th><th scope="col">Postings</th><th scope="col">Title hits</th><th scope="col">Main</th><th scope="col">Review</th></tr></thead><tbody>${productive.map(r => `<tr><td>${esc(r.source)}</td><td>${fmt(r.fetched)}</td><td>${fmt(r.titleMatched)}</td><td class="${r.main ? "is-main" : ""}">${fmt(r.main)}</td><td>${fmt(r.review)}</td></tr>`).join("")}</tbody></table>` : `<p class="an-empty">Boards that produce title hits list here after a search.</p>`;
-
-  const notes = [];
-  if (!state.main.length && !state.review.length && s.fetched) notes.push(`No jobs reached Main or Review. ${fmt(s.analyzed)} of ${fmt(s.fetched)} postings were inside your Posted within window${ageDays ? ` (${ageLabel(ageDays)})` : ""}.`);
-  if (suggestions.length) notes.push(`To widen the search: ${suggestions.join("; ")}.`);
-  if (!s.bodyHydrated && s.titleMatched) notes.push("No job descriptions were read, so Body evidence and Body exclusions could not apply.");
-  const status = $("progressLabel")?.textContent || "";
-
-  const openSections = new Set([...$("diagnostics").querySelectorAll("details[open]")].map(d => d.dataset.k));
-  $("diagnostics").innerHTML = s.sourcesAttempted ? `
-    <div class="an-head"><h3 class="an-title">Latest scan</h3><span class="an-sub">${esc(status)}</span></div>
-    <div class="an-groups">
-      <section class="an-card tone-line-accent" aria-labelledby="anChecked">
-        <h3 class="an-h" id="anChecked">Checked</h3>
-        ${row("Boards checked", fmt(s.sourcesAttempted), total ? `of ${fmt(total)}` : "")}
-        ${row("Boards that answered", fmt(s.sourcesSucceeded), pct(s.sourcesSucceeded, s.sourcesAttempted))}
-        ${row("Postings fetched", fmt(s.fetched))}
-        ${row("Descriptions read", fmt(s.bodyHydrated))}
-        ${s.detailsReused || s.detailsFetched ? row("Job details reused", fmt(s.detailsReused), `${fmt(s.detailsFetched)} downloaded`) : ""}
-      </section>
-      <section class="an-card tone-line-green" aria-labelledby="anMatched">
-        <h3 class="an-h" id="anMatched">Matched</h3>
-        ${row("In your date range", fmt(s.analyzed), pct(s.analyzed, s.fetched))}
-        ${row("Title hits", fmt(s.titleMatched))}
-        ${row("Passed screens and scored", fmt(s.titleRouted))}
-        ${row("Main candidates", fmt(state.main.length), "", "is-main")}
-        ${row("Review queue", fmt(state.review.length))}
-        ${row("Pay found, Main + Review", `${fmt(paid.length)} of ${fmt(listed.length)}`, paid.length ? `${fmt(paidFrom("field"))} board pay fields, ${fmt(paidFrom("description"))} descriptions` : "")}
-      </section>
-      <section class="an-card tone-line-amber" aria-labelledby="anAside">
-        <h3 class="an-h" id="anAside">Set aside</h3>
-        ${row("Screened out", fmt(state.suppressed.length))}
-        ${row("Older than your date range", fmt(s.stale))}
-        ${row("Boards that could not be read", fmt(issues), "", issues ? "is-warn" : "")}
-        ${row("Run errors", fmt(state.errors.length), "", state.errors.length ? "is-bad" : "")}
-      </section>
-    </div>
-    ${notes.length ? `<div class="an-note">${notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
-    <div class="an-two">
-      <section class="an-card" aria-labelledby="anWhy">
-        <h3 class="an-h" id="anWhy">Why jobs were screened out</h3>
-        ${shownDrops.length ? bars(shownDrops.map(([k, v]) => [reasonLabel(k), v]), "warn") : `<p class="an-empty">No jobs screened out.</p>`}
-      </section>
-      <section class="an-card" aria-labelledby="anHealth">
-        <h3 class="an-h" id="anHealth">Board health</h3>
-        ${healthStrip}
-        ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
-      </section>
-    </div>
-    ${matchMixHtml(state.main, state.review, { row, bars, fmt, pct })}
-    ${checkCadenceHtml()}
-    ${sitePacingHtml()}
-    <section class="an-card" aria-labelledby="anBest">
-      <h3 class="an-h" id="anBest">Most productive boards</h3>
-      ${productiveTable}
-    </section>
-    ${sourceIssuesHtml()}
-    ${nearMisses || allSourceDetails ? `<section class="an-card" aria-labelledby="anMore">
-      <h3 class="an-h" id="anMore">More detail</h3>
-      ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
-      ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>Every board checked (${fmt(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
-    </section>` : ""}`
-    : `<div class="an-head"><h3 class="an-title">Latest scan</h3></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>${checkCadenceHtml()}`;
-  for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
+  const open = new Set([...$("diagnostics").querySelectorAll("details[open]")].map(d => d.dataset.k));
+  $("diagnostics").innerHTML = tuneHtml(fmt) + sourcesHtml(fmt) + healthHtml();
+  for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (open.has(d.dataset.k)) d.open = true;
+}
+// Ranked bars. Each row: label, n, and optionally value (shown in place of n), note (beside the
+// label), sub (a line under it, not translated), title, cls and tone. scale: what a full bar stands
+// for (the largest n by default).
+function anBars(rows, tone, scale) {
+  const max = scale || Math.max(1, ...rows.map(r => r.n));
+  return rows.map(r => `<div class="an-bar${r.cls ? " " + r.cls : ""}"${r.title ? ` title="${esc(r.title)}"` : ""}><span class="an-k">${esc(r.label)}${r.note ? ` <small>${esc(r.note)}</small>` : ""}</span><span class="an-v">${esc(r.value ?? Number(r.n).toLocaleString())}</span>${r.sub ? `<span class="an-terms" translate="no">${esc(r.sub)}</span>` : ""}<span class="an-track"><i class="tone-${r.tone || tone}" style="width:${Math.max(1.5, Math.min(100, r.n / max * 100)).toFixed(1)}%"></i></span></div>`).join("");
 }
 // Full passes (2026-12-06). A pass is one check of every board on a platform. It can span scans: a
 // platform still working when the others finish continues in the next scan, and a pass that runs
@@ -15526,13 +15375,10 @@ function spanText(ms) {
   if (h < 48) return m ? `${h} h ${m} min` : `${h} h`;
   return `${Math.round(h / 24)} days`;
 }
-// Analytics > How often boards are checked: per platform, the last full pass, how many boards were
-// checked in the last 2 hours, and the longest any board has gone unchecked (from the kept check
-// times, 48 hours back). The board list is parsed again only when it changes.
+// The board list for Analytics > Scanner health, parsed again only when it changes.
 let checkedSources = { text: null, list: [] };
-// What earns your matches (2026-12-11, from the retired Why column): what the jobs in Main and
-// Review earned, their travel, why Review jobs aren't in Main, and which of your list entries match
-// the most jobs and which match none, so you can see which entries pull their weight.
+// Analytics > Your list entries (2026-12-11): which entries in each list the jobs in Main and Review
+// hit, and which nothing has hit lately, so you can see which entries pull their weight.
 const MATCH_LISTS = [["titleStrong", "Primary titles"], ["titleModerate", "Related titles"], ["seniorityTerms", "Seniority words"], ["bodyEvidence", "Body evidence"], ["functionPhrases", "Function phrases"], ["toolTerms", "Tools you use"]];
 const MATCH_BODY_LISTS = new Set(["bodyEvidence", "functionPhrases", "toolTerms"]);
 const listHitMemo = new WeakMap();
@@ -15557,34 +15403,111 @@ function travelBucket(t) {
   if (t.high != null) return t.high <= 25 ? "25% or less" : t.high <= 50 ? "26–50%" : "Over 50%";
   return { occasional: "Occasional", frequent: "Frequent", yes: "Yes, amount not stated" }[t.kind] || "Unknown";
 }
-function matchMixHtml(main, review, { row, bars, fmt, pct }) {
-  const all = [...main, ...review];
-  if (!all.length) return "";
-  const n = all.length;
-  const parts = all.map(scoreParts);
+// When each list entry last matched a job in Main or Review, kept 15 days in localStorage, so an entry
+// can read as quiet (no match in TERM_QUIET_DAYS) even when today's jobs are few.
+const TERM_QUIET_DAYS = 14;
+const termMemory = (() => {
+  const KEY = `${STORAGE_KEY}:termHits`;
+  let data = { since: 0, hits: {} }, timer = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.hits && typeof saved.hits === "object") data = { since: Number(saved.since) || 0, hits: saved.hits };
+  } catch { /* starts again in this browser */ }
+  function save() {
+    clearTimeout(timer);
+    timer = 0;
+    const keep = Date.now() - (TERM_QUIET_DAYS + 1) * DAY_MS;
+    for (const list of Object.values(data.hits)) for (const [term, at] of Object.entries(list)) if (!(at >= keep)) delete list[term];
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* kept for this page */ }
+  }
+  const later = () => { if (!timer) timer = setTimeout(save, 5000); };
+  window.addEventListener("pagehide", () => { if (timer) save(); });
+  return {
+    start(now = Date.now()) { if (!data.since) { data.since = now; later(); } },
+    // Entries of one list that matched a job now. Written at most once an hour per entry.
+    note(key, terms, now = Date.now()) {
+      const list = data.hits[key] ||= {};
+      let changed = false;
+      for (const term of terms) {
+        const k = String(term).toLowerCase();
+        if (!(list[k] >= now - HOUR_MS)) { list[k] = now; changed = true; }
+      }
+      if (changed) later();
+    },
+    lastHit(key, term) { return data.hits[key]?.[String(term).toLowerCase()]; },
+    since() { return data.since; },
+  };
+})();
+// Title matches a later check set aside, grouped by the check, with the entries that did it most.
+// Postings that only scored too low are left out: those never were near your search.
+function lostTitleMatches(suppressed) {
+  const groups = new Map();
+  for (const q of suppressed) {
+    if (!q.titleMatch || !q.stop || q.stop === "score") continue;
+    const why = String(q.reason || "");
+    const after = prefix => why.startsWith(prefix) ? why.slice(prefix.length) : "";
+    const [label, term] = q.stop === "pay" ? [/required/.test(why) ? "No salary range posted" : "Salary below your minimum", ""]
+      : q.stop === "place" ? [/work arrangement or metro/.test(why) ? "Work arrangement or metro" : "Location outside your area", ""]
+      : q.stop === "travel" ? ["More travel than your limit", ""]
+      : after("employer exclude: ") ? ["Employer exclusion", after("employer exclude: ")]
+      : after("body exclude: ") ? ["Description exclusion", after("body exclude: ")]
+      : ["Title exclusion", after("title exclude: ")];
+    const g = groups.get(label) || groups.set(label, { n: 0, terms: new Map() }).get(label);
+    g.n++;
+    if (term) g.terms.set(term, (g.terms.get(term) || 0) + 1);
+  }
+  return [...groups].sort((a, b) => b[1].n - a[1].n)
+    .map(([label, g]) => ({ label, n: g.n, terms: [...g.terms].sort((a, b) => b[1] - a[1]).slice(0, 3) }));
+}
+// Review jobs within `within` points of the Main score, closest first, with the pieces each missed.
+function nearMisses(review, mainAt, within = 5, limit = 8) {
+  return review.map(job => {
+    const parts = scoreParts(job);
+    return { job, parts, score: Math.round(Number(job.score) || 0), main: parts?.main ?? mainAt };
+  })
+    .filter(x => x.score < x.main && x.score >= x.main - within)
+    .sort((a, b) => b.score - a.score || String(a.job.title || "").localeCompare(String(b.job.title || "")))
+    .slice(0, limit)
+    .map(({ job, parts, score, main }) => ({ job, score, short: main - score, missed: parts ? missedPieces(parts) : [] }));
+}
+// Main and Review matches per 10,000 postings read, by platform, from boards that answered.
+// Platforms with fewer than minRead postings are left out, since a few matches would swing them.
+function platformYield(runs, minRead = 1000) {
+  const by = new Map();
+  for (const r of runs) {
+    if (r.status !== "ok") continue;
+    const platform = String(r.source || "").split("/")[0];
+    const x = by.get(platform) || by.set(platform, { read: 0, found: 0 }).get(platform);
+    x.read += r.fetched || 0;
+    x.found += (r.main || 0) + (r.review || 0);
+  }
+  return [...by].filter(([, x]) => x.read && x.read >= minRead)
+    .map(([platform, x]) => ({ platform, read: x.read, found: x.found, rate: x.found / x.read * 10000 }))
+    .sort((a, b) => b.rate - a.rate || b.read - a.read);
+}
+const anCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function earnedCard(all, fmt) {
+  const n = all.length, parts = all.map(scoreParts);
   const count = test => parts.filter(test).length;
   const scored = key => parts.some(p => p[key]);
-  const earned = [];
+  const rows = [];
+  const add = (label, k) => rows.push({ label, n: k, value: `${Math.round(k / n * 100)}%`, title: `${fmt(k)} of ${fmt(n)} jobs` });
   if (scored("title")) {
-    earned.push(row("Primary title", fmt(count(p => p.title?.got === "primary")), pct(count(p => p.title?.got === "primary"), n)));
-    earned.push(row("Related title", fmt(count(p => p.title?.got === "related")), pct(count(p => p.title?.got === "related"), n)));
+    add("Primary title", count(p => p.title?.got === "primary"));
+    add("Related title", count(p => p.title?.got === "related"));
     const described = count(p => p.title?.described);
-    if (described) earned.push(row("Description match", fmt(described), pct(described, n)));
+    if (described) add("Description match", described);
   }
-  if (scored("level")) { const k = count(p => p.level?.words?.length); earned.push(row("Seniority word", fmt(k), pct(k, n))); }
+  if (scored("level")) add("Seniority word", count(p => p.level?.words?.length));
   if (scored("evidence")) {
-    const at = m => count(p => p.evidence && Math.min(p.evidence.n, EVIDENCE_MAX) === m);
-    for (let m = EVIDENCE_MAX; m >= 0; m--) earned.push(row(m ? `${m} of ${EVIDENCE_MAX} evidence phrases` : "No evidence phrases", fmt(at(m)), pct(at(m), n)));
+    add("At least one evidence phrase", count(p => p.evidence?.n > 0));
+    add(`All ${EVIDENCE_MAX} evidence phrases`, count(p => p.evidence && Math.min(p.evidence.n, EVIDENCE_MAX) === EVIDENCE_MAX));
   }
-  if (scored("pay")) { const k = count(p => p.pay?.got); earned.push(row("Pay posted", fmt(k), pct(k, n))); }
-  if (scored("tools")) { const k = count(p => p.tools?.n); earned.push(row("A tool you use", fmt(k), pct(k, n))); }
-
-  const travelCounts = {};
-  for (const r of all) { const b = travelBucket(travelInfo(r)); travelCounts[b] = (travelCounts[b] || 0) + 1; }
-  const travelRows = TRAVEL_BUCKETS.filter(b => travelCounts[b]).map(b => [b, travelCounts[b], b === "Unknown" ? "quiet" : "good"]);
-
-  let mainAt;
-  try { mainAt = currentScoring().scoreMain; } catch { mainAt = SCORE_DEFAULTS.scoreMain; }
+  if (scored("pay")) add("Pay posted", count(p => p.pay?.got));
+  if (scored("tools")) add("A tool you use", count(p => p.tools?.n));
+  return `<section class="dash-card" aria-labelledby="anEarned"><div class="dash-head"><h4 id="anEarned">What earns a match</h4><p>Share of your matches that got each score piece.</p></div>${anBars(rows, "good", n)}<button type="button" class="an-link" data-goto="secScoring">Scoring</button></section>`;
+}
+function heldCard(review, mainAt, fmt) {
   const short = {}, heldBack = {};
   let below = 0, held = 0;
   const add = (map, k) => { map[k] = (map[k] || 0) + 1; };
@@ -15600,13 +15523,32 @@ function matchMixHtml(main, review, { row, bars, fmt, pct }) {
       held++;
       for (const risk of r.risks || []) {
         if (/^title risk: /.test(risk)) continue;
-        const label = risk in RISK_LABELS ? RISK_LABELS[risk] : risk.charAt(0).toUpperCase() + risk.slice(1);
+        const label = risk in RISK_LABELS ? RISK_LABELS[risk] : anCap(risk);
         if (label) add(heldBack, label);
       }
     }
   }
-  const ranked = map => Object.entries(map).sort((a, b) => b[1] - a[1]);
-
+  const rows = [
+    ...Object.entries(short).map(([label, n]) => ({ label, n, note: "below Main" })),
+    ...Object.entries(heldBack).map(([label, n]) => ({ label, n, note: "held back" })),
+  ].sort((a, b) => b.n - a.n).map(r => ({ ...r, cls: "is-warn" }));
+  return `<section class="dash-card" aria-labelledby="anHeld"><div class="dash-head"><h4 id="anHeld">What keeps jobs in Review</h4><p>${fmt(below)} scored below Main · ${fmt(held)} reached Main but were held back</p></div>${rows.length ? anBars(rows, "warn") : `<p class="an-empty">Nothing is holding them back.</p>`}<button type="button" class="an-link" data-goto="secRole">Role match</button></section>`;
+}
+function lostCard(lost, fmt) {
+  const rows = lost.map(g => ({ label: g.label, n: g.n, cls: "is-quiet", sub: g.terms.map(([t, c]) => `${t} ${fmt(c)}`).join(" · ") }));
+  return `<section class="dash-card" aria-labelledby="anLost"><div class="dash-head"><h4 id="anLost">Title matches you lost</h4><p>Postings whose title matched, then a later check set aside. Latest scan.</p></div>${anBars(rows, "quiet")}<button type="button" class="an-link" data-goto="secStops">Hard stops</button></section>`;
+}
+function nearCard(near, mainAt, fmt) {
+  const rows = near.map(({ job, score, short, missed }) => {
+    const url = applicationUrl(job);
+    const role = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(job.title || "")}</a>` : esc(job.title || "");
+    return `<tr><td class="is-review">${score}%</td><td><span translate="no">${esc(companyLabel(job))}</span><small translate="no">${esc(PLATFORM_NAMES[job.source] || job.source || "")}</small></td><td translate="no">${role}</td><td>${esc(missed.length ? missed.map(anCap).join("; ") : `${short} points short of Main`)}</td></tr>`;
+  }).join("");
+  return `<section class="dash-card" aria-labelledby="anNear"><div class="dash-head"><h4 id="anNear">Near misses</h4><p>Review jobs within 5 points of Main (${fmt(mainAt)}%), and what each one missed.</p></div>${rows
+    ? `<div class="an-scroll"><table class="an-table"><thead><tr><th scope="col">Match</th><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Missed</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="an-empty">No Review jobs within 5 points of Main.</p>`}</section>`;
+}
+function listsCard(all, fmt, now = Date.now()) {
   const lists = currentCriteria();
   const sig = JSON.stringify(MATCH_LISTS.map(([key]) => lists[key] || []));
   const withBody = all.filter(r => r.body).length;
@@ -15618,106 +15560,135 @@ function matchMixHtml(main, review, { row, bars, fmt, pct }) {
       tally[key].set(term, (tally[key].get(term) || 0) + 1);
     }
   }
-  const terms = (key, label) => {
+  termMemory.start(now);
+  const recent = now - TERM_QUIET_DAYS * DAY_MS, since = termMemory.since();
+  const quietLabel = since > recent
+    ? `no match since ${new Date(since).toLocaleDateString([], { month: "short", day: "numeric" })}`
+    : `no match in ${TERM_QUIET_DAYS} days`;
+  let anyQuiet = false;
+  const blocks = MATCH_LISTS.map(([key, label]) => {
     const entries = [...new Set((lists[key] || []).filter(Boolean))];
     if (!entries.length) return "";
     if (MATCH_BODY_LISTS.has(key) && !withBody) return `<div class="an-list"><b>${esc(label)}</b><p class="an-empty">No descriptions saved for these jobs.</p></div>`;
     const counts = entries.map(term => [term, tally[key]?.get(term) || 0]);
-    const top = counts.filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const none = counts.filter(([, c]) => !c).map(([term]) => term);
-    const shown = none.slice(0, 10);
-    return `<div class="an-list"><b>${esc(label)}</b>
-      <p><span class="an-list-k">Most matched</span> ${top.length ? `<span translate="no">${top.map(([term, c]) => `${esc(term)} <small>${fmt(c)}</small>`).join(", ")}</span>` : "none yet"}</p>
-      ${none.length ? `<p><span class="an-list-k">No matches</span> <span translate="no">${shown.map(esc).join(", ")}</span>${none.length > shown.length ? ` and ${fmt(none.length - shown.length)} more` : ""}</p>` : ""}
-    </div>`;
-  };
-  const listHtml = MATCH_LISTS.map(([key, label]) => terms(key, label)).join("");
-
-  return `<div class="an-head"><h3 class="an-title">What earns your matches</h3><span class="an-sub">${fmt(n)} jobs in Main and Review</span></div>
-    <div class="an-two">
-      <section class="an-card" aria-labelledby="anEarned">
-        <h3 class="an-h" id="anEarned">What the jobs earned</h3>
-        ${earned.join("")}
-      </section>
-      <section class="an-card" aria-labelledby="anTravel">
-        <h3 class="an-h" id="anTravel">Travel</h3>
-        ${bars(travelRows, "good")}
-      </section>
-    </div>
-    <div class="an-two">
-      <section class="an-card" aria-labelledby="anHeld">
-        <h3 class="an-h" id="anHeld">Why jobs are in Review</h3>
-        ${review.length ? `${row("Below the Main score", fmt(below))}${row("Main score, held back", fmt(held))}
-        ${below ? `<p class="an-sub-h">What the jobs below Main missed</p>${bars(ranked(short), "warn")}` : ""}
-        ${held ? `<p class="an-sub-h">What held Main scores back</p>${bars(ranked(heldBack), "warn")}` : ""}` : `<p class="an-empty">No jobs in Review.</p>`}
-      </section>
-      <section class="an-card" aria-labelledby="anLists">
-        <h3 class="an-h" id="anLists">Your list entries</h3>
-        ${listHtml || `<p class="an-empty">Your lists are empty.</p>`}
-      </section>
-    </div>`;
+    termMemory.note(key, counts.filter(([, c]) => c).map(([term]) => term), now);
+    const top = counts.filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const quiet = counts.filter(([term, c]) => !c && !(termMemory.lastHit(key, term) >= recent)).map(([term]) => term);
+    const shown = quiet.slice(0, 8);
+    if (quiet.length) anyQuiet = true;
+    const chips = top.map(([term, c]) => `<span class="an-chip">${esc(term)}<b>${fmt(c)}</b></span>`).join("")
+      + shown.map(term => `<span class="an-chip is-quiet">${esc(term)}</span>`).join("")
+      + (quiet.length > shown.length ? `<span class="an-chip is-quiet">+${fmt(quiet.length - shown.length)}</span>` : "");
+    return `<div class="an-list"><b>${esc(label)}</b>${chips ? `<div class="an-chips" translate="no">${chips}</div>` : `<p class="an-empty">No matches yet.</p>`}</div>`;
+  }).join("");
+  return `<section class="dash-card" aria-labelledby="anLists"><div class="dash-head"><h4 id="anLists">Your list entries</h4><p>What your matches hit most, with the count of jobs.</p></div>${blocks || `<p class="an-empty">Your lists are empty.</p>`}${anyQuiet ? `<p class="an-foot">Dashed: ${esc(quietLabel)}. Reword or remove them.</p>` : ""}<button type="button" class="an-link" data-goto="secRole">Role match</button></section>`;
 }
-function checkCadenceHtml() {
+function tuneHtml(fmt) {
+  const { main, review } = uniqueCandidates(state.main, state.review);
+  const all = [...main, ...review], s = state.stats;
+  let mainAt;
+  try { mainAt = currentScoring().scoreMain; } catch { mainAt = SCORE_DEFAULTS.scoreMain; }
+  const ageDays = Number($("ageDays")?.value || 0);
+  const suggestions = [];
+  if (!main.length && s.sourcesAttempted) {
+    suggestions.push(ageDays < 7 ? "use a 7-day Posted within window" : "widen Posted within");
+    suggestions.push("lower the salary minimum");
+    if (s.titleMatched && s.titleRouted < s.titleMatched) suggestions.push("check the location and exclusion screens below");
+    if (s.titleMatched && !s.titleRouted) suggestions.push("select more work arrangements");
+  }
+  const notes = [];
+  if (!all.length && s.fetched) notes.push(`No jobs reached Main or Review. ${fmt(s.analyzed)} of ${fmt(s.fetched)} postings were inside your Posted within window${ageDays ? ` (${ageLabel(ageDays)})` : ""}.`);
+  if (suggestions.length) notes.push(`To widen the search: ${suggestions.join("; ")}.`);
+  if (!s.bodyHydrated && s.titleMatched) notes.push("No job descriptions were read, so Body evidence and Body exclusions could not apply.");
+  const lost = lostTitleMatches(state.suppressed);
+  const cards = [];
+  if (all.length) cards.push(earnedCard(all, fmt));
+  if (review.length) cards.push(heldCard(review, mainAt, fmt));
+  if (lost.length) cards.push(lostCard(lost, fmt));
+  const split = all.length ? `<div class="an-split">${nearCard(nearMisses(review, mainAt), mainAt, fmt)}${listsCard(all, fmt)}</div>` : "";
+  const body = cards.length || split ? `${cards.length ? `<div class="an-cards">${cards.join("")}</div>` : ""}${split}`
+    : `<section class="dash-card"><p class="an-empty">Run a search to see what earns your matches, what keeps jobs in Review and which title matches a later check set aside.</p></section>`;
+  return `<div class="an-head"><h3 class="an-title">Tune your search</h3>${all.length ? `<span class="an-sub">From the ${fmt(all.length)} jobs in Main and Review. Each card links to the settings behind it.</span>` : ""}</div>${notes.length ? `<div class="an-note">${notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}${body}`;
+}
+function sourcesHtml(fmt) {
+  const ok = state.sourceRuns.filter(r => r.status === "ok");
+  if (!ok.length) return "";
+  const name = p => PLATFORM_NAMES[p] || p;
+  const big = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : fmt(n);
+  const productive = ok.filter(r => r.main || r.review || r.titleMatched)
+    .sort((a, b) => (b.main || 0) - (a.main || 0) || (b.review || 0) - (a.review || 0) || (b.titleMatched || 0) - (a.titleMatched || 0) || b.fetched - a.fetched)
+    .slice(0, 10);
+  const rows = productive.map(r => {
+    const [platform, ...slug] = String(r.source || "").split("/");
+    return `<tr><td translate="no">${esc(slug.join("/") || r.source)}</td><td>${esc(name(platform))}</td><td class="n">${fmt(r.fetched)}</td><td class="n">${fmt(r.titleMatched)}</td><td class="n${r.main ? " is-main" : ""}">${fmt(r.main)}</td><td class="n${r.review ? " is-review" : ""}">${fmt(r.review)}</td></tr>`;
+  }).join("");
+  const boards = `<section class="dash-card" aria-labelledby="anBest"><div class="dash-head"><h4 id="anBest">Most productive boards</h4><p>Ranked by Main candidates, then Review.</p></div>${rows
+    ? `<div class="an-scroll"><table class="an-table"><thead><tr><th scope="col">Board</th><th scope="col">Platform</th><th scope="col" class="n">Postings</th><th scope="col" class="n">Title hits</th><th scope="col" class="n">Main</th><th scope="col" class="n">Review</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<p class="an-empty">No board has a title hit yet.</p>`}</section>`;
+  let yields = platformYield(ok);
+  if (!yields.length) yields = platformYield(ok, 1);
+  const rate = v => !v ? "0" : v >= 10 ? fmt(Math.round(v)) : v.toFixed(1);
+  const yieldCard = `<section class="dash-card" aria-labelledby="anYield"><div class="dash-head"><h4 id="anYield">Matches per 10,000 postings</h4><p>Main and Review, by platform: where your roles cluster.</p></div>${yields.length
+    ? anBars(yields.slice(0, 8).map(y => ({ label: name(y.platform), note: `${big(y.read)} postings read`, n: y.rate, value: rate(y.rate), title: `${fmt(y.found)} matches from ${fmt(y.read)} postings` })), "good")
+    : `<p class="an-empty">No postings read yet.</p>`}</section>`;
+  return `<div class="an-head"><h3 class="an-title">Where matches come from</h3><span class="an-sub">Latest scan</span></div><div class="an-split">${boards}${yieldCard}</div>`;
+}
+// Scanner health > Platforms: per platform, the last full pass, the board that has waited longest
+// since its last check (check times are kept 48 hours), requests refused today and the pace the
+// scanner keeps. Refusals near zero mean the scanner is staying under every site's limit.
+function platformHealthHtml() {
   const text = $("sourceList")?.value || "";
   if (text !== checkedSources.text) checkedSources = { text, list: parseSources(text).filter(src => !FEED_RULES[src.platform] && !PAGE_CANNOT_READ.has(src.platform)) };
   const off = platformsOff();
   const list = checkedSources.list.filter(src => !off.has(src.platform));
-  if (!list.length) return "";
-  const now = Date.now(), recent = now - 2 * HOUR_MS, from = boardChecks.since();
-  const passes = boardChecks.get("passes") || {};
+  const fmt = n => Number(n || 0).toLocaleString();
+  const now = Date.now(), from = boardChecks.since(), passes = boardChecks.get("passes") || {};
   const at = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
   const by = new Map();
   for (const src of list) {
-    const row = by.get(src.platform) || by.set(src.platform, { boards: 0, recent: 0, unchecked: 0, oldest: Infinity }).get(src.platform);
+    const row = by.get(src.platform) || by.set(src.platform, { boards: 0, unchecked: 0, oldest: Infinity }).get(src.platform);
     row.boards++;
     const last = boardChecks.lastAt(boardKey(src));
     if (last === undefined) row.unchecked++;
-    else { if (last >= recent) row.recent++; row.oldest = Math.min(row.oldest, last); }
+    else row.oldest = Math.min(row.oldest, last);
   }
-  const fmt = n => Number(n || 0).toLocaleString();
-  const record = spanText(now - from);
-  const rows = [...by].sort((a, b) => b[1].boards - a[1].boards).map(([platform, r]) => {
-    const pass = passes[platform] || {};
-    const last = pass.ended ? `${pass.took ? spanText(pass.took) : "Length not known"}, ended ${at(pass.ended)}` : "None finished yet";
-    const going = pass.start ? `${pass.partial ? "In progress" : `In progress, started ${at(pass.start)}`}` : "";
-    const oldest = r.unchecked ? `${fmt(r.unchecked)} not checked in ${now - from < 48 * HOUR_MS ? record : "48 h"}` : spanText(now - r.oldest);
-    return `<tr><td>${esc(PLATFORM_NAMES[platform] || platform)}</td><td>${fmt(r.boards)}</td><td>${esc(last)}${going ? `<br><span class="hint">${esc(going)}</span>` : ""}</td><td>${fmt(r.recent)} <span class="hint">${esc(`(${Math.round(r.recent / r.boards * 100)}%)`)}</span></td><td class="${r.unchecked ? "is-warn" : ""}">${esc(oldest)}</td></tr>`;
-  }).join("");
-  return `<section class="an-card" aria-labelledby="anCadence">
-      <h3 class="an-h" id="anCadence">How often boards are checked</h3>
-      <p class="hint">A full pass checks every board on a platform once. It can carry over to the next scan, and a pass still going when Continuous Scan hours end finishes the next day. Longest unchecked is the board that has waited longest since its last check; this browser keeps check times for 48 hours.</p>
-      <table class="an-table"><thead><tr><th scope="col">Platform</th><th scope="col">Boards</th><th scope="col">Last full pass</th><th scope="col">Checked in last 2 h</th><th scope="col">Longest unchecked</th></tr></thead>
-      <tbody>${rows}</tbody></table>
-    </section>`;
-}
-// Analytics > Site pacing: each platform's pace and how often it refused requests, this scan and
-// today. Refusals near zero mean the scanner is staying under every site's limit.
-function sitePacingHtml() {
-  const fmt = n => Number(n || 0).toLocaleString();
   const q = activeQueue ? activeQueue.status() : lastQueueStatus || new Map();
   const saved = readPace(), today = saved.refused[paceDay()] || {};
-  const keys = [...new Set([...q.keys(), ...Object.keys(today), ...Object.keys(saved.limits)])]
-    .filter(p => q.has(p) || today[p] || saved.limits[p]);
-  if (!keys.length) return "";
+  for (const p of Object.keys(today)) if (!by.has(p) && today[p]) by.set(p, { boards: 0, unchecked: 0, oldest: Infinity });
+  if (!by.size) return "";
   const every = ms => ms >= 1000 ? `1 every ${(ms / 1000).toFixed(1)}s` : `${(1000 / ms).toFixed(1)} a second`;
-  const rows = keys.map(p => {
+  const paceOf = p => {
     const s = q.get(p) || {}, limit = saved.limits[p]?.rate;
-    let pace = "Not limited";
-    if (s.gaveUp) pace = "Skipped after refusals";
-    else if (s.pausedMs) pace = "Waiting";
-    else if (s.paced) pace = `Easing back, ${every(s.gap)}`;
-    else if (s.steady) pace = `Steady, ${every(s.gap)}`;
-    else if (s.floor) pace = `Fixed, ${every(s.floor)}`;
-    else if (!q.has(p) && limit) pace = `Steady next scan, ${every(1000 / (limit * PACE_CRUISE))}`;
-    return { p, pace, now: s.refusals || 0, today: today[p] || 0 };
-  }).sort((a, b) => b.today - a.today || b.now - a.now || (PLATFORM_NAMES[a.p] || a.p).localeCompare(PLATFORM_NAMES[b.p] || b.p));
-  const total = rows.reduce((n, r) => n + r.today, 0);
-  return `<section class="an-card" aria-labelledby="anPace">
-      <h3 class="an-h" id="anPace">Site pacing <span class="an-count">${fmt(total)} refused today</span></h3>
-      <p class="hint">Refused counts requests a site turned away or that timed out. A platform that refuses requests is held to a steady pace below the rate it refused, remembered for 7 days, so it is not pushed into refusing again.</p>
-      <table class="an-table"><thead><tr><th scope="col">Platform</th><th scope="col">Pace</th><th scope="col">Refused this scan</th><th scope="col">Refused today</th></tr></thead>
-      <tbody>${rows.map(r => `<tr><td>${esc(PLATFORM_NAMES[r.p] || r.p)}</td><td>${esc(r.pace)}</td><td class="${r.now ? "is-warn" : ""}">${fmt(r.now)}</td><td class="${r.today ? "is-warn" : ""}">${fmt(r.today)}</td></tr>`).join("")}</tbody></table>
-    </section>`;
+    if (s.gaveUp) return "Skipped after refusals";
+    if (s.pausedMs) return "Waiting";
+    if (s.paced) return `Easing back, ${every(s.gap)}`;
+    if (s.steady) return `Steady, ${every(s.gap)}`;
+    if (s.floor) return `Fixed, ${every(s.floor)}`;
+    if (!q.has(p) && limit) return `Steady next scan, ${every(1000 / (limit * PACE_CRUISE))}`;
+    return "Not limited";
+  };
+  const record = now - from < 48 * HOUR_MS ? spanText(now - from) : "48 h";
+  let boards = 0, refused = 0;
+  const rows = [...by].sort((a, b) => b[1].boards - a[1].boards || (today[b[0]] || 0) - (today[a[0]] || 0)).map(([platform, r]) => {
+    const pass = passes[platform] || {};
+    const last = pass.ended ? (pass.took ? spanText(pass.took) : "Length not known") : "None finished yet";
+    const going = pass.start ? (pass.partial ? "In progress" : `In progress, started ${at(pass.start)}`) : "";
+    // A board never checked has waited as long as this browser has kept check times.
+    const waited = r.unchecked ? now - Math.min(from, r.oldest) : now - r.oldest;
+    const oldest = !r.boards ? "–" : r.unchecked ? `${fmt(r.unchecked)} not checked in ${record}` : spanText(waited);
+    const slow = r.boards && waited > 6 * HOUR_MS;
+    const ref = today[platform] || 0;
+    boards += r.boards;
+    refused += ref;
+    return `<tr><td>${esc(PLATFORM_NAMES[platform] || platform)}</td><td class="n">${r.boards ? fmt(r.boards) : "–"}</td><td${pass.ended ? ` title="${esc(`Ended ${at(pass.ended)}`)}"` : ""}>${esc(last)}${going ? `<small>${esc(going)}</small>` : ""}</td><td class="${slow ? "is-warn" : ""}">${esc(oldest)}</td><td class="n${ref ? " is-warn" : ""}">${fmt(ref)}</td><td>${esc(paceOf(platform))}</td></tr>`;
+  }).join("");
+  return `<section class="dash-card" aria-labelledby="anFresh"><div class="dash-head"><h4 id="anFresh">Platforms</h4><p>A full pass checks every board on a platform once. Amber: a board has waited over 6 hours, or the site turned requests away today. A platform that refuses requests is held to a steady pace for 7 days.</p></div><div class="an-scroll"><table class="an-table"><thead><tr><th scope="col">Platform</th><th scope="col" class="n">Boards</th><th scope="col">Last full pass</th><th scope="col">Longest unchecked</th><th scope="col" class="n">Refused today</th><th scope="col">Pace</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>All platforms</td><td class="n">${fmt(boards)}</td><td></td><td></td><td class="n">${fmt(refused)}</td><td></td></tr></tfoot></table></div></section>`;
+}
+function healthHtml() {
+  const table = platformHealthHtml();
+  const issues = state.sourceRuns.length || state.errors.length ? sourceIssuesHtml() : "";
+  if (!table && !issues) return "";
+  return `<div class="an-head"><h3 class="an-title">Scanner health</h3><span class="an-sub">How fresh each platform's check is, and what got in the way.</span></div>${table && issues ? `<div class="an-split">${table}${issues}</div>` : table || issues}`;
 }
 let renderTimer = 0;
 let diagnosticsAt = 0;
@@ -15876,10 +15847,26 @@ function setView(view) {
   window.scrollTo(0, 0);
   if (view === "analytics") {
     renderDiagnostics();
+    paceChart();
     flushLog();
     $("log").scrollTop = $("log").scrollHeight;
   }
 }
+// Analytics: the 14/30-day switch on Your pace, and the links that open a Configuration section.
+$("analyticsView").addEventListener("click", event => {
+  const range = event.target.closest(".an-range button");
+  if (range) {
+    paceDays = Number(range.dataset.days) === 30 ? 30 : 14;
+    try { localStorage.setItem(PACE_DAYS_KEY, String(paceDays)); } catch { /* this visit only */ }
+    paceChart();
+    return;
+  }
+  const go = event.target.closest("[data-goto]");
+  if (go) {
+    setView("config");
+    $(go.dataset.goto)?.scrollIntoView({ block: "start" });
+  }
+});
 function updateConfigSummary() {
   const parts = [];
   const age = Number($("ageDays").value) || 1;
