@@ -13830,7 +13830,9 @@ function trackMainMatches(jobs) {
   for (const job of jobs) {
     const key = postingIdentity(job);
     const lastSeen = seenMainMatches.get(key) ?? seenMainMatches.get(resultKey(job));
-    if (lastSeen === undefined) {
+    // A job marked Done is never new, even when a repost gives it a new posting ID or reorders its
+    // places: it stays hidden, so it must not chime (Marco, 2026-12-11).
+    if (lastSeen === undefined && !isDoneJob(job)) {
       state.newMain.add(key);
       foundNew = true;
     }

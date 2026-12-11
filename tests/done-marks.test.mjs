@@ -38,3 +38,20 @@ test("unmarking clears the mark saved under the other order too", () => {
   assert.equal(s.isDoneJob(before), false);
   assert.equal(s.doneJobs.size, 0);
 });
+
+test("a Main job marked Done does not count as new, so it does not chime", () => {
+  const s = loadScanner(undefined, { exports: ["doneJobs", "saveDone", "resultKey", "baseJob", "state", "trackMainMatches", "seenMainMatches"] });
+  s.state.newMain = new Set();
+  const marked = job(s, "Senior Program Manager", "Austin, TX; Raleigh, NC");
+  s.doneJobs.set(s.resultKey(marked), Date.now());
+  s.saveDone();
+  // The repost lists the places in another order, so the match history does not know it.
+  const repost = job(s, "Senior Program Manager", "Raleigh, NC; Austin, TX");
+  assert.equal(s.trackMainMatches([repost]), false);
+  assert.equal(s.state.newMain.size, 0);
+  const fresh = job(s, "Director, PMO", "Remote, US");
+  assert.equal(s.trackMainMatches([fresh]), true);
+  assert.equal(s.state.newMain.size, 1);
+  // Seen today, so the next scan does not count it again.
+  assert.equal(s.trackMainMatches([fresh]), false);
+});
