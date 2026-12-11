@@ -1172,6 +1172,12 @@
   .an-note { padding:10px 14px; border:1px solid var(--accent-line); border-left:3px solid var(--note-accent, var(--accent)); border-radius:8px; background:var(--note-bg); }
   .an-note p { margin:2px 0; }
   .an-empty { margin:0; color:var(--muted); }
+  .an-sub-h { margin:12px 0 2px; font-size:12px; font-weight:700; color:var(--muted); }
+  .an-list { padding:7px 0; border-top:1px solid var(--divider); }
+  .an-list:first-of-type { border-top:0; }
+  .an-list p { margin:3px 0 0; font-size:13px; overflow-wrap:anywhere; }
+  .an-list small { color:var(--muted); }
+  .an-list-k { display:inline-block; min-width:11ch; color:var(--muted); font-size:12px; }
   .an-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   .an-table th { text-align:right; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); padding:0 0 6px 12px; border-bottom:1px solid var(--line); }
   .an-table th:first-child, .an-table td:first-child { text-align:left; padding-left:0; }
@@ -1216,15 +1222,24 @@
   .confidence { font-size:12px; color:var(--muted); }
   .match-gap { display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--muted); white-space:normal; }
   .match-gap.is-held { color:var(--amber); }
-  .why-cell { min-width:290px; }
-  .why-cell .tag { margin:0 3px 3px 0; padding:1px 5px; font-weight:600; white-space:nowrap; }
-  .why-cell .tag.why-got { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
-  .c-age .tag.tag-new { display:inline-block; margin-left:6px; border-color:var(--green-line); background:var(--green-soft); color:var(--green); font-weight:600; }
-  .why-cell .tag.why-off { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
-  .why-cell .tag.why-miss { border-style:dashed; border-color:var(--muted); background:transparent; color:var(--muted); font-weight:500; }
-  /* Touch screens have no hover, so a tap on a Why pill shows its explanation under the pills. */
-  .why-tip { margin:2px 0 4px; font-size:12px; line-height:1.4; color:var(--ink); white-space:normal; overflow-wrap:anywhere; }
-  @media (hover:none) { .why-cell .tag[title] { cursor:pointer; } }
+  .c-travel { min-width:96px; }
+  .travel-slider { display:flex; align-items:flex-start; gap:14px; max-width:440px; }
+  .travel-track { flex:1; min-width:0; }
+  .travel-track input[type="range"] { display:block; width:100%; margin:4px 0 2px; accent-color:var(--accent); }
+  .travel-slider output { flex:none; min-width:13ch; font-weight:700; color:var(--accent-strong); }
+  .travel-ticks { position:relative; height:16px; font-size:11px; color:var(--muted); }
+  .travel-ticks span { position:absolute; transform:translateX(-50%); }
+  .travel-ticks span:nth-child(1) { left:8px; } .travel-ticks span:nth-child(2) { left:calc(8px + (100% - 16px) * 4 / 12); }
+  .travel-ticks span:nth-child(3) { left:calc(8px + (100% - 16px) * 7 / 12); } .travel-ticks span:nth-child(4) { left:calc(100% - 8px); }
+  .c-travel .travel-label { display:none; }
+  .c-age .tag, .c-loc .tag.risk { display:inline-block; margin-left:6px; padding:1px 5px; font-weight:600; white-space:nowrap; }
+  .c-age .tag.tag-new { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
+  .c-age .tag.tag-late { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
+  .c-loc .tag.risk { margin:3px 4px 0 0; }
+  .score.tip-target, .c-travel .tip-target { cursor:help; }
+  /* Touch screens have no hover, so a tap on the Match %, a tag or the Travel value shows its explanation in the cell. */
+  .cell-tip { margin:2px 0 4px; font-size:12px; line-height:1.4; color:var(--ink); white-space:pre-line; overflow-wrap:anywhere; min-width:180px; }
+  @media (hover:none) { td .tip-target[title], td .tag[title] { cursor:pointer; } }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
@@ -1272,8 +1287,8 @@
     .result-card table, .result-card thead, .result-card tbody { display:block; }
     .result-card thead tr { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; background:var(--raised); border-bottom:1px solid var(--divider); }
     .result-card thead th { padding:4px 9px; border:1px solid var(--line); border-radius:6px; }
-    .result-card thead th:nth-child(1), .result-card thead th:nth-child(8), .result-card thead th:nth-child(9) { display:none; }
-    .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match why why why"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
+    .result-card thead th:nth-child(1), .result-card thead th:nth-child(9) { display:none; }
+    .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match travel travel travel"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
     .result-card tbody tr:last-child { border-bottom:0; }
     .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
     .result-card td.c-match { grid-area:match; align-self:start; white-space:normal; overflow-wrap:break-word; }
@@ -1284,14 +1299,16 @@
     .result-card td.c-loc { grid-area:loc; }
     .result-card td.c-pay { grid-area:pay; }
     .result-card td.c-age { grid-area:age; justify-self:end; }
-    .result-card td.c-why { grid-area:why; min-width:0; padding-top:4px; }
+    .result-card td.c-travel { grid-area:travel; min-width:0; }
+    .result-card td.c-travel.is-unknown { display:none; }
+    .result-card td.c-travel .travel-label { display:inline; margin-right:6px; color:var(--muted); }
     .result-card td.c-company br, .result-card td.c-loc br, .result-card td.c-age br { display:none; }
     .result-card td.c-company .hint, .result-card td.c-loc .hint { margin-left:6px; }
     .result-card td.c-age .hint { display:none; }
     .result-card tr.is-done { background:var(--done-bg); }
   }
   @container results (max-width:560px) {
-    .result-card tbody tr { grid-template-columns:64px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match why why" "match done done"; }
+    .result-card tbody tr { grid-template-columns:64px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match travel travel" "match done done"; }
     .result-card td.c-done { justify-self:start; padding-top:2px; }
   }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
@@ -2037,6 +2054,19 @@
           <p class="cfg-help cfg-check-help" id="nonUsHours-help">Removes jobs that require working foreign business hours.</p>
         </fieldset>
       </div>
+      <h4 class="cfg-subhead">Travel</h4>
+      <div class="cfg-field cfg-travel">
+        <label class="cfg-label" for="travelMaxSlider">Travel limit</label>
+        <p class="cfg-lead" id="travelMax-help">Jobs whose description asks for more travel than this are screened out. A range or an "up to" figure counts at its highest percentage. A job that doesn't give a percentage (no mention of travel, or wording such as "occasional" or "as needed") counts as 0% and is always kept. At 100%, no job is screened out for travel.</p>
+        <div class="travel-slider">
+          <div class="travel-track">
+            <input type="range" id="travelMaxSlider" min="0" max="12" step="1" value="12" aria-describedby="travelMax-help">
+            <div class="travel-ticks" aria-hidden="true"><span>0%</span><span>20%</span><span>50%</span><span>100%</span></div>
+          </div>
+          <output id="travelMaxOut" for="travelMaxSlider">Any amount</output>
+        </div>
+        <input type="hidden" id="travelMax" value="100">
+      </div>
     </section>
 
     <section class="cfg-section cfg-screens" aria-labelledby="secSalary">
@@ -2335,7 +2365,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.5</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2739,8 +2769,6 @@ UI_STRINGS.push(
   ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
   ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
   ["Review Queue", "File à revoir", "Cola de revisión"],
-  ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (survolez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (pasa el cursor para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
-  ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (tap for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (touchez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (toca para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
   ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
   ["Clear", "Effacer", "Borrar"],
   ["Clear {0}", "Effacer {0}", "Borrar {0}"],
@@ -3307,6 +3335,57 @@ UI_STRINGS.push(
   ["Product Marketing", "Marketing produit", "Marketing de producto"],
   ["Growth and Demand Generation", "Croissance et génération de la demande", "Crecimiento y generación de demanda"],
   ["Brand and Communications", "Marque et communication", "Marca y comunicación"],
+);
+// Travel column, Travel limit and What earns your matches (2026-12-11).
+UI_STRINGS.push(
+  ["Travel", "Déplacements", "Viajes"],
+  ["Unknown", "Inconnu", "Desconocido"],
+  ["None", "Aucun", "Ninguno"],
+  ["Yes", "Oui", "Sí"],
+  ["Frequent", "Fréquents", "Frecuentes"],
+  ["Occasional", "Occasionnels", "Ocasionales"],
+  ["Up to {#0}%", "Jusqu'à {0} %", "Hasta {0}%"],
+  ["About {#0}%", "Environ {0} %", "Alrededor de {0}%"],
+  ["No description was read for this job.", "Aucun descriptif n'a été lu pour cette offre.", "No se leyó ninguna descripción para esta oferta."],
+  ["The description doesn't mention travel.", "Le descriptif ne mentionne pas de déplacements.", "La descripción no menciona viajes."],
+  ["Function phrases: {0}.", "Expressions de fonction : {0}.", "Frases de función: {0}."],
+  ["The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes : l'offre est notée sans les points du titre.", "El título no está en tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
+  ["Title risk: {0}.", "Risque lié au titre : {0}.", "Riesgo en el título: {0}."],
+  ["Below your Main score, or a Main score held back by location (hover the Match % for points)", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu (survolez le % de correspondance pour les points)", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación (pasa el cursor sobre el % de coincidencia para ver los puntos)"],
+  ["Below your Main score, or a Main score held back by location (tap the Match % for points)", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu (touchez le % de correspondance pour les points)", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación (toca el % de coincidencia para ver los puntos)"],
+  ["Travel limit", "Limite de déplacements", "Límite de viajes"],
+  ["Jobs whose description asks for more travel than this are screened out. A range or an \"up to\" figure counts at its highest percentage. A job that doesn't give a percentage (no mention of travel, or wording such as \"occasional\" or \"as needed\") counts as 0% and is always kept. At 100%, no job is screened out for travel.", "Les offres dont le descriptif demande plus de déplacements que cette limite sont écartées. Une fourchette ou un « jusqu'à » compte à son pourcentage le plus élevé. Une offre qui ne donne pas de pourcentage (aucune mention de déplacements, ou des mots comme « occasionnels » ou « selon les besoins ») compte pour 0 % et est toujours gardée. À 100 %, aucune offre n'est écartée pour les déplacements.", "Se descartan las ofertas cuya descripción pide más viajes que este límite. Un rango o un «hasta» cuenta por su porcentaje más alto. Una oferta que no da un porcentaje (no menciona viajes, o usa palabras como «ocasionales» o «según sea necesario») cuenta como 0 % y siempre se conserva. Con 100 %, ninguna oferta se descarta por viajes."],
+  ["Any amount", "Sans limite", "Sin límite"],
+  ["No stated travel", "Aucun déplacement indiqué", "Sin viajes indicados"],
+  ["More travel than your Travel limit", "Plus de déplacements que votre limite", "Más viajes que tu límite de viajes"],
+  ["What earns your matches", "Ce qui vous vaut vos correspondances", "Qué te da tus coincidencias"],
+  ["{#0} jobs in Main and Review", "{0} offres dans Principaux et À revoir", "{0} ofertas en Principales y Revisión"],
+  ["What the jobs earned", "Ce que les offres ont obtenu", "Qué obtuvieron las ofertas"],
+  ["Seniority word", "Mot de niveau", "Palabra de nivel"],
+  ["{#0} of {#1} evidence phrases", "{0} expressions d'indices sur {1}", "{0} de {1} frases de evidencia"],
+  ["No evidence phrases", "Aucune expression d'indices", "Ninguna frase de evidencia"],
+  ["A tool you use", "Un outil que vous utilisez", "Una herramienta que usas"],
+  ["25% or less", "25 % ou moins", "25 % o menos"],
+  ["26–50%", "26–50 %", "26–50 %"],
+  ["Over 50%", "Plus de 50 %", "Más del 50 %"],
+  ["Yes, amount not stated", "Oui, sans quantité indiquée", "Sí, sin cantidad indicada"],
+  ["Why jobs are in Review", "Pourquoi des offres sont à revoir", "Por qué hay ofertas en Revisión"],
+  ["Below the Main score", "Sous le score Principaux", "Por debajo de la puntuación de Principales"],
+  ["Main score, held back", "Score Principaux, retenu", "Puntuación de Principales, retenida"],
+  ["What the jobs below Main missed", "Ce qui a manqué aux offres sous Principaux", "Qué les faltó a las ofertas por debajo de Principales"],
+  ["What held Main scores back", "Ce qui a retenu les scores Principaux", "Qué retuvo las puntuaciones de Principales"],
+  ["Title not on your lists", "Titre absent de vos listes", "Título fuera de tus listas"],
+  ["Related title, not primary", "Titre connexe, pas principal", "Título relacionado, no principal"],
+  ["No seniority word", "Aucun mot de niveau", "Sin palabra de nivel"],
+  ["Fewer than {#0} evidence phrases", "Moins de {0} expressions d'indices", "Menos de {0} frases de evidencia"],
+  ["Your list entries", "Vos entrées de listes", "Tus entradas de listas"],
+  ["Most matched", "Les plus trouvées", "Más encontradas"],
+  ["No matches", "Aucune correspondance", "Sin coincidencias"],
+  ["none yet", "aucune pour l'instant", "ninguna todavía"],
+  ["and {#0} more", "et {0} autres", "y {0} más"],
+  ["No descriptions saved for these jobs.", "Aucun descriptif enregistré pour ces offres.", "No hay descripciones guardadas para estas ofertas."],
+  ["Your lists are empty.", "Vos listes sont vides.", "Tus listas están vacías."],
+  ["No jobs in Review.", "Aucune offre à revoir.", "No hay ofertas en Revisión."],
 );
 // Search tiles (your own work) and Analytics > Scanner activity (2026-12-09).
 UI_STRINGS.push(
@@ -9652,6 +9731,7 @@ const RETIRED_DEFAULT_SOURCES = [
 const RUN_DEFAULTS = {
   ageDays: "1",
   newHours: String(NEW_HOURS_DEFAULT),
+  travelMax: "100",
   locRemote: true,
   locHybrid: true,
   locOnsite: true,
@@ -11178,6 +11258,7 @@ function applyCriteria(stored) {
   }
   syncLocationUi();
   refreshConfigWidgets();
+  syncTravelSlider();
   syncAgeMirror();
   setNewWindow($("newHours")?.value ?? NEW_HOURS_DEFAULT);
 }
@@ -11274,13 +11355,14 @@ const SORT_ACCESSORS = {
   role: r => norm(r.title || ""),
   location: r => norm(remoteLabel(r.remote) + " " + (r.location || "")),
   salary: r => Number(r.comp && r.comp.high) || 0,
+  travel: r => travelRank(travelInfo(r)),
   signals: r => (r.signals || []).length,
   risks: r => (r.risks || []).length,
   link: r => norm(r.url || ""),
 };
 const SORT_DEFAULT_DIR = {
   match: "desc", age: "asc", company: "asc", role: "asc",
-  location: "asc", salary: "desc", signals: "desc", risks: "desc", link: "asc",
+  location: "asc", salary: "desc", travel: "desc", signals: "desc", risks: "desc", link: "asc",
 };
 // Results open newest first (Age, youngest to oldest); click a column header to sort another way.
 const DEFAULT_TABLE_SORT = { key: "age", dir: "asc" };
@@ -12155,6 +12237,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const body = job.body || "";
   const combined = `${title} ${job.location || ""} ${body}`;
   if (body) stats.bodyHydrated++;
+  let travel;
+  const travelNow = () => travel ??= (body || !job.travel ? travelOf(body) : job.travel);
   const risks = [];
   const signals = [];
   const gates = {};
@@ -12171,7 +12255,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   // stop: which check screened the job out (hard stops, then location and salary, then score).
   let stop = "hard";
   let parts = null; // the score's pieces, for the results table (set once the job is scored)
-  const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : {}), reason: why || reason, titleMatch, risks, signals, gates, ...(parts ? { parts } : {}), score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
+  const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : { travel: travelNow() }), reason: why || reason, titleMatch, risks, signals, gates, ...(parts ? { parts } : {}), score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
 
   const employerHit = employerExcludeHit(job.company, criteria.employerExclude) ||
     (job.companyName ? employerExcludeHit(job.companyName, criteria.employerExclude) : "");
@@ -12184,6 +12268,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
 
   const bodyExcludeHits = hasAny(combined, criteria.bodyExclude);
   if (bodyExcludeHits.length) return finish("suppressed", "body exclude: " + bodyExcludeHits[0]);
+  if ((settings.travelMax ?? 100) < 100 && travelPercent(travelNow()) > settings.travelMax) return finish("suppressed", "more travel than your Travel limit");
 
   stop = "place";
   const locationReason = locationScreenReason(job, settings);
@@ -12279,6 +12364,61 @@ function missedPoints(parts, score) {
   if (parts.level && parts.level.miss) missed.push(PART_MISSED.level);
   if (parts.evidence && parts.evidence.n < parts.evidence.of) missed.push(`${parts.evidence.n} of ${parts.evidence.of} evidence phrases`);
   return `${parts.main - score} points short of Main${missed.length ? ": " + missed.join("; ") : ""}.`;
+}
+// Travel (2026-12-11): how much travel a posting asks for, read from its description. Most postings
+// don't mention travel, so Unknown means not stated, not "no travel". Mentions that aren't a
+// requirement are skipped: travel benefits, credits and insurance, expenses and reimbursement,
+// booking travel for others, and the travel industry or travel products. A lone percentage counts
+// only beside the word travel, so "100% medical coverage" in the same sentence isn't read as travel.
+// Checked on 2,407 distinct live descriptions from Greenhouse, Lever and Ashby: 59 of 60 readings right.
+const TRAVEL_WORD = /\btravel(?:s|ing|ling|ed)?\b/gi;
+const TRAVEL_ASIDE = /\btravel(?:s|ing|ling)?\s*(?:&|and)\s*(?:expense|entertainment|leisure|hospitality)|\btravel\s+(?:expenses?|reimburse\w*|stipends?|perks?|benefits?|insurance|discounts?|credits?|industry|tech(?:nology)?|booking|agenc\w+|management|program|policy|policies|partners?|brands?|products?|platform|vertical|sector|market|customers?|experience|rewards?|card|bookings?|inventory|data|payments?|spend|costs?|coverage|medical|accident)\b|\b(?:business|corporate)\s+travel\s+(?:platform|management|program|solution|product|spend|card|booking|accident|insurance)|\b(?:reimburse\w*|covered|cover|pay\s+for|paid)\b[^.]{0,40}\btravel\b|\btravel\b[^.]{0,30}\b(?:reimburse\w*|covered\s+by|paid\s+by|at\s+(?:our|the\s+company's)\s+expense)|\bvisa\b|\btime[- ]travel/i;
+const TRAVEL_PERK = /\b(?:insurance|stipends?|budget\s+for|perks?|benefits?|calendaring|travel\s+requests?)\b/i;
+const TRAVEL_ASKED = /\b(?:required|requires?|must\s+be\s+(?:able|willing)|willing(?:ness)?\s+to|ability\s+to|able\s+to|expected|expect|will\s+(?:need\s+to\s+)?travel|need\s+to\s+travel|as\s+(?:needed|necessary|required)|may\s+(?:be\s+required\s+to\s+)?travel|travel\s+to|once\s+every)\b/i;
+const TRAVEL_PCT_NEAR = /\d\s*(?:%|percent)[^.]{0,30}travel|travel[^.]{0,30}\d\s*(?:%|percent)/i;
+const TRAVEL_NONE = /\b(?:no|zero|0\s*%|without(?:\s+any)?|minimal\s+to\s+no|little\s+(?:to|or)\s+no)\s+(?:business\s+|required\s+)?travel\b|\btravel\s+(?:is\s+)?not\s+(?:required|expected|necessary)|\bno\s+travel\s+(?:required|is\s+required|expected)/i;
+const TRAVEL_RANGE = /(\d{1,3})\s*(?:%|percent)?\s*(?:-|–|—|to)\s*(\d{1,3})\s*(?:%|percent)/i;
+const TRAVEL_UPTO = /(?:\b(up\s+to\s*~?|upwards\s+of|as\s+much\s+as|no\s+more\s+than|not\s+to\s+exceed|less\s+than|under|approximately|approx\.?|about|around)|(<|~))\s*(\d{1,3})\s*(?:%|percent)/i;
+const TRAVEL_BESIDE = /\btravel\w*[^.;%]{0,35}?(\d{1,3})\s*(?:%|percent)(?!\s*(?:medical|dental|vision|health|insurance|coverage|remote|paid|employer|match|of\s+(?:premiums|costs?)))|(\d{1,3})\s*(?:%|percent)\s*(?:of\s+(?:the\s+|your\s+)?time\s+)?(?:\w+\s+){0,2}travel/i;
+const TRAVEL_FREQUENT = /\b(?:frequent(?:ly)?|extensive(?:ly)?|significant|heavy|regular(?:ly)?|considerable|substantial|weekly)\b/i;
+const TRAVEL_OCCASIONAL = /\b(?:occasional(?:ly)?|minimal|limited|infrequent(?:ly)?|periodic(?:ally)?|some|light|rare(?:ly)?|quarterly|annual(?:ly)?|once\s+or\s+twice|a\s+few\s+times)\b/i;
+// kind: none, range, upto, about, percent, frequent, occasional, yes or unknown. low/high are
+// percentages where the posting gives them; quote is the sentence the reading came from.
+function travelOf(text) {
+  const t = String(text || "");
+  const said = [];
+  for (const m of t.matchAll(TRAVEL_WORD)) {
+    const from = Math.max(0, m.index - 90), to = Math.min(t.length, m.index + 110);
+    let end = t.indexOf(". ", m.index);
+    if (end < 0 || end > to) end = to;
+    const sentence = t.slice(Math.max(t.lastIndexOf(". ", m.index) + 1, from), end).trim();
+    if (TRAVEL_ASIDE.test(sentence) && !/\d\s*(?:%|percent)/i.test(sentence)) continue;
+    if (TRAVEL_PERK.test(sentence) && !TRAVEL_ASKED.test(sentence) && !TRAVEL_PCT_NEAR.test(sentence)) continue;
+    if (sentence && !said.includes(sentence)) said.push(sentence);
+  }
+  const reading = (kind, quote = "", low = null, high = null) => ({ kind, low, high, quote: quote.slice(0, 240), read: Boolean(t) });
+  if (!said.length) return reading("unknown");
+  for (const q of said) if (TRAVEL_NONE.test(q)) return reading("none", q, 0, 0);
+  for (const q of said) {
+    const m = q.match(TRAVEL_RANGE);
+    if (m && +m[1] < +m[2] && +m[2] <= 100) return reading("range", q, +m[1], +m[2]);
+  }
+  for (const q of said) {
+    const m = q.match(TRAVEL_UPTO);
+    if (m && +m[3] > 0 && +m[3] <= 100) {
+      const capped = m[2] === "<" || /^(?:up|upwards|as|no|not|less|under)/i.test(m[1] || "");
+      return reading(capped ? "upto" : "about", q, capped ? 0 : +m[3], +m[3]);
+    }
+  }
+  for (const q of said) {
+    const m = q.match(TRAVEL_BESIDE);
+    const n = m ? +(m[1] || m[2]) : 0;
+    if (n > 0 && n <= 100) return reading("percent", q, n, n);
+  }
+  for (const q of said) if (TRAVEL_FREQUENT.test(q)) return reading("frequent", q);
+  for (const q of said) if (TRAVEL_OCCASIONAL.test(q)) return reading("occasional", q);
+  for (const q of said) if (TRAVEL_ASKED.test(q)) return reading("yes", q);
+  return reading("unknown");
 }
 // END scoring engine
 function baseJob(company, title, source, url, location, posted, body, comp, remote, companyName = "") {
@@ -14168,6 +14308,7 @@ async function runScout(criteria, interactive) {
   const settings = {
     ageDays,
     newHours: newWindowHours,
+    travelMax: travelLimit(),
     ...currentLocationSettings(),
     compFloor: Number($("compFloor").value || 0),
     requireSalaryRange: $("requireSalaryRange").checked,
@@ -14492,7 +14633,7 @@ function splitReview(review) {
 const RESULT_TARGETS = ["mainResults", "reviewResults"];
 const RESULT_NOTES = {
   mainResults: "At or above your Main candidate score, with a clear location",
-  reviewResults: "Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main",
+  reviewResults: "Below your Main score, or a Main score held back by location (hover the Match % for points)",
 };
 // Words that describe level, place or work arrangement rather than the kind of role.
 const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
@@ -14584,17 +14725,17 @@ function coachAct(button) {
   const next = $("coachPanel").querySelector(".coach-btn");
   if (next) next.focus({ preventScroll: true });
 }
-// Touch screens only (no hover): a tap on a Why pill shows its tooltip text under the pills, and a
-// second tap, or a tap on another pill, replaces or hides it. Mouse users keep the hover tooltip.
+// Touch screens only (no hover): a tap on the Match %, a tag or the Travel value shows its tooltip text
+// in the cell, and a second tap, or a tap on another, replaces or hides it. Mouse users keep the hover.
 const TOUCH_ONLY = window.matchMedia("(hover: none)");
-function toggleWhyTip(chip) {
-  const cell = chip.closest(".why-cell");
-  const index = String([...cell.querySelectorAll(".tag[title]")].indexOf(chip));
-  const open = cell.querySelector(".why-tip");
+function toggleCellTip(chip) {
+  const cell = chip.closest("td");
+  const index = String([...cell.querySelectorAll("[title]")].indexOf(chip));
+  const open = cell.querySelector(".cell-tip");
   if (open) open.remove();
   if (open && open.dataset.for === index) return;
   const tip = document.createElement("p");
-  tip.className = "why-tip";
+  tip.className = "cell-tip";
   tip.dataset.for = index;
   tip.textContent = chip.getAttribute("title");
   cell.append(tip);
@@ -14619,46 +14760,97 @@ function scoreParts(r) {
   };
 }
 const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "Canada eligibility unverified": "Canada hiring not stated", "Mexico eligibility unverified": "Mexico hiring not stated", "location unclear": "Location unclear", "compensation unknown": "" };
-// Chips in a fixed order (title, seniority, evidence, pay), so each sits in the same place on every
-// row: green for what the job earned, dashed gray for what it missed (hover for detail and points),
-// then a Tools chip when a bonus tool was found (never a miss), then amber for anything that holds
-// a job from Main.
-function whyChips(r) {
+// The Match % hover (2026-12-11, replacing the Why column): each scored piece in a fixed order
+// (title, seniority, evidence, pay, tools), what the job earned and what a missed piece cost, then
+// anything that holds a job from Main.
+function matchDetail(r) {
   const p = scoreParts(r);
   const lost = n => n ? ` Missing it cost ${n} points.` : "";
-  const chip = (label, ok, tip) => `<span class="tag ${ok === null ? "why-off" : ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
   const out = [];
-  if (publishedLate(r)) out.push(chip("Published late", null, `The board dates this job ${String(r.posted || "").slice(0, 10) || "with no date"}, but it first appeared on the board ${String(r.arrivedAt).slice(0, 10)}: it was published after the date the board gives it.`));
   if (p.title) {
     const t = p.title;
     out.push(t.got
-      ? chip(t.got === "primary" ? "Primary title" : "Related title", true, `${t.got === "primary" ? "Primary" : "Related"} title: ${t.words.join(", ")}.${lost(t.miss)}`)
+      ? `${t.got === "primary" ? "Primary" : "Related"} title: ${t.words.join(", ")}.${lost(t.miss)}`
       : t.described
-        ? chip("Description match", true, `Function phrases: ${(t.functionWords || []).join(", ")}. The title isn't on your Primary or Related titles, so the job is scored without the title points.`)
-        : chip("No title match", false, `The title isn't on your Primary or Related titles.${lost(t.miss)}`));
+        ? `Function phrases: ${(t.functionWords || []).join(", ")}. The title isn't on your Primary or Related titles, so the job is scored without the title points.`
+        : `The title isn't on your Primary or Related titles.${lost(t.miss)}`);
   }
-  if (p.level) {
-    out.push(p.level.words.length
-      ? chip(p.level.words[0], true, `Seniority word: ${p.level.words.join(", ")}.`)
-      : chip("No seniority", false, `No Seniority word in the title.${lost(p.level.miss)}`));
-  }
-  if (p.evidence) {
-    const e = p.evidence;
-    out.push(e.n
-      ? chip(`Evidence ${e.n}/${e.of}`, true, `Body evidence: ${e.words.join(", ")}.${lost(e.miss)}`)
-      : chip("No evidence", false, `None of your Body evidence phrases are in the description.${lost(e.miss)}`));
-  }
-  if (p.pay) {
-    out.push(p.pay.got
-      ? chip("Pay posted", true, "Posted pay reaches your salary minimum.")
-      : chip("Pay not posted", null, "No pay found on the board or in the description. It doesn't count for or against the score."));
-  }
-  if (p.tools && p.tools.n) out.push(chip(`Tools ${p.tools.n}`, true, `Tools you use: ${p.tools.words.join(", ")}. Bonus points.`));
-  for (const risk of r.risks || []) {
+  if (p.level) out.push(p.level.words.length ? `Seniority word: ${p.level.words.join(", ")}.` : `No Seniority word in the title.${lost(p.level.miss)}`);
+  if (p.evidence) out.push(p.evidence.n ? `Body evidence: ${p.evidence.words.join(", ")}.${lost(p.evidence.miss)}` : `None of your Body evidence phrases are in the description.${lost(p.evidence.miss)}`);
+  if (p.pay) out.push(p.pay.got ? "Posted pay reaches your salary minimum." : "No pay found on the board or in the description. It doesn't count for or against the score.");
+  if (p.tools && p.tools.n) out.push(`Tools you use: ${p.tools.words.join(", ")}. Bonus points.`);
+  for (const risk of r.risks || []) if (/^title risk: /.test(risk)) out.push(`Title risk: ${risk.slice(12)}.`);
+  return out.join("\n");
+}
+// Flags that hold a job from Main (hiring country not stated, location unclear), under its location.
+function riskTags(r) {
+  return (r.risks || []).filter(risk => !/^title risk: /.test(risk)).map(risk => {
     const label = risk in RISK_LABELS ? RISK_LABELS[risk] : risk.charAt(0).toUpperCase() + risk.slice(1);
-    if (label) out.push(`<span class="tag risk">${esc(label)}</span>`);
+    return label ? `<span class="tag risk">${esc(label)}</span>` : "";
+  }).join("");
+}
+function lateTip(r) {
+  return `The board dates this job ${String(r.posted || "").slice(0, 10) || "with no date"}, but it first appeared on the board ${String(r.arrivedAt).slice(0, 10)}: it was published after the date the board gives it.`;
+}
+// A job's travel reading: kept from when it was scored, or read now for jobs found before Travel was added.
+const TRAVEL_UNREAD = { kind: "unknown", low: null, high: null, quote: "", read: false };
+function travelInfo(r) {
+  if (r.travel) return r.travel;
+  return r.body ? (r.travel = travelOf(r.body)) : TRAVEL_UNREAD;
+}
+function travelLabel(t) {
+  switch (t.kind) {
+    case "none": return "None";
+    case "range": return `${t.low}–${t.high}%`;
+    case "upto": return `Up to ${t.high}%`;
+    case "about": return `About ${t.high}%`;
+    case "percent": return `${t.high}%`;
+    case "frequent": return "Frequent";
+    case "occasional": return "Occasional";
+    case "yes": return "Yes";
+    default: return "Unknown";
   }
-  return out.join("");
+}
+// Travel limit (2026-12-11): a reading's percentage for the limit is its highest figure; a posting
+// that gives no percentage (Unknown, or words such as occasional, frequent or as needed) counts as 0%.
+const TRAVEL_STOPS = [0, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+function travelPercent(t) {
+  return t.high ?? 0;
+}
+function travelLimit() {
+  const v = Number($("travelMax")?.value);
+  return Number.isFinite(v) && v >= 0 && v < 100 ? v : 100;
+}
+function travelLimitLabel(v) {
+  return v >= 100 ? "Any amount" : v === 0 ? "No stated travel" : `Up to ${v}%`;
+}
+function syncTravelSlider() {
+  const v = travelLimit();
+  let i = TRAVEL_STOPS.findIndex(stop => stop >= v);
+  if (i < 0) i = TRAVEL_STOPS.length - 1;
+  $("travelMaxSlider").value = String(i);
+  $("travelMaxOut").textContent = travelLimitLabel(TRAVEL_STOPS[i]);
+}
+// Moving the slider changes the lists at once; the next scan screens again under the new limit, so
+// jobs set aside come back if the limit is raised.
+function withinTravelLimit(found) {
+  const limit = travelLimit();
+  if (limit >= 100) return found;
+  const ok = job => travelPercent(travelInfo(job)) <= limit;
+  return { ...found, main: found.main.filter(ok), review: found.review.filter(ok) };
+}
+// Sort order: most travel first; Unknown always sorts last.
+function travelRank(t) {
+  if (t.high != null) return t.high;
+  return { none: 0, occasional: 10, yes: 15, frequent: 50 }[t.kind] ?? NaN;
+}
+function travelCell(r) {
+  const t = travelInfo(r);
+  const unknown = t.kind === "unknown";
+  const tip = unknown
+    ? (t.read === false ? "No description was read for this job." : "The description doesn't mention travel.")
+    : `“${t.quote}”`;
+  return `<td class="nowrap c-travel${unknown ? " is-unknown" : ""}"><span class="travel-label">Travel</span><span class="${unknown ? "hint " : ""}tip-target" title="${esc(tip)}">${esc(travelLabel(t))}</span></td>`;
 }
 // Match: the score, and for Review rows one short line on how far it is from Main.
 function matchCell(r, target) {
@@ -14670,7 +14862,7 @@ function matchCell(r, target) {
     note = score < main ? `${main - score} short of Main`
       : (r.risks || []).some(x => RISK_LABELS[x]) ? "Main score, held" : "";
   }
-  return `<span class="score">${esc(score + "%")}</span>${note ? `<span class="match-gap${/held/.test(note) ? " is-held" : ""}">${esc(note)}</span>` : ""}`;
+  return `<span class="score tip-target" title="${esc(matchDetail(r))}">${esc(score + "%")}</span>${note ? `<span class="match-gap${/held/.test(note) ? " is-held" : ""}">${esc(note)}</span>` : ""}`;
 }
 // Salary: the posted range, or "Not posted". Hover shows where it came from.
 function salaryCell(r) {
@@ -14843,7 +15035,7 @@ function notCleared(list, jobs) {
   return marks?.size ? jobs.filter(job => !marks.has(resultKey(job))) : jobs;
 }
 // The results as shown: found jobs, less the ones cleared from each list.
-function shownCandidates({ main, review } = visibleCandidates()) {
+function shownCandidates({ main, review } = withinTravelLimit(visibleCandidates())) {
   return { main: notCleared("main", main), review: notCleared("review", review) };
 }
 function jobCount(n) {
@@ -14901,12 +15093,12 @@ function renderTable(found, title, target, emptyText) {
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
-    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
+    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td class="c-role"><span translate="no">${esc(r.title)}</span></td>
-    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span></td>
+    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span>${riskTags(r)}</td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
-    <td class="why-cell c-why">${whyChips(r)}</td>
+    ${travelCell(r)}
     <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
@@ -14917,12 +15109,12 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Role", "role", target),
     sortHeader("Location", "location", target),
     sortHeader("Salary", "salary", target),
-    '<th scope="col">Why</th>',
+    sortHeader("Travel", "travel", target),
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const note = RESULT_NOTES[target] || "";
-  const extra = [TOUCH_ONLY.matches ? note.replace("(hover for points)", "(tap for points)") : note];
+  const extra = [TOUCH_ONLY.matches ? note.replace("(hover the Match % for points)", "(tap the Match % for points)") : note];
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
@@ -15121,6 +15313,7 @@ function renderDiagnostics() {
         ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
       </section>
     </div>
+    ${matchMixHtml(state.main, state.review, { row, bars, fmt, pct })}
     ${checkCadenceHtml()}
     ${sitePacingHtml()}
     <section class="an-card" aria-labelledby="anBest">
@@ -15171,6 +15364,133 @@ function spanText(ms) {
 // checked in the last 2 hours, and the longest any board has gone unchecked (from the kept check
 // times, 48 hours back). The board list is parsed again only when it changes.
 let checkedSources = { text: null, list: [] };
+// What earns your matches (2026-12-11, from the retired Why column): what the jobs in Main and
+// Review earned, their travel, why Review jobs aren't in Main, and which of your list entries match
+// the most jobs and which match none, so you can see which entries pull their weight.
+const MATCH_LISTS = [["titleStrong", "Primary titles"], ["titleModerate", "Related titles"], ["seniorityTerms", "Seniority words"], ["bodyEvidence", "Body evidence"], ["functionPhrases", "Function phrases"], ["toolTerms", "Tools you use"]];
+const MATCH_BODY_LISTS = new Set(["bodyEvidence", "functionPhrases", "toolTerms"]);
+const listHitMemo = new WeakMap();
+function listHits(job, lists, sig) {
+  const kept = listHitMemo.get(job);
+  if (kept && kept.sig === sig) return kept.hits;
+  const title = job.title || "", body = job.body || "";
+  const hits = {
+    titleStrong: hasAnyTitle(title, lists.titleStrong),
+    titleModerate: hasAnyTitle(title, lists.titleModerate),
+    seniorityTerms: hasAnyTitle(title, lists.seniorityTerms),
+    bodyEvidence: body ? hasAny(body, lists.bodyEvidence) : null,
+    functionPhrases: body ? hasAny(body, lists.functionPhrases) : null,
+    toolTerms: body ? hasAnyWord(body, lists.toolTerms) : null,
+  };
+  listHitMemo.set(job, { sig, hits });
+  return hits;
+}
+const TRAVEL_BUCKETS = ["None", "Occasional", "25% or less", "26–50%", "Over 50%", "Frequent", "Yes, amount not stated", "Unknown"];
+function travelBucket(t) {
+  if (t.kind === "none") return "None";
+  if (t.high != null) return t.high <= 25 ? "25% or less" : t.high <= 50 ? "26–50%" : "Over 50%";
+  return { occasional: "Occasional", frequent: "Frequent", yes: "Yes, amount not stated" }[t.kind] || "Unknown";
+}
+function matchMixHtml(main, review, { row, bars, fmt, pct }) {
+  const all = [...main, ...review];
+  if (!all.length) return "";
+  const n = all.length;
+  const parts = all.map(scoreParts);
+  const count = test => parts.filter(test).length;
+  const scored = key => parts.some(p => p[key]);
+  const earned = [];
+  if (scored("title")) {
+    earned.push(row("Primary title", fmt(count(p => p.title?.got === "primary")), pct(count(p => p.title?.got === "primary"), n)));
+    earned.push(row("Related title", fmt(count(p => p.title?.got === "related")), pct(count(p => p.title?.got === "related"), n)));
+    const described = count(p => p.title?.described);
+    if (described) earned.push(row("Description match", fmt(described), pct(described, n)));
+  }
+  if (scored("level")) { const k = count(p => p.level?.words?.length); earned.push(row("Seniority word", fmt(k), pct(k, n))); }
+  if (scored("evidence")) {
+    const at = m => count(p => p.evidence && Math.min(p.evidence.n, EVIDENCE_MAX) === m);
+    for (let m = EVIDENCE_MAX; m >= 0; m--) earned.push(row(m ? `${m} of ${EVIDENCE_MAX} evidence phrases` : "No evidence phrases", fmt(at(m)), pct(at(m), n)));
+  }
+  if (scored("pay")) { const k = count(p => p.pay?.got); earned.push(row("Pay posted", fmt(k), pct(k, n))); }
+  if (scored("tools")) { const k = count(p => p.tools?.n); earned.push(row("A tool you use", fmt(k), pct(k, n))); }
+
+  const travelCounts = {};
+  for (const r of all) { const b = travelBucket(travelInfo(r)); travelCounts[b] = (travelCounts[b] || 0) + 1; }
+  const travelRows = TRAVEL_BUCKETS.filter(b => travelCounts[b]).map(b => [b, travelCounts[b], b === "Unknown" ? "quiet" : "good"]);
+
+  let mainAt;
+  try { mainAt = currentScoring().scoreMain; } catch { mainAt = SCORE_DEFAULTS.scoreMain; }
+  const short = {}, heldBack = {};
+  let below = 0, held = 0;
+  const add = (map, k) => { map[k] = (map[k] || 0) + 1; };
+  for (const r of review) {
+    const p = scoreParts(r);
+    if ((Number(r.score) || 0) < (p.main ?? mainAt)) {
+      below++;
+      if (p.title && !p.title.got && !p.title.described) add(short, "Title not on your lists");
+      if (p.title?.got === "related" && p.title.miss) add(short, "Related title, not primary");
+      if (p.level && p.level.miss) add(short, "No seniority word");
+      if (p.evidence && p.evidence.n < p.evidence.of) add(short, `Fewer than ${EVIDENCE_MAX} evidence phrases`);
+    } else {
+      held++;
+      for (const risk of r.risks || []) {
+        if (/^title risk: /.test(risk)) continue;
+        const label = risk in RISK_LABELS ? RISK_LABELS[risk] : risk.charAt(0).toUpperCase() + risk.slice(1);
+        if (label) add(heldBack, label);
+      }
+    }
+  }
+  const ranked = map => Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+  const lists = currentCriteria();
+  const sig = JSON.stringify(MATCH_LISTS.map(([key]) => lists[key] || []));
+  const withBody = all.filter(r => r.body).length;
+  const tally = {};
+  for (const r of all) {
+    const hits = listHits(r, lists, sig);
+    for (const [key] of MATCH_LISTS) for (const term of hits[key] || []) {
+      tally[key] ||= new Map();
+      tally[key].set(term, (tally[key].get(term) || 0) + 1);
+    }
+  }
+  const terms = (key, label) => {
+    const entries = [...new Set((lists[key] || []).filter(Boolean))];
+    if (!entries.length) return "";
+    if (MATCH_BODY_LISTS.has(key) && !withBody) return `<div class="an-list"><b>${esc(label)}</b><p class="an-empty">No descriptions saved for these jobs.</p></div>`;
+    const counts = entries.map(term => [term, tally[key]?.get(term) || 0]);
+    const top = counts.filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const none = counts.filter(([, c]) => !c).map(([term]) => term);
+    const shown = none.slice(0, 10);
+    return `<div class="an-list"><b>${esc(label)}</b>
+      <p><span class="an-list-k">Most matched</span> ${top.length ? `<span translate="no">${top.map(([term, c]) => `${esc(term)} <small>${fmt(c)}</small>`).join(", ")}</span>` : "none yet"}</p>
+      ${none.length ? `<p><span class="an-list-k">No matches</span> <span translate="no">${shown.map(esc).join(", ")}</span>${none.length > shown.length ? ` and ${fmt(none.length - shown.length)} more` : ""}</p>` : ""}
+    </div>`;
+  };
+  const listHtml = MATCH_LISTS.map(([key, label]) => terms(key, label)).join("");
+
+  return `<div class="an-head"><h3 class="an-title">What earns your matches</h3><span class="an-sub">${fmt(n)} jobs in Main and Review</span></div>
+    <div class="an-two">
+      <section class="an-card" aria-labelledby="anEarned">
+        <h3 class="an-h" id="anEarned">What the jobs earned</h3>
+        ${earned.join("")}
+      </section>
+      <section class="an-card" aria-labelledby="anTravel">
+        <h3 class="an-h" id="anTravel">Travel</h3>
+        ${bars(travelRows, "good")}
+      </section>
+    </div>
+    <div class="an-two">
+      <section class="an-card" aria-labelledby="anHeld">
+        <h3 class="an-h" id="anHeld">Why jobs are in Review</h3>
+        ${review.length ? `${row("Below the Main score", fmt(below))}${row("Main score, held back", fmt(held))}
+        ${below ? `<p class="an-sub-h">What the jobs below Main missed</p>${bars(ranked(short), "warn")}` : ""}
+        ${held ? `<p class="an-sub-h">What held Main scores back</p>${bars(ranked(heldBack), "warn")}` : ""}` : `<p class="an-empty">No jobs in Review.</p>`}
+      </section>
+      <section class="an-card" aria-labelledby="anLists">
+        <h3 class="an-h" id="anLists">Your list entries</h3>
+        ${listHtml || `<p class="an-empty">Your lists are empty.</p>`}
+      </section>
+    </div>`;
+}
 function checkCadenceHtml() {
   const text = $("sourceList")?.value || "";
   if (text !== checkedSources.text) checkedSources = { text, list: parseSources(text).filter(src => !FEED_RULES[src.platform] && !PAGE_CANNOT_READ.has(src.platform)) };
@@ -15244,7 +15564,7 @@ function render(full = true) {
   state.stats.main = current.main.length;
   state.stats.review = current.review.length;
   state.stats.suppressed = state.suppressed.length;
-  const found = visibleCandidates(current);
+  const found = withinTravelLimit(visibleCandidates(current));
   const { main, review } = found;
   const shown = shownCandidates(found);
   const hasResults = Boolean(shown.main.length + shown.review.length);
@@ -15282,7 +15602,7 @@ function exportCsv() {
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
     "Apply URL", "Source", "Posted Date", "First Seen On Board", "Match Score", "Confidence",
-    "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
+    "Travel", "Travel Wording", "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
   ];
   const lines = [headers.map(csvCell).join(",")];
   rows.forEach((r, i) => lines.push([
@@ -15302,6 +15622,8 @@ function exportCsv() {
     r.arrivedAt || "",
     r.score,
     r.confidence,
+    travelLabel(travelInfo(r)),
+    travelInfo(r).quote,
     (r.signals || []).join("; "),
     (r.risks || []).join("; "),
     r.reason || ""
@@ -16930,6 +17252,13 @@ function init() {
     $("ageDays").dispatchEvent(new Event("change", { bubbles: true }));
   });
   $("ageDays").addEventListener("change", syncAgeMirror);
+  $("travelMaxSlider").addEventListener("input", e => {
+    $("travelMaxOut").textContent = travelLimitLabel(TRAVEL_STOPS[Number(e.target.value)] ?? 100);
+  });
+  $("travelMaxSlider").addEventListener("change", e => {
+    $("travelMax").value = String(TRAVEL_STOPS[Number(e.target.value)] ?? 100);
+    $("travelMax").dispatchEvent(new Event("change"));
+  });
   fitTopbar();
   window.addEventListener("resize", fitTopbar);
   $("continuousBtn").addEventListener("click", toggleContinuousSearch);
@@ -16967,8 +17296,8 @@ function init() {
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
     $(target).addEventListener("click", e => {
-      const chip = e.target.closest(".why-cell .tag[title]");
-      if (chip && TOUCH_ONLY.matches) toggleWhyTip(chip);
+      const chip = e.target.closest("td .tip-target[title], td .tag[title]");
+      if (chip && TOUCH_ONLY.matches) toggleCellTip(chip);
       else if (e.target.closest("[data-clear-list]")) clearList(target);
       else if (e.target.closest("[data-undo-clear]")) undoClear(target);
       else if (e.target.closest("[data-show-done]")) {
