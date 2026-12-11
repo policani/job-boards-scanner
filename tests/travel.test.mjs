@@ -52,6 +52,10 @@ test("a job above the Travel limit is screened out; unstated travel always passe
   const job = body => s.baseJob("acme", "Program Manager", "greenhouse", "", "Remote, US", "", body, pay, "remote", "Acme");
   const heavy = job("Travel up to 40% is required.");
   assert.equal(s.analyzeJob(heavy, settings(30), criteria, stats).reason, "more travel than your Travel limit");
+  assert.equal(s.analyzeJob(heavy, settings(30), criteria, stats).stop, "travel");
+  // Salary is checked before travel, and counts as its own stop.
+  const lowPay = s.baseJob("acme", "Program Manager", "greenhouse", "", "Remote, US", "", "Travel up to 40% is required.", { ...pay, low: 90000, high: 100000 }, "remote", "Acme");
+  assert.equal(s.analyzeJob(lowPay, settings(30), criteria, stats).stop, "pay");
   const kept = s.analyzeJob(heavy, settings(40), criteria, stats);
   assert.notEqual(kept.bucket, "suppressed");
   assert.equal(kept.travel.kind, "upto");
