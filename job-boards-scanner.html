@@ -1255,7 +1255,8 @@
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .coach-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
   .coach-panel .cfg-lead { max-width:80ch; }
-  .config-view .cfg-describe > .cfg-label { margin-top:16px; }
+  .config-view .cfg-describe { margin-top:18px; }
+  .config-view .cfg-describe > .cfg-label { margin-top:12px; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
@@ -1783,7 +1784,7 @@
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
       </div>
-      <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
+      <p class="cfg-section-line">Titles, seniority and Body evidence earn points. See Scoring for how those points place jobs in Main Candidates or the Review Queue.</p>
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Role match</span></summary>
         <div class="cfg-how-body">
@@ -1835,6 +1836,17 @@
             <textarea id="bodyEvidence" hidden></textarea>
           </div>
           <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
+        </div>
+      </div>
+      <div class="cfg-field cfg-describe">
+        <label class="cfg-check cfg-check-top"><input type="checkbox" id="descriptionScoring" aria-describedby="descriptionScoring-help"> Score jobs on their description when the title doesn't match</label>
+        <p class="cfg-help cfg-check-help" id="descriptionScoring-help">If neither title list matches, two or more Function phrases in the description let the job score without the title points. Your filters still apply.</p>
+        <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
+        <p class="cfg-lead" id="functionPhrases-help">Use specific terms for the work you want, such as PMO or steering committee. These phrases are used only when the checkbox is on.</p>
+        <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
+          <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
+          <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Steering committee" aria-describedby="functionPhrases-help">
+          <textarea id="functionPhrases" hidden></textarea>
         </div>
       </div>
       <div id="coachPanel"></div>
@@ -2075,7 +2087,7 @@
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Scoring</span></summary>
         <div class="cfg-how-body">
-          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.</p>
+          <p><b>Points.</b> A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.</p>
           <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
           <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
         </div>
@@ -2091,17 +2103,6 @@
           <label class="cfg-label" for="scoreReview">Review queue score</label>
           <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
           <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
-        </div>
-      </div>
-      <div class="cfg-field cfg-describe">
-        <label class="cfg-check cfg-check-top"><input type="checkbox" id="descriptionScoring" aria-describedby="descriptionScoring-help"> Score jobs on their description when the title doesn't match</label>
-        <p class="cfg-help cfg-check-help" id="descriptionScoring-help">For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Function phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where &amp; when, and Salary still apply.</p>
-        <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
-        <p class="cfg-lead" id="functionPhrases-help">Phrases that name the work itself, used only by the setting above. Keep them specific, such as PMO or steering committee: broad words like roadmap or capacity appear in most job descriptions. Body evidence still scores every job.</p>
-        <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
-          <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
-          <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Steering committee" aria-describedby="functionPhrases-help">
-          <textarea id="functionPhrases" hidden></textarea>
         </div>
       </div>
       <div class="cfg-weights-foot">
@@ -2425,9 +2426,9 @@ const UI_STRINGS = [
   ["Titles and evidence earn points, and the score decides Main Candidates or the Review Queue.", "Les titres et les indices rapportent des points, et le score décide entre candidats principaux et file à revoir.", "Los títulos y la evidencia suman puntos, y la puntuación decide entre candidatos principales y cola de revisión."],
   ["Role match", "Correspondance du poste", "Coincidencia del puesto"],
   ["Scores jobs", "Note les offres", "Puntúa las ofertas"],
-  ["Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.",
-   "Dans chaque liste, les entrées sont des alternatives : une offre doit correspondre à l'une d'elles. Chaque liste rapporte les points réglés sous elle, et les points s'additionnent en un score (voir Pointage plus bas). Ajouter des entrées à une liste ne fait jamais baisser un score. Les bonnes correspondances vont dans Principaux, les quasi-correspondances dans À revoir, et les faibles sont écartées.",
-   "En cada lista, las entradas son alternativas: una oferta debe coincidir con cualquiera. Cada lista suma los puntos definidos debajo de ella, y los puntos forman una sola puntuación (ver Puntuación más abajo). Agregar entradas a una lista nunca baja una puntuación. Las coincidencias fuertes van a Principales, las cercanas a Revisión y las débiles se descartan."],
+  ["Titles, seniority and Body evidence earn points. See Scoring for how those points place jobs in Main Candidates or the Review Queue.",
+   "Les titres, le niveau et les indices du descriptif rapportent des points. Consultez la section Pointage pour savoir comment ces points classent les offres parmi les candidats principaux ou dans la file à revoir.",
+   "Los títulos, el nivel y la evidencia en la descripción suman puntos. Consulta Puntuación para ver cómo esos puntos clasifican las ofertas en Candidatos principales o en la Cola de revisión."],
   ["How this works", "Fonctionnement", "Cómo funciona"],
   [", Role match", ", Correspondance du poste", ", Coincidencia del puesto"],
   [", Hard stops", ", Critères éliminatoires", ", Criterios eliminatorios"],
@@ -2645,7 +2646,7 @@ const UI_STRINGS = [
   ["Excluded employers.", "Employeurs exclus.", "Empleadores excluidos."],
   ["Use one employer per entry. Every job from a matching employer is removed, whatever its title or description.", "Un employeur par entrée. Toutes les offres d'un employeur correspondant sont retirées, quels que soient le titre ou le descriptif.", "Un empleador por entrada. Se eliminan todas las ofertas de un empleador que coincide, sin importar su título o descripción."],
   ["Points.", "Points.", "Puntos."],
-  ["Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.", "Chaque liste Correspondance du poste a sa propre valeur en points, réglée sous la liste. Un titre rapporte la plus élevée de ses valeurs Principal ou Connexe, les mots de niveau rapportent leurs points une fois, et les indices du descriptif rapportent leurs points pour chaque expression trouvée, jusqu'à trois. Le salaire minimum rapporte ses points quand une offre affiche une fourchette qui l'atteint ; une offre sans salaire affiché est notée sur les autres listes seulement.", "Cada lista de Coincidencia del puesto tiene su propio valor en puntos, definido debajo de la lista. Un título suma el mayor de sus puntos de Principal o Relacionado, las palabras de nivel suman sus puntos una vez, y la evidencia en la descripción suma sus puntos por cada frase encontrada, hasta tres. El salario mínimo suma sus puntos cuando una oferta publica un rango que lo alcanza; una oferta sin sueldo publicado se puntúa solo con las demás listas."],
+  ["A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.", "Un titre rapporte la plus élevée de ses valeurs Principal ou Connexe, les mots de niveau rapportent leurs points une fois, et les indices du descriptif rapportent leurs points pour chaque expression trouvée, jusqu'à trois. Le salaire minimum rapporte ses points quand une offre affiche une fourchette qui l'atteint ; une offre sans salaire affiché est notée sur les autres listes seulement.", "Un título suma el mayor de sus puntos de Principal o Relacionado, las palabras de nivel suman sus puntos una vez, y la evidencia en la descripción suma sus puntos por cada frase encontrada, hasta tres. El salario mínimo suma sus puntos cuando una oferta publica un rango que lo alcanza; una oferta sin sueldo publicado se puntúa solo con las demás listas."],
   ["Score.", "Score.", "Puntuación."],
   ["The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.", "Les points obtenus par une offre, divisés par les points possibles avec les listes que vous avez remplies, en pourcentage. Une liste vide n'ajoute rien et ne pénalise donc jamais une offre.", "Los puntos que obtiene una oferta, divididos entre los que podría obtener con las listas que llenaste, como porcentaje. Una lista vacía no suma nada, así que nunca cuenta en contra de una oferta."],
   ["Routing.", "Orientation.", "Clasificación."],
@@ -2835,10 +2836,10 @@ UI_STRINGS.push(
   ["Description match", "Correspondance par la description", "Coincidencia por la descripción"],
   ["Function phrases: {0}. The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Expressions de fonction : {0}. Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, donc l'offre est notée sans les points du titre.", "Frases de función: {0}. El título no está entre tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
   ["Function phrases", "Expressions de fonction", "Frases de función"],
-  ["Phrases that name the work itself, used only by the setting above. Keep them specific, such as PMO or steering committee: broad words like roadmap or capacity appear in most job descriptions. Body evidence still scores every job.", "Expressions qui nomment le travail lui-même, utilisées seulement par le réglage ci-dessus. Restez précis, par exemple PMO ou comité de pilotage : des mots larges comme feuille de route ou capacité figurent dans la plupart des descriptions. Les indices du descriptif notent toujours chaque offre.", "Frases que nombran el trabajo en sí, usadas solo por el ajuste de arriba. Sé específico, por ejemplo PMO o comité directivo: palabras amplias como hoja de ruta o capacidad aparecen en la mayoría de las descripciones. La evidencia en la descripción sigue puntuando cada oferta."],
+  ["Use specific terms for the work you want, such as PMO or steering committee. These phrases are used only when the checkbox is on.", "Utilisez des termes précis pour le travail recherché, comme PMO ou comité de pilotage. Ces expressions servent uniquement lorsque la case est cochée.", "Usa términos específicos del trabajo que buscas, como PMO o comité directivo. Estas frases solo se usan cuando la casilla está marcada."],
   ["e.g. Steering committee", "p. ex. Comité de pilotage", "p. ej., Comité directivo"],
   ["Score jobs on their description when the title doesn't match", "Noter les offres sur leur description quand le titre ne correspond pas", "Puntuar las ofertas por su descripción cuando el título no coincide"],
-  ["For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Function phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where & when, and Salary still apply.", "Quand le travail compte plus que l'intitulé du poste. Une offre dont le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, mais dont la description contient au moins deux de vos expressions de fonction, est notée sans les points du titre et peut donc atteindre les candidats principaux. Les critères éliminatoires, Où et quand, et Salaire s'appliquent toujours.", "Para cuando el trabajo importa más que el título del puesto. Una oferta cuyo título no está entre tus títulos principales ni relacionados, pero cuya descripción tiene al menos dos de tus frases de función, se puntúa sin los puntos del título, así que puede llegar a candidatos principales. Los criterios eliminatorios, Dónde y cuándo, y Salario siguen aplicándose."],
+  ["If neither title list matches, two or more Function phrases in the description let the job score without the title points. Your filters still apply.", "Si le titre ne correspond à aucune des deux listes, il suffit que le descriptif contienne au moins deux expressions de fonction pour que l’offre soit notée sans les points du titre. Vos filtres continuent de s’appliquer.", "Si el título no coincide con ninguna de las dos listas, basta con que la descripción contenga dos o más frases de función para puntuar la oferta sin los puntos del título. Tus filtros siguen aplicándose."],
   ["The title isn't on your Primary or Related titles.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes.", "El título no está en tus títulos principales ni relacionados."],
   ["Primary title: {0}.", "Titre principal : {0}.", "Título principal: {0}."],
   ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
@@ -11103,6 +11104,9 @@ function isFresh(dateLike, maxDays) {
 function bodyWanted(posted, ageDays) {
   return !(ageDays > 0) || isFresh(posted, ageDays);
 }
+function resultIsFresh(job, ageDays) {
+  return isFresh(job.rediscoveredAt || job.posted, ageDays);
+}
 function ageLabel(days) {
   const d = Number(days) || 0;
   if (d > 0 && d < 1) {
@@ -12862,6 +12866,82 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "getonbrd") return fetchGetOnBoard(criteria);
   throw new Error("unsupported source");
 }
+
+function applicationUrl(job) {
+  return job.applyUrl || job.url || "";
+}
+function webPostingUrl(job) {
+  try {
+    const url = new URL(applicationUrl(job));
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url;
+  } catch { /* a source can omit the link */ }
+  return null;
+}
+function isJobgether(job) {
+  return job.source === "lever" && norm(job.company) === "jobgether";
+}
+function isIntermediary(job) {
+  return Boolean(FEED_RULES[job.source]) || isJobgether(job);
+}
+function employerNameKey(name) {
+  return termNorm(name).replace(/\s+(?:inc|llc|ltd|limited|corp|corporation)$/, "").replace(/ /g, "");
+}
+function postingLocation(job) {
+  return norm(job.location).replace(/\b(?:united states(?: of america)?|u s a|u s|usa|us)\b/g, "usa")
+    .replace(/\bremote\b/g, "").trim().replace(/ +/g, " ");
+}
+function comparableLocation(copy, employer) {
+  const a = postingLocation(copy), b = postingLocation(employer);
+  if (copy.remote !== employer.remote && copy.remote !== "unclear" && employer.remote !== "unclear") return false;
+  if (a && a === b) return true;
+  if (!a && !b && copy.remote === "remote" && employer.remote === "remote") return true;
+  // US-wide feed labels often omit an employer's more precise US location. Two distinct
+  // regions, countries or onsite locations still require an exact match.
+  return ["remote", "unclear"].includes(copy.remote) && employer.remote === "remote" &&
+    ((!a && b === "usa") || (a === "usa" && /^usa(?: |$)/.test(b)));
+}
+function employerHint(job) {
+  if (isJobgether(job)) {
+    // Use explicit attribution, not employer names mentioned in requirements or client examples.
+    const title = String(job.title || "").match(/^(.{2,80}?)\s*[-–—]\s+(.+)$/);
+    const named = String(job.body || "").slice(0, 240).match(/\bon behalf of (?!an? |our |the )([^.,:;!?]{2,80})[.,:;!?]/i);
+    if (named) return { company: employerNameKey(named[1]), title: termNorm(job.title) };
+    return title ? { company: employerNameKey(title[1]), title: termNorm(title[2]) } : null;
+  }
+  const company = employerNameKey(companyLabel(job));
+  const title = termNorm(job.title);
+  return company && company !== "unknown" && title ? { company, title } : null;
+}
+function sameEmployerRole(hint, copy, employer) {
+  return hint.title === termNorm(employer.title) &&
+    (hint.company === employerNameKey(companyLabel(employer)) || hint.company === employerNameKey(employer.company)) &&
+    comparableLocation(copy, employer) && Boolean(webPostingUrl(employer));
+}
+// Read only boards already enabled in this search. Resolve one named employer at a time through
+// its public ATS data, sharing pending reads across feed workers. The normal scan still runs on
+// platforms whose list requires a wider search or expensive per-posting requests.
+function employerLookup(sources, criteria) {
+  const boards = new Map(), checked = new Map();
+  for (const src of sources) {
+    if (!["ashby", "greenhouse", "lever", "recruitee", "bamboohr", "personio"].includes(src.platform) ||
+        (src.platform === "lever" && norm(src.slug) === "jobgether")) continue;
+    const key = employerNameKey(src.slug);
+    if (!boards.has(key)) boards.set(key, []);
+    boards.get(key).push(src);
+  }
+  return async job => {
+    const hint = employerHint(job);
+    if (!hint) return null;
+    const sources = boards.get(hint.company) || [];
+    if (sources.length !== 1) return null;
+    const [src] = sources;
+    if (!checked.has(src)) {
+      checked.set(src, fetchSource(src, criteria, { ageDays: 0 }).catch(() => []));
+    }
+    const matches = (await checked.get(src)).filter(row => !isIntermediary(row) && sameEmployerRole(hint, job, row));
+    return matches.length === 1 ? matches[0] : null;
+  };
+}
 // Scan dashboard: the filter flow (every posting the scan reads and the check that stopped it),
 // what's left, each platform's status, and four totals. Text refreshes once a second from counters
 // the scan already keeps. The flow animates only while a scan runs and the tab is visible, at
@@ -13538,7 +13618,7 @@ function resetState() {
   clearLog();
   updateProgress(0, 0, "Idle");
 }
-async function processSource(src, settings, criteria) {
+async function processSource(src, settings, criteria, findEmployer) {
   const label = `${src.platform}/${src.slug}`;
   const localStats = { titleMatched: 0, titleRouted: 0, bodyHydrated: 0 };
   const result = { main: [], review: [], suppressed: [], sourceRun: null, error: null, sourceIssue: false };
@@ -13563,7 +13643,19 @@ async function processSource(src, settings, criteria) {
         continue;
       }
       sourceRun.analyzed++;
-      const q = analyzeJob(job, settings, criteria, localStats);
+      const intermediate = findEmployer && isIntermediary(job);
+      let q = analyzeJob(job, settings, criteria, intermediate ? {} : localStats);
+      if (intermediate) {
+        const employer = q.bucket !== "suppressed" || (q.stop === "place" && q.titleMatch) ? await findEmployer(job) : null;
+        // Score the employer's own posting and retain its original date. A recent listing on
+        // a feed can surface an older, still-open requisition under Posted within.
+        const original = employer ? {
+          ...employer,
+          rediscoveredAt: job.posted || employer.posted,
+          replacedListing: postingIdentity(job)
+        } : job;
+        q = analyzeJob(original, settings, criteria, localStats);
+      }
       if (q.bucket === "main") result.main.push(q);
       else if (q.bucket === "review") result.review.push(q);
       else result.suppressed.push(q);
@@ -13600,7 +13692,7 @@ function mergeSourceResult(result) {
     // Screened-out jobs are deduplicated as they arrive, keeping the best-scored copy, so the
     // per-second redraw never walks the whole list.
     for (const q of result.suppressed) {
-      const key = resultKey(q), at = state.suppressedAt.get(key);
+      const key = postingIdentity(q), at = state.suppressedAt.get(key);
       if (at === undefined) { state.suppressedAt.set(key, state.suppressed.length); state.suppressed.push(q); }
       else if ((Number(q.score) || 0) > (Number(state.suppressed[at].score) || 0)) state.suppressed[at] = q;
     }
@@ -13647,13 +13739,13 @@ function trackMainMatches(jobs) {
   let changed = false;
   let foundNew = false;
   for (const job of jobs) {
-    const key = resultKey(job);
-    const lastSeen = seenMainMatches.get(key);
+    const key = postingIdentity(job);
+    const lastSeen = seenMainMatches.get(key) ?? seenMainMatches.get(resultKey(job));
     if (lastSeen === undefined) {
       state.newMain.add(key);
       foundNew = true;
     }
-    if (lastSeen !== day) {
+    if (seenMainMatches.get(key) !== day) {
       seenMainMatches.set(key, day);
       changed = true;
     }
@@ -13805,10 +13897,10 @@ function rescreenEarlier(earlier, held, settings, criteria, chosenAge) {
   const scratch = {};
   const seen = new Set();
   for (const prior of [...earlier.main, ...earlier.review, ...held]) {
-    const key = resultKey(prior);
-    if (seen.has(key) || !isFresh(prior.posted, HELD_MAX_DAYS)) continue;
+    const key = postingIdentity(prior);
+    if (seen.has(key) || !resultIsFresh(prior, HELD_MAX_DAYS)) continue;
     seen.add(key);
-    if (!isFresh(prior.posted, chosenAge)) { aside.push(prior); continue; }
+    if (!resultIsFresh(prior, chosenAge)) { aside.push(prior); continue; }
     const job = { ...prior };
     for (const field of ANALYSIS_FIELDS) delete job[field];
     let q;
@@ -13863,6 +13955,7 @@ async function runScout(criteria, interactive) {
   // Job feeds keep their own schedule even after a settings change: their earlier jobs stay listed,
   // checked again with the new settings, until the feed's next allowed check.
   const readable = criteria.sources.filter(src => !PAGE_CANNOT_READ.has(src.platform));
+  const findEmployer = employerLookup(readable, criteria);
   const unreadable = criteria.sources.length - readable.length;
   const waiting = readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
   const sources = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
@@ -13940,7 +14033,7 @@ async function runScout(criteria, interactive) {
         result = queue.gaveUp(src.platform)
           ? { main: [], review: [], suppressed: [], error: null, sourceIssue: true,
               sourceRun: { source: label, status: "unavailable", error: "HTTP 429 (skipped: the platform kept refusing requests)" } }
-          : await processSource(src, boardSettings(src), criteria);
+          : await processSource(src, boardSettings(src), criteria, findEmployer);
       } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) break;
@@ -13999,7 +14092,8 @@ async function runScout(criteria, interactive) {
   }
   scanDash.finish(stopSignal.aborted);
   if (!stopSignal.aborted) firstSeen.scanEnded();
-  const summary = `main ${state.main.length}, review ${state.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
+  const found = uniqueCandidates(state.main, state.review);
+  const summary = `main ${found.main.length}, review ${found.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
   log(`Connections peaked at ${queue.snapshot().peak} at once.`);
   if (stopSignal.aborted) {
     log(`Stopped after ${completed} of ${sources.length} sources: ${summary}`);
@@ -14057,45 +14151,92 @@ function restoreFoundJobs() {
     // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
     // within are dropped.
     const chosenAge = Number($("ageDays").value) || 30;
-    let keep = job => isFresh(job.posted, chosenAge);
+    let keep = job => resultIsFresh(job, chosenAge);
     try {
       const settings = currentLocationSettings();
-      keep = job => isFresh(job.posted, chosenAge) && locationMatches(job, settings);
+      keep = job => resultIsFresh(job, chosenAge) && locationMatches(job, settings);
     } catch {}
     // Jobs these screens set aside are held, like a settings change's, so they can come back.
     const held = Array.isArray(saved.held) ? [...saved.held] : [];
     const sort = list => list.filter(job => keep(job) || (held.push(job), false));
-    state.main = sort(saved.main);
-    state.review = sort(saved.review);
-    state.heldCandidates = held.filter(job => isFresh(job.posted, HELD_MAX_DAYS)).slice(0, HELD_MAX);
+    const { main, review } = uniqueCandidates(sort(saved.main), sort(saved.review));
+    state.main = main;
+    state.review = review;
+    state.heldCandidates = held.filter(job => resultIsFresh(job, HELD_MAX_DAYS)).slice(0, HELD_MAX);
     state.searchScope = saved.scope || "";
     return state.main.length + state.review.length;
   } catch {
     return 0;
   }
 }
-// The same role often appears under several URLs (aggregator mirror domains,
-// reposts), so dedupe on company + title + location and keep the best-scored copy.
-function uniqueResults(list) {
-  const best = new Map();
-  for (const r of list) {
-    const key = resultKey(r);
-    const prior = best.get(key);
-    if (!prior || (Number(r.score) || 0) > (Number(prior.score) || 0)) best.set(key, r);
+// Posting and application URL forms can identify the same requisition. Ignore marketing
+// parameters for matching only. Keep routing parameters such as ADP's jobId in the key.
+const postingKeys = new WeakMap();
+function postingIdentity(job) {
+  if (postingKeys.has(job)) return postingKeys.get(job);
+  const url = webPostingUrl(job);
+  let key = resultKey(job);
+  if (url) {
+    const path = url.pathname.replace(/\/+$/, "");
+    const host = url.hostname;
+    const uuid = path.match(/^\/[^/]+\/([\da-f-]{36})(?:\/(?:application|apply))?$/i)?.[1];
+    const ghId = /(?:^|\.)greenhouse\.io$/.test(host) &&
+      (path.match(/\/jobs\/(\d+)$/)?.[1] || url.searchParams.get("token") || url.searchParams.get("gh_jid"));
+    if (uuid && (host === "jobs.ashbyhq.com" || /^jobs(?:\.eu)?\.lever\.co$/.test(host))) {
+      key = `${host}:${uuid.toLowerCase()}`;
+    } else if (ghId && /^\d+$/.test(ghId)) {
+      key = `greenhouse:${ghId}`;
+    } else {
+      for (const name of [...url.searchParams.keys()]) {
+        if (/^(?:utm_.+|gh_src|lever-source)$/i.test(name)) url.searchParams.delete(name);
+      }
+      url.searchParams.sort();
+      if (path || url.search || url.hash) key = `${url.host}${path}${url.search}${url.hash}|${termNorm(job.title)}`;
+    }
   }
-  return [...best.values()];
+  postingKeys.set(job, key);
+  return key;
 }
-function visibleCandidates() {
+function uniqueCandidates(main, review) {
+  const best = new Map();
+  for (const r of [...main, ...review]) {
+    const key = postingIdentity(r);
+    const prior = best.get(key);
+    if (!prior || (isIntermediary(prior) !== isIntermediary(r) ? !isIntermediary(r)
+      : (Number(r.score) || 0) > (Number(prior.score) || 0))) best.set(key, r);
+  }
+  const listings = [...best.values()];
+  const originals = new Map(), replaced = new Set();
+  for (const row of listings) {
+    if (isIntermediary(row)) continue;
+    if (row.replacedListing) replaced.add(row.replacedListing);
+    const title = termNorm(row.title);
+    if (!originals.has(title)) originals.set(title, []);
+    originals.get(title).push(row);
+  }
+  const survivors = listings.filter(row => {
+    if (!isIntermediary(row)) return true;
+    if (replaced.has(postingIdentity(row))) return false;
+    const hint = employerHint(row);
+    return !hint || (originals.get(hint.title) || []).filter(employer => sameEmployerRole(hint, row, employer)).length !== 1;
+  });
+  survivors.sort((a, b) => b.score - a.score);
+  const mainRows = new Set(main);
+  return { main: survivors.filter(row => mainRows.has(row)), review: survivors.filter(row => !mainRows.has(row)) };
+}
+function visibleCandidates(current = uniqueCandidates(state.main, state.review)) {
   const { main, review, previousCandidates } = state;
-  if (!previousCandidates) return { main, review };
+  if (!previousCandidates) return current;
   // A job this search found again, or now screens out, replaces its earlier record.
   // A job a feed no longer lists is dropped.
-  const freshKeys = new Set([...main, ...review, ...state.suppressed].map(resultKey));
-  const keep = job => !freshKeys.has(resultKey(job)) && !(feedListed.has(job.source) && !feedListed.get(job.source).has(job.url));
-  return {
-    main: [...main, ...previousCandidates.main.filter(keep)],
-    review: [...review, ...previousCandidates.review.filter(keep)]
-  };
+  const freshKeys = new Set();
+  for (const job of [...main, ...review, ...state.suppressed]) {
+    freshKeys.add(postingIdentity(job));
+    if (job.replacedListing) freshKeys.add(job.replacedListing);
+  }
+  const keep = job => !freshKeys.has(postingIdentity(job)) && !freshKeys.has(job.replacedListing) &&
+    !(feedListed.has(job.source) && !feedListed.get(job.source).has(job.url));
+  return uniqueCandidates([...main, ...previousCandidates.main.filter(keep)], [...review, ...previousCandidates.review.filter(keep)]);
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
 // Related title) list first, then other roles (title on neither list, here on description phrases).
@@ -14458,8 +14599,7 @@ function notCleared(list, jobs) {
   return marks?.size ? jobs.filter(job => !marks.has(resultKey(job))) : jobs;
 }
 // The results as shown: found jobs, less the ones cleared from each list.
-function shownCandidates() {
-  const { main, review } = visibleCandidates();
+function shownCandidates({ main, review } = visibleCandidates()) {
   return { main: notCleared("main", main), review: notCleared("review", review) };
 }
 function jobCount(n) {
@@ -14523,7 +14663,7 @@ function renderTable(found, title, target, emptyText) {
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span></td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="why-cell c-why">${whyChips(r)}</td>
-    <td class="c-link"><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
+    <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
     '<th scope="col">Done</th>',
@@ -14856,13 +14996,13 @@ function scheduleRender() {
 }
 // full: also redraw the Run Report. During a scan that happens at most every five seconds.
 function render(full = true) {
-  state.main = uniqueResults(state.main).sort((a, b) => b.score - a.score);
-  state.review = uniqueResults(state.review).sort((a, b) => b.score - a.score);
-  state.stats.main = state.main.length;
-  state.stats.review = state.review.length;
+  const current = uniqueCandidates(state.main, state.review);
+  state.stats.main = current.main.length;
+  state.stats.review = current.review.length;
   state.stats.suppressed = state.suppressed.length;
-  const { main, review } = visibleCandidates();
-  const shown = shownCandidates();
+  const found = visibleCandidates(current);
+  const { main, review } = found;
+  const shown = shownCandidates(found);
   const hasResults = Boolean(shown.main.length + shown.review.length);
   $("resultsTools").hidden = !hasResults;
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
@@ -14912,7 +15052,7 @@ function exportCsv() {
     r.comp?.display || "",
     r.comp?.from === "field" ? "Board pay field" : r.comp?.from === "description" ? "Description" : "",
     words(r.body || ""),
-    r.applyUrl || r.url || "",
+    applicationUrl(r),
     r.source,
     r.posted || "",
     r.score,
