@@ -61,3 +61,18 @@ test("New keeps a late job for its window after it appears, even outside Posted 
   s.setNewWindow(0);
   assert.equal(s.newlyPublished(late), false);
 });
+
+test("the New tag marks a job whose age is inside the New window", () => {
+  const s = loadScanner(undefined, { exports: ["isNewJob", "setNewWindow"] });
+  const hoursAgo = h => new Date(Date.now() - h * 3600000).toISOString();
+  s.setNewWindow(24);
+  assert.equal(s.isNewJob({ posted: hoursAgo(1) }), true);
+  assert.equal(s.isNewJob({ posted: hoursAgo(30) }), false);
+  // Published late: the age counts from its first appearance, not the board date.
+  assert.equal(s.isNewJob({ posted: hoursAgo(40 * 24), arrivedAt: hoursAgo(3) }), true);
+  assert.equal(s.isNewJob({ posted: "" }), false);
+  s.setNewWindow(12);
+  assert.equal(s.isNewJob({ posted: hoursAgo(13) }), false);
+  s.setNewWindow(0);
+  assert.equal(s.isNewJob({ posted: hoursAgo(1) }), false);
+});
