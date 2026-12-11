@@ -1248,6 +1248,9 @@
   .coach-btn { padding:4px 9px; font-size:12px; }
   .coach-done { opacity:.7; }
   .dash-head .clear-btn { margin-left:auto; align-self:center; padding:3px 12px; font-size:12px; }
+  .dash-head .hide-done { margin-left:auto; align-self:center; display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:400; color:var(--ink); }
+  .dash-head .hide-done input { width:auto; margin:0; }
+  .dash-head .hide-done + .clear-btn { margin-left:12px; }
   button.link-btn { background:none; border:0; padding:0; min-height:0; font:inherit; color:var(--accent-strong); text-decoration:underline; cursor:pointer; }
   .tag {
     display:inline-block;
@@ -2277,7 +2280,6 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <label><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
@@ -2366,7 +2368,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.9</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.10</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -14953,8 +14955,15 @@ function isDoneJob(job) {
 }
 // Hide done jobs is on until you clear it (2026-12-06). Saved marks from before then stored the
 // box's state without saying whether it was chosen, so only a choice made since (hideChosen) counts.
-let hideDone = true;
+// Each list has its own box (2026-12-11): Main Candidates and the Review Queue hide done jobs
+// separately. A single saved choice from before then applies to both lists.
+const hideDone = { mainResults: true, reviewResults: true };
 let hideChosen = false;
+function setHideAll(on) { for (const t of RESULT_TARGETS) hideDone[t] = Boolean(on); }
+function readHide(saved) {
+  if (saved && typeof saved === "object") { for (const t of RESULT_TARGETS) if (t in saved) hideDone[t] = Boolean(saved[t]); }
+  else setHideAll(saved);
+}
 function loadDone() {
   doneJobs.clear();
   doneLoose = null;
@@ -14963,7 +14972,7 @@ function loadDone() {
     if (saved) {
       for (const [key, at] of Object.entries(saved.marks || {})) doneJobs.set(key, Number(at) || 0);
       hideChosen = Boolean(saved.hideChosen);
-      hideDone = hideChosen ? Boolean(saved.hide) : true;
+      if (hideChosen) readHide(saved.hide); else setHideAll(true);
       if (pruneDone()) saveDone();
     }
   } catch {
@@ -14975,7 +14984,7 @@ try {
   const old = JSON.parse(sessionStorage.getItem(DONE_SESSION_KEY) || "null");
   if (old) {
     for (const key of old.keys || []) if (!doneJobs.has(String(key))) doneJobs.set(String(key), Date.now());
-    if (old.hide) hideDone = true;
+    if (old.hide) setHideAll(true);
     saveDone();
     sessionStorage.removeItem(DONE_SESSION_KEY);
   }
@@ -14987,7 +14996,7 @@ function saveDone() {
     [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
   }
   try {
-    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: hideDone, hideChosen }));
+    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: { ...hideDone }, hideChosen }));
   } catch {
     // Marks stay in memory for this page.
   }
@@ -14998,7 +15007,6 @@ window.addEventListener("storage", e => {
   if (e.key !== DONE_KEY) return;
   loadDone();
   userWork.changed();
-  if ($("hideDone")) $("hideDone").checked = hideDone;
   rerenderResultTables();
 });
 function rerenderResultTables() {
@@ -15023,7 +15031,7 @@ function setDone(key, done, label, box) {
   saveDone();
   rerenderResultTables();
   const boxes = table ? [...table.querySelectorAll("[data-done-key]")] : [];
-  (boxes[Math.min(Math.max(at, 0), boxes.length - 1)] || $("hideDone")).focus({ preventScroll: true });
+  (boxes[Math.min(Math.max(at, 0), boxes.length - 1)] || table?.querySelector("[data-hide-done]"))?.focus({ preventScroll: true });
   window.scrollTo(window.scrollX, pageY);
   announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
 }
@@ -15122,7 +15130,8 @@ function renderTable(found, title, target, emptyText) {
   const clearedCount = found.length - list.length;
   const isDone = isDoneJob;
   const doneCount = list.filter(isDone).length;
-  const shown = hideDone ? list.filter(r => !isDone(r)) : list;
+  const hiding = hideDone[target] !== false;
+  const shown = hiding ? list.filter(r => !isDone(r)) : list;
   let sortedAll = sortRows(shown, sort.key, sort.dir);
   // Review Queue, best match first: title matches above roles found on descriptions alone.
   if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
@@ -15158,13 +15167,15 @@ function renderTable(found, title, target, emptyText) {
   const note = RESULT_NOTES[target] || "";
   const extra = [TOUCH_ONLY.matches ? note.replace("(hover the Match % for points)", "(tap the Match % for points)") : note];
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
-  if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
+  if (doneCount) extra.push(`${doneCount} done${hiding ? ", hidden" : ""}`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
   const clearButton = clearName && shown.length
     ? `<button type="button" class="secondary clear-btn" data-clear-list="${target}" title="Hide every job in this list now. Jobs found later still show up." aria-label="Clear ${esc(title)}">Clear</button>` : "";
   const undo = clearName && lastClear?.list === clearName && Date.now() < lastClear.until
     ? `<p class="clear-note">Cleared ${esc(jobCount(lastClear.keys.length))}. <button type="button" class="link-btn" data-undo-clear="${target}">Undo</button></p>` : "";
-  const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b>${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
+  const hideBox = list.length
+    ? `<label class="hide-done"><input type="checkbox" data-hide-done="${target}"${hiding ? " checked" : ""}> Hide done jobs</label>` : "";
+  const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b>${hideBox}${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}${allDone ? ` <button type="button" class="link-btn" data-show-done>Show done jobs</button>` : ""}</div>`;
@@ -16855,7 +16866,7 @@ function backupData() {
     savedAt: new Date().toISOString(),
     defaultId,
     entries,
-    done: { marks: Object.fromEntries(doneJobs), hide: hideDone }
+    done: { marks: Object.fromEntries(doneJobs), hide: { ...hideDone } }
   };
 }
 function showLastBackup() {
@@ -16966,11 +16977,10 @@ async function restoreBackupFile(file) {
     if (!doneJobs.has(key)) marksAdded++;
     doneJobs.set(key, Math.max(Number(at) || 0, doneJobs.get(key) || 0));
   }
-  if (backup.hide && !hideDone) {
-    hideDone = true;
-    $("hideDone").checked = true;
-  }
-  if (marksAdded || backup.hide) {
+  // A backup's hide choice only turns hiding on, never off, list by list (or both, from older backups).
+  const backupHide = backup.hide && typeof backup.hide === "object" ? backup.hide : Object.fromEntries(RESULT_TARGETS.map(t => [t, Boolean(backup.hide)]));
+  for (const t of RESULT_TARGETS) if (backupHide[t]) hideDone[t] = true;
+  if (marksAdded || RESULT_TARGETS.some(t => backupHide[t])) {
     saveDone();
     rerenderResultTables();
   }
@@ -17305,15 +17315,16 @@ function init() {
   fitTopbar();
   window.addEventListener("resize", fitTopbar);
   $("continuousBtn").addEventListener("click", toggleContinuousSearch);
-  $("hideDone").checked = hideDone;
-  $("hideDone").addEventListener("change", e => {
-    hideDone = e.target.checked;
+  // A list's Hide done box changes only that list; the page stays put and focus returns to the box.
+  const setListHide = (target, on) => {
+    hideDone[target] = on;
     hideChosen = true;
     saveDone();
     const pageY = window.scrollY;
     rerenderResultTables();
+    $(target).querySelector("[data-hide-done]")?.focus({ preventScroll: true });
     window.scrollTo(window.scrollX, pageY);
-  });
+  };
   // Configuration's section links scroll to the section without changing the address, and the
   // row stays below the header, whose height changes when its buttons wrap.
   $("cfgJump").addEventListener("click", e => {
@@ -17335,6 +17346,8 @@ function init() {
   });
   for (const target of RESULT_TARGETS) {
     $(target).addEventListener("change", e => {
+      const hide = e.target.closest("[data-hide-done]");
+      if (hide) { setListHide(target, hide.checked); return; }
       const box = e.target.closest("[data-done-key]");
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
@@ -17343,11 +17356,7 @@ function init() {
       if (chip && TOUCH_ONLY.matches) toggleCellTip(chip);
       else if (e.target.closest("[data-clear-list]")) clearList(target);
       else if (e.target.closest("[data-undo-clear]")) undoClear(target);
-      else if (e.target.closest("[data-show-done]")) {
-        $("hideDone").checked = false;
-        $("hideDone").dispatchEvent(new Event("change"));
-        $("hideDone").focus({ preventScroll: true });
-      }
+      else if (e.target.closest("[data-show-done]")) setListHide(target, false);
     });
   }
   // Sound messages (including the click-to-enable prompt) stay screen-reader only so the header
