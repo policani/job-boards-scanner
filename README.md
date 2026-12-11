@@ -101,7 +101,7 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
      - **Where & when**. *Where*: **Country** and **Posting languages**, then **Work arrangement**, then **States** (or provinces) and **Metro area**. States and metro areas only limit hybrid and onsite roles, so they switch off, with a note, when only Remote is checked. *When*: **Posted within** and **Required working hours**.
      - **Salary**: the salary minimum, which both screens and scores, and the option to require a posted range.
      - **Hard stops**: excluded titles, phrases and employers.
-   - **Scoring** sets the Main candidate score and Review queue score as percentages. **Reset scoring to defaults** restores the default points and scores and turns description scoring off.
+   - **Scoring** sets the Main candidate score and Review queue score as percentages (defaults 75% and 65%). **Reset scoring to defaults** restores the default points and scores and turns description scoring off.
    - Where and how to scan:
      - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count, grouped by what applying takes: no sign-in, a one-time code, or an account, with job feeds on their own. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
      - **Scanning**: **Maximum parallel connections** caps how many boards your browser checks at once (1 to 32, default 16). The scanner tunes the actual number while it runs. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop. **Continuous Scan hours** set when Continuous Scan may repeat.
@@ -161,6 +161,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 11, 2026 (Build 2026-12-11.12: 75% and 65% scores, Scoring higher in Configuration).** The default Main candidate score is now 75% and the Review queue score 65% (were 60% and 30%). Saved settings still on the old defaults move to the new ones; scores you chose yourself stay. Configuration now reads Role match, Scoring, Hard stops, Where & when, Salary, Sources, Scanning, so the checks that shape your results come first.
 
 **December 11, 2026 (Build 2026-12-11.11: score first, short flow labels).** The score is now checked right after the date range, in the scanner and in the scan flow, so the flow reads date range, score, hard stops, salary minimum, location and Travel limit. The same jobs are kept; a job that scores below Review now counts in the score pile even when another check would also have removed it. When the window is too narrow for the full flow labels, they shorten to one word (Age, Score, Exclusions, Pay, Location, Travel) and counts to 7.4k or 77k; only when even those don't fit do they stagger into two rows. Jobs from job feeds that score low are also checked against the employer's own posting, which may have the full description.
 
