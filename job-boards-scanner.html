@@ -1234,6 +1234,7 @@
   .c-travel .travel-label { display:none; }
   .c-age .tag, .c-loc .tag.risk { display:inline-block; margin-left:6px; padding:1px 5px; font-weight:600; white-space:nowrap; }
   .c-age .tag.tag-new { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
+  .c-age .tag.tag-updated { border-color:var(--accent-line); background:var(--accent-soft); color:var(--accent); }
   .c-age .tag.tag-late { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
   .c-loc .tag.risk { margin:3px 4px 0 0; }
   .score.tip-target, .c-travel .tip-target { cursor:help; }
@@ -2365,7 +2366,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.8</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.9</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -3342,6 +3343,8 @@ UI_STRINGS.push(
 // Travel column, Travel limit and What earns your matches (2026-12-11).
 UI_STRINGS.push(
   ["Travel", "Déplacements", "Viajes"],
+  ["Updated", "Modifiée", "Actualizada"],
+  ["The board says this job was edited {0}, after it was posted {1}.", "Le site indique que cette offre a été modifiée le {0}, après sa publication le {1}.", "El portal indica que esta oferta se editó el {0}, después de publicarse el {1}."],
   ["Unknown", "Inconnu", "Desconocido"],
   ["None", "Aucun", "Ninguno"],
   ["Yes", "Oui", "Sí"],
@@ -3699,6 +3702,19 @@ function newlyPublished(job) {
 // The date a job's age counts from: when it first appeared for a job published late, else the board's.
 function jobDate(job) {
   return publishedLate(job) ? job.arrivedAt : job.posted;
+}
+// Updated (2026-12-11): only Greenhouse and Recruitee say when a job was last edited (updated_at);
+// Lever, Ashby, SmartRecruiters, Workable, Breezy, Rippling, Workday and the rest give only a posted
+// or created date. An edit counts when it came more than a day after the job was posted, so the
+// edits made while publishing a job don't mark it. The Updated tag shows while the edit is inside
+// the New window, on a job that isn't itself New.
+function withUpdate(job, updatedAt) {
+  const at = Date.parse(updatedAt), posted = Date.parse(job.posted);
+  if (Number.isFinite(at) && Number.isFinite(posted) && at - posted > LATE_PUBLISHED_MS) job.updatedAt = new Date(at).toISOString();
+  return job;
+}
+function isUpdatedJob(job) {
+  return newWindowHours > 0 && Boolean(job.updatedAt) && isFresh(job.updatedAt, newWindowHours / 24) && !isNewJob(job);
 }
 function withArrival(job, arrivedAt) {
   if (arrivedAt) {
@@ -12536,7 +12552,7 @@ function greenhouseJob(slug, j, ageDays) {
   const body = bodyWanted(posted, ageDays) ? j.keptBody ?? words(j.content || "") : "";
   const comp = greenhouseComp(j.pay_input_ranges) || parseComp(body);
   const remote = remoteClass(j.location?.name, body);
-  return baseJob(slug, j.title || "", "greenhouse", greenhouseUrl(slug, j), j.location?.name || "", posted, body, comp, remote, j.company_name);
+  return withUpdate(baseJob(slug, j.title || "", "greenhouse", greenhouseUrl(slug, j), j.location?.name || "", posted, body, comp, remote, j.company_name), j.updated_at);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
@@ -12679,7 +12695,7 @@ async function fetchRecruitee(slug, ageDays) {
       ? payRange(s.min, s.max, { hour: "hour", day: "day", week: "week", month: "month", year: "year" }[String(s.period || "year").toLowerCase()], s.currency || "USD")
       : s ? parseComp(`Salary: ${s}`, "field") : null;
     if (fieldComp) fieldComp.from = "field";
-    return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, fieldComp || parseComp(body), remote);
+    return withUpdate(baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, fieldComp || parseComp(body), remote), j.updated_at);
   });
 }
 // SmartRecruiters lists postings newest first, 100 at a time. Pages are read until a page ends
@@ -15119,7 +15135,7 @@ function renderTable(found, title, target, emptyText) {
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
-    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
+    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td class="c-role"><span translate="no">${esc(r.title)}</span></td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
@@ -15627,7 +15643,7 @@ function exportCsv() {
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
-    "Apply URL", "Source", "Posted Date", "First Seen On Board", "Match Score", "Confidence",
+    "Apply URL", "Source", "Posted Date", "First Seen On Board", "Edited On Board", "Match Score", "Confidence",
     "Travel", "Travel Wording", "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
   ];
   const lines = [headers.map(csvCell).join(",")];
@@ -15646,6 +15662,7 @@ function exportCsv() {
     r.source,
     r.posted || "",
     r.arrivedAt || "",
+    r.updatedAt || "",
     r.score,
     r.confidence,
     travelLabel(travelInfo(r)),
