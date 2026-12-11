@@ -1585,6 +1585,7 @@
   .cfg-place-off { grid-column:1 / -1; margin:12px 0 0; }
   .config-view fieldset.cfg-subfield { margin-top:14px; }
   .config-view .cfg-label { display:block; margin:0 0 6px; padding:0; font-size:.8125rem; font-weight:600; line-height:1.35; color:var(--ink); }
+  .config-view .cfg-label.cfg-label-next { margin-top:18px; }
   .config-view .cfg-label .count { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
   .cfg-help { margin-top:4px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
   .cfg-lead { margin:0 0 8px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
@@ -2007,6 +2008,18 @@
           <option value="60">60 days</option>
           <option value="90">90 days</option>
           </select>
+          <label class="cfg-label cfg-label-next" for="newHours">New</label>
+          <p class="cfg-lead" id="newHours-help">Some employers create a job on one date and publish it days or weeks later, and some job boards list it under the date it was created. A job counts as new from the time it first appears on a board the scanner already checks, and stays in your results this long, even when the board's date is older than Posted within. A board's first check learns the jobs already on it, so only jobs that appear after that count.</p>
+          <select id="newHours" aria-describedby="newHours-help">
+          <option value="0">Off</option>
+          <option value="4">4 hours</option>
+          <option value="8">8 hours</option>
+          <option value="12">12 hours</option>
+          <option value="18">18 hours</option>
+          <option value="24" selected>24 hours</option>
+          <option value="48">2 days</option>
+          <option value="72">3 days</option>
+          </select>
         </div>
         <fieldset class="cfg-field" id="tzFieldset">
           <legend class="cfg-label" id="tzLegend">Required working hours (US time zones)</legend>
@@ -2321,7 +2334,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2348,6 +2361,11 @@ const UI_STRINGS = [
   ["30 days", "30 jours", "30 días"],
   ["60 days", "60 jours", "60 días"],
   ["90 days", "90 jours", "90 días"],
+  ["24 hours", "24 heures", "24 horas"],
+  ["Off", "Désactivé", "Desactivado"],
+  ["Some employers create a job on one date and publish it days or weeks later, and some job boards list it under the date it was created. A job counts as new from the time it first appears on a board the scanner already checks, and stays in your results this long, even when the board's date is older than Posted within. A board's first check learns the jobs already on it, so only jobs that appear after that count.", "Certains employeurs créent une offre à une date et la publient des jours ou des semaines plus tard, et certains sites d'emploi l'affichent à sa date de création. Une offre compte comme nouvelle à partir du moment où elle apparaît pour la première fois sur un site que le scanner vérifie déjà, et reste dans vos résultats pendant cette durée, même quand la date du site dépasse la Date de publication choisie. La première vérification d'un site enregistre les offres déjà présentes, donc seules celles qui apparaissent ensuite comptent.", "Algunos empleadores crean una oferta en una fecha y la publican días o semanas después, y algunos portales la muestran con la fecha en que se creó. Una oferta cuenta como nueva desde que aparece por primera vez en un portal que el escáner ya revisa, y se queda en tus resultados durante este tiempo, aunque la fecha del portal quede fuera de la Fecha de publicación elegida. La primera revisión de un portal registra las ofertas que ya están, así que solo cuentan las que aparecen después."],
+  ["Published late", "Publiée en retard", "Publicada tarde"],
+  ["The board dates this job {0}, but it first appeared on the board {1}: it was published after the date the board gives it.", "Le site date cette offre du {0}, mais elle y est apparue pour la première fois le {1} : elle a été publiée après la date indiquée par le site.", "El portal fecha esta oferta el {0}, pero apareció por primera vez en el portal el {1}: se publicó después de la fecha que da el portal."],
   ["Starting…", "Démarrage…", "Iniciando…"],
   ["Searching…", "Recherche…", "Buscando…"],
   ["Stopping…", "Arrêt…", "Deteniendo…"],
@@ -3570,6 +3588,36 @@ const DAY_MS = 24 * HOUR_MS;
 // (match history, first seen, kept descriptions, held results, cleared and Done marks) lasts at
 // least this long, so a job inside the window is never treated as new a second time.
 const POSTED_WITHIN_MAX_DAYS = 90;
+// New (2026-12-11). Some boards date a job by when it was created (Lever, Personio, Rippling), and
+// employers often publish a job days or weeks after creating it, so its first public day can fall
+// outside Posted within. boardArrivals remembers every job seen on each of those boards; a job not
+// there at the board's last check first appeared now. A job whose board date is more than
+// LATE_PUBLISHED_MS before its first appearance was published late: it is kept for Configuration >
+// New (newHours) after it appears, whatever Posted within says, and its age counts from then.
+const LATE_PUBLISHED_MS = DAY_MS;
+const NEW_HOURS_DEFAULT = 24;
+let newWindowHours = NEW_HOURS_DEFAULT; // set by each scan from Configuration > New
+function setNewWindow(hours) { newWindowHours = Number(hours) || 0; }
+function publishedLate(job) {
+  const arrived = Date.parse(job?.arrivedAt || "");
+  if (!Number.isFinite(arrived)) return false;
+  const posted = Date.parse(job.posted || "");
+  return !Number.isFinite(posted) || arrived - posted > LATE_PUBLISHED_MS;
+}
+function newlyPublished(job) {
+  return publishedLate(job) && newWindowHours > 0 && isFresh(job.arrivedAt, newWindowHours / 24);
+}
+// The date a job's age counts from: when it first appeared for a job published late, else the board's.
+function jobDate(job) {
+  return publishedLate(job) ? job.arrivedAt : job.posted;
+}
+function withArrival(job, arrivedAt) {
+  if (arrivedAt) {
+    const probe = { posted: job.posted, arrivedAt };
+    if (publishedLate(probe)) job.arrivedAt = arrivedAt;
+  }
+  return job;
+}
 const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
 const MAIN_HISTORY_DAYS = POSTED_WITHIN_MAX_DAYS + 1;
 const seenMainMatches = new Map();
@@ -3631,7 +3679,7 @@ const firstSeen = (() => {
         if (!main && !reviewTitleMatched(job)) continue;
         const key = resultKey(job);
         if (data.jobs[key]) continue;
-        data.jobs[key] = baseline ? [now, -1, 0] : [now, postingAgeMinutes(job.posted, now), main ? 1 : 2];
+        data.jobs[key] = baseline ? [now, -1, 0] : [now, postingAgeMinutes(jobDate(job), now), main ? 1 : 2];
         n++;
       }
       if (n) changed();
@@ -3749,8 +3797,8 @@ const userWork = (() => {
       if (cache && now - cache.at < 5000) return cache.figures;
       const { main, review } = shownCandidates();
       const waiting = [];
-      for (const job of main) if (!isDoneJob(job)) waiting.push({ main: true, posted: job.posted });
-      for (const job of review) if (reviewTitleMatched(job) && !isDoneJob(job)) waiting.push({ main: false, posted: job.posted });
+      for (const job of main) if (!isDoneJob(job)) waiting.push({ main: true, posted: jobDate(job) });
+      for (const job of review) if (reviewTitleMatched(job) && !isDoneJob(job)) waiting.push({ main: false, posted: jobDate(job) });
       const figures = userWorkFigures({ waiting, done: doneJobs, found: firstSeen.records(), days, now });
       // Today's count is saved only once there are results, so the empty page before they are
       // restored does not record a day with nothing waiting.
@@ -3971,6 +4019,66 @@ const jobDetails = (() => {
     try { return await request(db.transaction("d").objectStore("d").count()); } catch { return null; }
   }
   return { board, count, ready };
+})();
+// Every job seen on each board that dates jobs by creation (see LATE_PUBLISHED_MS), kept in this
+// browser. check(platform, slug, ids) takes the job ids a check just listed and returns, for jobs
+// that first appeared after the board's first check, when they appeared (ISO). A board's first check
+// only learns what is there. A job missing from a list stays known ARRIVAL_GONE_DAYS, so one that
+// drops off and comes back is not new again; an empty list (a failed or emptied board) changes nothing.
+const ARRIVAL_GONE_DAYS = 30;
+const boardArrivals = (() => {
+  let db = null;
+  const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+  const opened = (async () => {
+    try {
+      if (typeof indexedDB === "undefined") return;
+      const open = indexedDB.open(`${STORAGE_KEY}:boardArrivals`, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("b").createIndex("at", "at");
+      db = await request(open);
+      // Boards unchecked for longer than the longest window are dropped; their next check starts over.
+      const tx = db.transaction("b", "readwrite");
+      const old = tx.objectStore("b").index("at").openKeyCursor(IDBKeyRange.upperBound(Date.now() - (POSTED_WITHIN_MAX_DAYS + 1) * DAY_MS));
+      old.onsuccess = () => { const c = old.result; if (c) { tx.objectStore("b").delete(c.primaryKey); c.continue(); } };
+    } catch { db = null; /* no storage: jobs are judged on their board dates alone */ }
+  })();
+  const ready = Promise.race([opened, new Promise(resolve => setTimeout(resolve, 3000))]);
+  // The record logic, apart from storage, so it can be tested.
+  function update(rec, ids, now = Date.now()) {
+    const today = Math.floor(now / DAY_MS);
+    const oldest = now - (POSTED_WITHIN_MAX_DAYS + 1) * DAY_MS;
+    const listed = [...new Set([...ids].map(String).filter(Boolean))];
+    const arrivals = new Map();
+    if (!listed.length) return { rec, arrivals };
+    const next = { at: now, l: {}, a: {} };
+    for (const id of listed) {
+      let arrived = rec ? rec.a?.[id] ?? (Object.hasOwn(rec.l || {}, id) ? 0 : now) : 0;
+      if (arrived && arrived < oldest) arrived = 0;
+      if (arrived) { next.a[id] = arrived; arrivals.set(id, new Date(arrived).toISOString()); }
+      next.l[id] = today;
+    }
+    if (rec) for (const [id, day] of Object.entries(rec.l || {})) {
+      if (Object.hasOwn(next.l, id) || day < today - ARRIVAL_GONE_DAYS) continue;
+      next.l[id] = day;
+      if (rec.a?.[id] >= oldest) next.a[id] = rec.a[id];
+    }
+    return { rec: next, arrivals };
+  }
+  async function check(platform, slug, ids) {
+    await ready;
+    if (!db) return new Map();
+    const key = `${platform}|${String(slug).toLowerCase()}`;
+    try {
+      const rec = await request(db.transaction("b").objectStore("b").get(key));
+      const result = update(rec || null, ids);
+      if (result.rec && result.rec !== rec) {
+        const tx = db.transaction("b", "readwrite");
+        tx.objectStore("b").put(result.rec, key);
+        await new Promise(resolve => { tx.oncomplete = tx.onabort = tx.onerror = () => resolve(); });
+      }
+      return result.arrivals;
+    } catch { return new Map(); }
+  }
+  return { check, update, ready };
 })();
 // Each rolled platform's boards, in list order, starting at the board where the last scan stopped.
 // Other platforms' boards keep their places.
@@ -9536,6 +9644,7 @@ const RETIRED_DEFAULT_SOURCES = [
 ];
 const RUN_DEFAULTS = {
   ageDays: "1",
+  newHours: String(NEW_HOURS_DEFAULT),
   locRemote: true,
   locHybrid: true,
   locOnsite: true,
@@ -11152,7 +11261,7 @@ function formatAge(dateLike) {
 // Click-to-sort support for the results tables.
 const SORT_ACCESSORS = {
   match: r => Number(r.score) || 0,
-  age: r => ageHours(r.posted),
+  age: r => ageHours(jobDate(r)),
   company: r => norm(companyLabel(r)),
   role: r => norm(r.title || ""),
   location: r => norm(remoteLabel(r.remote) + " " + (r.location || "")),
@@ -11209,7 +11318,7 @@ function bodyWanted(posted, ageDays) {
   return !(ageDays > 0) || isFresh(posted, ageDays);
 }
 function resultIsFresh(job, ageDays) {
-  return isFresh(job.rediscoveredAt || job.posted, ageDays);
+  return isFresh(job.rediscoveredAt || job.posted, ageDays) || newlyPublished(job);
 }
 function ageLabel(days) {
   const d = Number(days) || 0;
@@ -12371,14 +12480,17 @@ function leverComp(r) {
 }
 async function fetchLever(slug, ageDays) {
   const data = await fetchJson(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`, 20000);
-  return (Array.isArray(data) ? data : []).map(j => {
+  const list = Array.isArray(data) ? data : [];
+  const arrived = await boardArrivals.check("lever", slug, list.map(j => j.id));
+  return list.map(j => {
     const location = [
       ...(j.categories?.allLocations || []),
       j.categories?.location,
       j.country
     ].filter(Boolean).join(", ");
     const posted = j.createdAt ? new Date(j.createdAt).toISOString() : "";
-    const body = bodyWanted(posted, ageDays) ? words([
+    const arrivedAt = arrived.get(String(j.id)) || "";
+    const body = bodyWanted(posted, ageDays) || newlyPublished({ posted, arrivedAt }) ? words([
       j.descriptionPlain,
       j.descriptionBodyPlain,
       j.additionalPlain,
@@ -12389,7 +12501,7 @@ async function fetchLever(slug, ageDays) {
     const workModel = [location, j.workplaceType].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (j.workplaceType === "remote" && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    return baseJob(slug, j.text || "", "lever", j.hostedUrl || j.applyUrl || "", location, posted, body, leverComp(j.salaryRange) || parseComp(body), remote);
+    return withArrival(baseJob(slug, j.text || "", "lever", j.hostedUrl || j.applyUrl || "", location, posted, body, leverComp(j.salaryRange) || parseComp(body), remote), arrivedAt);
   });
 }
 async function fetchRecruitee(slug, ageDays) {
@@ -12585,7 +12697,10 @@ async function fetchPersonio(slug) {
   const xml = await fetchText(`https://${host}/xml`, 20000);
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   if (doc.getElementsByTagName("parsererror").length) throw new Error("Personio XML parse error");
-  return [...doc.getElementsByTagName("position")].map(p => {
+  const positions = [...doc.getElementsByTagName("position")];
+  const idOf = p => p.getElementsByTagName("id")[0]?.textContent?.trim() || "";
+  const arrived = await boardArrivals.check("personio", slug, positions.map(idOf));
+  return positions.map(p => {
     const get = t => p.getElementsByTagName(t)[0]?.textContent?.trim() || "";
     const id = get("id");
     const location = get("office");
@@ -12594,7 +12709,7 @@ async function fetchPersonio(slug) {
     const remote = remoteClass(location, body);
     const posted = get("createdAt");
     const url = id ? `https://${host}/job/${id}?language=en` : `https://${host}/`;
-    return baseJob(slug, get("name"), "personio", url, location, posted, body, parseComp(body), remote);
+    return withArrival(baseJob(slug, get("name"), "personio", url, location, posted, body, parseComp(body), remote), arrived.get(id) || "");
   });
 }
 // Rippling: the job list (one entry per job and location, with REMOTE, HYBRID or ON_SITE) has no
@@ -12630,6 +12745,9 @@ async function fetchRippling(slug, ageDays, criteria = null) {
     }
   }
   const list = [...jobs.values()];
+  const arrived = await boardArrivals.check("rippling", slug, list.map(j => j.id));
+  // A description is wanted for a job inside Posted within, or one published late and still New.
+  const wanted = (j, posted) => bodyWanted(posted, ageDays) || newlyPublished({ posted, arrivedAt: arrived.get(String(j.id)) || "" });
   const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
     .some(terms => hasAnyTitle(j.title, terms || []).length);
   // Records kept from earlier checks, including before a reload, fill this tab's memory first.
@@ -12648,7 +12766,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
   // description this tab has not kept.
   const needs = list.filter(j => {
     const seen = ripplingSeen.get(j.id);
-    return !seen || (seen.body === undefined && bodyWanted(seen.posted, ageDays));
+    return !seen || (seen.body === undefined && wanted(j, seen.posted));
   });
   const queue = [...needs.filter(titled), ...needs.filter(j => !titled(j))].slice(0, RIPPLING_DETAIL_LIMIT);
   let next = 0, refused = null;
@@ -12660,7 +12778,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
         state.stats.detailsFetched++;
         const posted = String(d.createdOn || "");
         const entry = { posted, company: String(d.companyName || "").trim() };
-        if (bodyWanted(posted, ageDays)) {
+        if (wanted(j, posted)) {
           entry.body = words([d.description?.role, d.description?.company].filter(Boolean).join(" "));
           entry.comp = ripplingComp(d.payRangeDetails) || parseComp(entry.body);
         }
@@ -12678,11 +12796,11 @@ async function fetchRippling(slug, ageDays, criteria = null) {
   if (refused) throw refused;
   return list.filter(j => ripplingSeen.has(j.id)).map(j => {
     const seen = ripplingSeen.get(j.id);
-    const body = bodyWanted(seen.posted, ageDays) ? seen.body || "" : "";
+    const body = wanted(j, seen.posted) ? seen.body || "" : "";
     const types = new Set(j.places.map(p => String(p.workplaceType || "").toUpperCase()));
     const location = [...new Set(j.places.map(p => p.name || [p.city, p.stateCode || p.state, p.country].filter(Boolean).join(", ")).filter(Boolean))].join(" / ");
     const declared = types.has("REMOTE") ? "remote" : types.has("HYBRID") ? "hybrid" : types.has("ON_SITE") ? "onsite" : "";
-    return baseJob(seen.company || slug, j.title, "rippling", j.url, location, seen.posted, body, body ? seen.comp : null, remoteClass(location, body, declared));
+    return withArrival(baseJob(seen.company || slug, j.title, "rippling", j.url, location, seen.posted, body, body ? seen.comp : null, remoteClass(location, body, declared)), arrived.get(String(j.id)) || "");
   });
 }
 // ADP Workforce Now career centers (workforcenow.adp.com). Their public job list answers reads from
@@ -13748,7 +13866,7 @@ async function processSource(src, settings, criteria, findEmployer) {
       suppressed: 0
     };
     for (const job of jobs) {
-      if (!isFresh(job.posted, settings.ageDays)) {
+      if (!isFresh(job.posted, settings.ageDays) && !newlyPublished(job)) {
         sourceRun.stale++;
         continue;
       }
@@ -14038,8 +14156,10 @@ function rescreenEarlier(earlier, held, settings, criteria, chosenAge) {
 async function runScout(criteria, interactive) {
   const chosenAge = Number($("ageDays").value);
   const ageDays = chosenAge;
+  setNewWindow($("newHours")?.value ?? NEW_HOURS_DEFAULT);
   const settings = {
     ageDays,
+    newHours: newWindowHours,
     ...currentLocationSettings(),
     compFloor: Number($("compFloor").value || 0),
     requireSalaryRange: $("requireSalaryRange").checked,
@@ -14500,6 +14620,7 @@ function whyChips(r) {
   const lost = n => n ? ` Missing it cost ${n} points.` : "";
   const chip = (label, ok, tip) => `<span class="tag ${ok === null ? "why-off" : ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
   const out = [];
+  if (publishedLate(r)) out.push(chip("Published late", null, `The board dates this job ${String(r.posted || "").slice(0, 10) || "with no date"}, but it first appeared on the board ${String(r.arrivedAt).slice(0, 10)}: it was published after the date the board gives it.`));
   if (p.title) {
     const t = p.title;
     out.push(t.got
@@ -14772,7 +14893,7 @@ function renderTable(found, title, target, emptyText) {
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
-    <td class="nowrap c-age">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
+    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td class="c-role"><span translate="no">${esc(r.title)}</span></td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span></td>
@@ -15152,7 +15273,7 @@ function exportCsv() {
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
-    "Apply URL", "Source", "Posted Date", "Match Score", "Confidence",
+    "Apply URL", "Source", "Posted Date", "First Seen On Board", "Match Score", "Confidence",
     "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
   ];
   const lines = [headers.map(csvCell).join(",")];
@@ -15170,6 +15291,7 @@ function exportCsv() {
     applicationUrl(r),
     r.source,
     r.posted || "",
+    r.arrivedAt || "",
     r.score,
     r.confidence,
     (r.signals || []).join("; "),
