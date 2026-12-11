@@ -162,6 +162,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**December 11, 2026 (Build 2026-12-11.9: Updated tag).** A job edited on its board more than a day after it was posted gets a blue Updated tag in the Age column while the edit is inside your New window (hover it for both dates). Only Greenhouse and Recruitee report when a job was edited; the other boards give only a posted date, so their jobs never show the tag. The CSV adds an Edited On Board column.
+
 **December 11, 2026 (Build 2026-12-11.8: salary before location).** The salary minimum is now checked before location, in the scanner and in the scan flow, so the flow reads date range, hard stops, salary minimum, location, Travel limit and score. The same jobs are screened out; a job that misses both now counts in the salary pile.
 
 **December 11, 2026 (Build 2026-12-11.7: six checks in the scan flow).** The Search view's flow of postings shows six checks instead of four: date range, hard stops, location, salary minimum, Travel limit and score, each with its own pile, so the Travel limit and the salary minimum no longer hide inside other piles. When the window is too narrow for a label under every check, labels alternate between two rows.
