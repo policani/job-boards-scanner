@@ -2004,6 +2004,10 @@
           <option value="7">7 days: backfill</option>
           <option value="14">14 days</option>
           <option value="30">30 days</option>
+          <option value="45">45 days</option>
+          <option value="60">60 days</option>
+          <option value="75">75 days</option>
+          <option value="90">90 days</option>
           </select>
         </div>
         <fieldset class="cfg-field" id="tzFieldset">
@@ -2344,6 +2348,10 @@ const UI_STRINGS = [
   ["7 days", "7 jours", "7 días"],
   ["14 days", "14 jours", "14 días"],
   ["30 days", "30 jours", "30 días"],
+  ["45 days", "45 jours", "45 días"],
+  ["60 days", "60 jours", "60 días"],
+  ["75 days", "75 jours", "75 días"],
+  ["90 days", "90 jours", "90 días"],
   ["Starting…", "Démarrage…", "Iniciando…"],
   ["Searching…", "Recherche…", "Buscando…"],
   ["Stopping…", "Arrêt…", "Deteniendo…"],
@@ -3562,8 +3570,12 @@ const CONTINUOUS_GAP_MS = 30 * 1000;
 const CONTINUOUS_MIN_CYCLE_MS = 15 * 60 * 1000;
 const CHIME_COOLDOWN_MS = 10 * 1000;
 const DAY_MS = 24 * HOUR_MS;
+// The longest Posted within choice (2026-12-11: 90 days). What the scanner remembers about jobs
+// (match history, first seen, kept descriptions, held results, cleared and Done marks) lasts at
+// least this long, so a job inside the window is never treated as new a second time.
+const POSTED_WITHIN_MAX_DAYS = 90;
 const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
-const MAIN_HISTORY_DAYS = 31;
+const MAIN_HISTORY_DAYS = POSTED_WITHIN_MAX_DAYS + 1;
 const seenMainMatches = new Map();
 // When each match first appeared (2026-12-06), for the Search tiles (New matches today, Time to
 // Done) and Analytics' Posting age when found. A match is a job in Main Candidates or a Review Queue role whose title matched a Primary
@@ -3572,7 +3584,7 @@ const seenMainMatches = new Map();
 // Jobs already found when this began, and every job a browser's first full scan finds, are recorded
 // as known and counted in neither tile. Kept FIRST_SEEN_DAYS in localStorage.
 const FIRST_SEEN_KEY = `${STORAGE_KEY}:firstSeen`;
-const FIRST_SEEN_DAYS = 31;
+const FIRST_SEEN_DAYS = POSTED_WITHIN_MAX_DAYS + 1;
 // A posting's age in minutes, or -1 when its date has no time: a bare date, or exactly midnight,
 // which is how boards that keep only the day write it.
 function postingAgeMinutes(posted, now = Date.now()) {
@@ -3898,7 +3910,7 @@ function saveRoll() { boardChecks.put("roll", { savedAt: Date.now(), from: new M
 // jobs inside the window. JOB_DETAILS_VERSION changes when what is kept changes (words()).
 const JOB_DETAILS_VERSION = 1;
 const DETAIL_REFRESH_MS = 24 * HOUR_MS;
-const DETAIL_KEEP_DAYS = 31;
+const DETAIL_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS + 1;
 const jobDetails = (() => {
   let db = null;
   const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
@@ -13982,7 +13994,7 @@ const ANALYSIS_FIELDS = ["bucket", "stop", "reason", "titleMatch", "risks", "sig
 // Results leave only when marked Done, when their posting is older than the longest Posted within
 // choice (HELD_MAX_DAYS), or past HELD_MAX held jobs.
 const HELD_MAX = 3000;
-const HELD_MAX_DAYS = 30;
+const HELD_MAX_DAYS = POSTED_WITHIN_MAX_DAYS;
 function rescreenEarlier(earlier, held, settings, criteria, chosenAge) {
   const kept = { main: [], review: [] }, aside = [];
   const scratch = {};
@@ -14542,10 +14554,10 @@ function sortHeader(label, key, target) {
 const DONE_KEY = `${STORAGE_KEY}:doneMarks`;
 const DONE_SESSION_KEY = `${STORAGE_KEY}:appliedThisSession`; // Marks from when they lasted one tab carry over.
 const DONE_MAX = 20000;
-// A mark is kept 60 days. Posted within reaches back at most 30 days, so an older mark can only
-// match a job reposted under the same company, title and place; 60 days covers a repost after the
-// first posting ages out. At 100 marks a day that is about 6,000 marks, roughly half a megabyte.
-const DONE_KEEP_DAYS = 60;
+// A mark is kept 30 days past the longest Posted within (120 days), so it still matches a job
+// reposted under the same company, title and place after the first posting ages out. At 100 marks
+// a day that is about 12,000 marks, roughly a megabyte, under DONE_MAX.
+const DONE_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS + 30;
 function pruneDone(now = Date.now()) {
   const oldest = now - DONE_KEEP_DAYS * DAY_MS;
   let removed = 0;
@@ -14647,9 +14659,9 @@ function setDone(key, done, label, box) {
 // Done means applied or passed, and a cleared job may never have been opened. Each list keeps its
 // own record of the jobs cleared from it (same key as Done marks: company, title, place), so a job
 // found again stays out of that list, while a cleared Review job that later scores into Main still
-// shows there. Records last 30 days, the longest Posted within, and stay in this browser only.
+// shows there. Records last as long as the longest Posted within and stay in this browser only.
 const CLEARED_KEY = `${STORAGE_KEY}:clearedJobs`;
-const CLEARED_KEEP_DAYS = 30;
+const CLEARED_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS;
 const CLEARED_MAX = 20000; // per list
 const CLEAR_UNDO_MS = 30000;
 const CLEAR_LISTS = { mainResults: "main", reviewResults: "review" };

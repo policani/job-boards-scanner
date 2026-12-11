@@ -48,11 +48,11 @@ test("Undo restores exactly the jobs from the last Clear", () => {
   assert.equal(s.clearedJobs.review.size, 0);
 });
 
-test("cleared records are saved, reloaded and dropped after 30 days", () => {
+test("cleared records are saved, reloaded and dropped after 90 days, the longest Posted within", () => {
   const s = load();
   const now = Date.now();
-  s.clearedJobs.main.set("fresh|key|x", now - 2 * DAY);
-  s.clearedJobs.review.set("old|key|x", now - 31 * DAY);
+  s.clearedJobs.main.set("fresh|key|x", now - 89 * DAY);
+  s.clearedJobs.review.set("old|key|x", now - 91 * DAY);
   s.saveCleared();
   s.loadCleared();
   assert.ok(s.clearedJobs.main.has("fresh|key|x"));
