@@ -2365,7 +2365,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.7</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.8</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2832,7 +2832,7 @@ UI_STRINGS.push(
   ["about {0} left", "environ {0} restant", "faltan unos {0}"],
   ["steady pace, below the rate the site refused", "rythme régulier, sous le débit refusé par le site", "ritmo estable, por debajo del que rechazó el sitio"],
   ["the site allows {0} at a time", "le site en accepte {0} à la fois", "el sitio permite {0} a la vez"],
-  ["{#0} postings read. {#1} were posted before your date range, {#2} hit a hard stop, {#3} were outside your location, {#4} were below your salary minimum, {#5} were over your Travel limit, {#6} scored below Review. {#7} Main candidates and {#8} for Review this scan.", "{0} offres lues. {1} publiées avant votre période, {2} écartées par un critère éliminatoire, {3} hors de votre lieu, {4} sous votre salaire minimum, {5} au-delà de votre limite de déplacements, {6} sous le score À revoir. {7} candidats principaux et {8} à revoir dans cette analyse.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} descartadas por un criterio eliminatorio, {3} fuera de tu ubicación, {4} por debajo de tu salario mínimo, {5} por encima de tu límite de viajes, {6} por debajo de la puntuación de Revisión. {7} candidatos principales y {8} para revisar en este escaneo."],
+  ["{#0} postings read. {#1} were posted before your date range, {#2} hit a hard stop, {#3} were below your salary minimum, {#4} were outside your location, {#5} were over your Travel limit, {#6} scored below Review. {#7} Main candidates and {#8} for Review this scan.", "{0} offres lues. {1} publiées avant votre période, {2} écartées par un critère éliminatoire, {3} sous votre salaire minimum, {4} hors de votre lieu, {5} au-delà de votre limite de déplacements, {6} sous le score À revoir. {7} candidats principaux et {8} à revoir dans cette analyse.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} descartadas por un criterio eliminatorio, {3} por debajo de tu salario mínimo, {4} fuera de tu ubicación, {5} por encima de tu límite de viajes, {6} por debajo de la puntuación de Revisión. {7} candidatos principales y {8} para revisar en este escaneo."],
   ["{#0} boards not checked {1}", "{0} sites non vérifiés {1}", "{0} portales sin revisar {1}"],
   ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
   ["Starting up", "Démarrage", "Iniciando"],
@@ -12272,25 +12272,26 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const bodyExcludeHits = hasAny(combined, criteria.bodyExclude);
   if (bodyExcludeHits.length) return finish("suppressed", "body exclude: " + bodyExcludeHits[0]);
 
-  stop = "place";
-  const locationReason = locationScreenReason(job, settings);
-  if (locationReason) return finish("suppressed", locationReason);
-  if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
-  if (!locationKnown(job.remote)) risks.push("location unclear");
-  const nation = nationOf(settings.locationCountry);
-  const unverifiedRisk = homeUnverifiedRisk(job, nation, postingLanguages(settings));
-  const usUnverified = Boolean(unverifiedRisk);
-  if (usUnverified) risks.push(unverifiedRisk);
-
+  // Checks after the hard stops, in the scan flow's order (2026-12-11): salary, location, travel.
   // The salary minimum is in the country's dollars (US dollars outside Canada), so pay posted in
   // another currency is not compared with it.
   stop = "pay";
+  const nation = nationOf(settings.locationCountry);
   const homeCurrency = NATIONS[nation]?.currency || "USD";
   const payCurrency = String(job.comp?.currency || homeCurrency).toUpperCase();
   const hasSalaryRange = Boolean(job.comp?.low && job.comp?.high) && payCurrency === homeCurrency;
   const salaryMatchesSelection = salaryRangeCoversSelection(job.comp, settings);
   if (settings.requireSalaryRange && !hasSalaryRange) return finish("suppressed", "salary range required");
   if (hasSalaryRange && !salaryMatchesSelection) return finish("suppressed", "posted salary range is below the selected minimum");
+
+  stop = "place";
+  const locationReason = locationScreenReason(job, settings);
+  if (locationReason) return finish("suppressed", locationReason);
+  if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
+  if (!locationKnown(job.remote)) risks.push("location unclear");
+  const unverifiedRisk = homeUnverifiedRisk(job, nation, postingLanguages(settings));
+  const usUnverified = Boolean(unverifiedRisk);
+  if (usUnverified) risks.push(unverifiedRisk);
   if (!hasSalaryRange) risks.push(job.comp?.low ? `pay posted in ${payCurrency}` : "compensation unknown");
 
   stop = "travel";
@@ -13379,7 +13380,7 @@ const scanDash = (() => {
       if (!W) return null;
       const narrow = W < 640, dpr = window.devicePixelRatio || 1;
       const x0 = 8, xEnd = W - (narrow ? 84 : 150);
-      // Six checks: date range, hard stops, location, salary, travel, score.
+      // Six checks: date range, hard stops, salary, location, travel, score.
       const g = [0.12, 0.27, 0.42, 0.57, 0.72, 0.86].map(f => x0 + (xEnd - x0) * f);
       // Too little room between checks for a label each: labels take two staggered rows, above the
       // band and under the piles.
@@ -13400,16 +13401,16 @@ const scanDash = (() => {
       return h;
     }
     const pileH = n => (L.pBot - L.pTop) * Math.max(0.02, Math.log10(n + 1) / PMAX);
-    const piles = () => [counts.old, counts.hard, counts.place, counts.pay, counts.travel, counts.score];
+    const piles = () => [counts.old, counts.hard, counts.pay, counts.place, counts.travel, counts.score];
     // What still flows after each check: read, in date range, past hard stops, location, salary, travel.
     const flowing = () => {
       const c = counts, f = [c.read, c.inRange];
-      for (const k of ["hard", "place", "pay", "travel"]) f.push(f[f.length - 1] - c[k]);
+      for (const k of ["hard", "pay", "place", "travel"]) f.push(f[f.length - 1] - c[k]);
       return f;
     };
     // Where a posting stops, in the same shares as the scan so far.
     function fate() {
-      const f = flowing(), removed = piles(), guess = [0.97, 0.3, 0.6, 0.2, 0.05];
+      const f = flowing(), removed = piles(), guess = [0.97, 0.3, 0.2, 0.6, 0.05];
       for (let i = 0; i < 5; i++) if (Math.random() < (f[i] > 0 ? removed[i] / f[i] : guess[i])) return i;
       return 5;
     }
@@ -13466,8 +13467,8 @@ const scanDash = (() => {
       // to the label after next.
       const f = flowing();
       const stages = [[x0, narrow ? "Read" : "Postings read", f[0]], [g[0] + 6, narrow ? "In range" : "Posted in your date range", f[1]],
-        [g[1] + 6, narrow ? "Past stops" : "Past your hard stops", f[2]], [g[2] + 6, narrow ? "Location" : "Fit your location", f[3]],
-        [g[3] + 6, narrow ? "Salary" : "Meet your salary minimum", f[4]], [g[4] + 6, narrow ? "Travel" : "Within your Travel limit", f[5]],
+        [g[1] + 6, narrow ? "Past stops" : "Past your hard stops", f[2]], [g[2] + 6, narrow ? "Salary" : "Meet your salary minimum", f[3]],
+        [g[3] + 6, narrow ? "Location" : "Fit your location", f[4]], [g[4] + 6, narrow ? "Travel" : "Within your Travel limit", f[5]],
         [g[5] + 6, narrow ? "Scored" : "Scored Main or Review", c.main + c.review]];
       const edge = i => i < g.length ? g[i] : xEnd + 4;
       cx.textBaseline = "alphabetic"; cx.textAlign = "left";
@@ -13478,8 +13479,8 @@ const scanDash = (() => {
         cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.accent; cx.fillText(fmt(Math.max(0, v)), x, y0 - hs[0] - 7 - up);
       });
       // What each check removed.
-      const pileNames = narrow ? ["Too old", "Hard stops", "Location", "Salary", "Travel", "Low score"]
-        : ["Posted before your date range", "Your hard stops", "Outside your location", "Below your salary minimum", "Over your Travel limit", "Score below Review"];
+      const pileNames = narrow ? ["Too old", "Hard stops", "Salary", "Location", "Travel", "Low score"]
+        : ["Posted before your date range", "Your hard stops", "Below your salary minimum", "Outside your location", "Over your Travel limit", "Score below Review"];
       const pw = Math.min(104, (g[1] - g[0]) * 0.7);
       piles().forEach((v, i) => {
         const h = pileH(v), x = g[i] - pw / 2, y = pBot - h, r = Math.min(6, h, pw / 2);
@@ -13805,7 +13806,7 @@ const scanDash = (() => {
     // Filter flow
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, pay:s.dropPay || 0, travel:s.dropTravel || 0, score:s.dropScore || 0 };
     flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
-    set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.place)} were outside your location, ${fmt(drops.pay)} were below your salary minimum, ${fmt(drops.travel)} were over your Travel limit, ${fmt(drops.score)} scored below Review. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
+    set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.pay)} were below your salary minimum, ${fmt(drops.place)} were outside your location, ${fmt(drops.travel)} were over your Travel limit, ${fmt(drops.score)} scored below Review. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
     // What's left
     const checking = rows.filter(x => x.left && (x.st === "Checking" || x.st === "Queued"));
     const slowed = rows.filter(x => x.left && (x.st === "Waiting" || x.st === "Slowed"));
