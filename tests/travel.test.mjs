@@ -61,6 +61,13 @@ test("a job above the Travel limit is screened out; unstated travel always passe
   assert.equal(s.analyzeJob(lowPayAbroad, settings(100), criteria, stats).stop, "pay");
   const paidAbroad = s.baseJob("acme", "Program Manager", "greenhouse", "", "London, United Kingdom", "", "", pay, "onsite", "Acme");
   assert.equal(s.analyzeJob(paidAbroad, settings(100), criteria, stats).stop, "place");
+  // Score comes first: a job off your title lists stops at score even when it is also excluded,
+  // underpaid or outside your location; a job that scores stops at the hard stop.
+  const offList = s.baseJob("acme", "Warehouse Associate", "greenhouse", "", "London, United Kingdom", "", "", { ...pay, low: 30000, high: 40000 }, "onsite", "Acme");
+  const excluding = { ...criteria, titleExclude: ["Warehouse", "Program Manager"] };
+  assert.equal(s.analyzeJob(offList, settings(100), excluding, stats).stop, "score");
+  const listedExcluded = s.baseJob("acme", "Program Manager, Warehouse", "greenhouse", "", "Remote, US", "", "", pay, "remote", "Acme");
+  assert.equal(s.analyzeJob(listedExcluded, settings(100), { ...criteria, employerExclude: ["acme"] }, stats).stop, "hard");
   const kept = s.analyzeJob(heavy, settings(40), criteria, stats);
   assert.notEqual(kept.bucket, "suppressed");
   assert.equal(kept.travel.kind, "upto");
