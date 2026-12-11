@@ -1048,7 +1048,29 @@
   .dash-head h3 { margin:0; }
   .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
   .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .dash-flow { display:block; width:100%; height:270px; }
+  .dash-flow { display:block; width:100%; height:210px; }
+  /* The scan strip and the Checking now card share a row; the card drops below on a narrow window. */
+  .dash-row { display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; }
+  .dash-flow-card { flex:999 1 640px; }
+  .dash-now { flex:1 1 300px; display:flex; flex-direction:column; gap:10px; }
+  .dash-now .dash-head { flex-wrap:nowrap; justify-content:space-between; margin:0; }
+  .dash-now-list { list-style:none; margin:0; padding:0; display:grid; gap:2px; font-size:13px; }
+  .dash-now-list li { display:flex; justify-content:space-between; gap:8px; padding:4px 8px; border-radius:6px; min-width:0; }
+  .dash-now-list li > span:first-child { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .dash-now-list .r { flex:none; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .dash-now-list .r.g { color:var(--green); }
+  .dash-now-list .r.w { color:var(--amber); }
+  .dash-now-list li.is-new { animation:nowIn .6s ease-out; }
+  .dash-now-list li.dash-now-empty { color:var(--muted); padding:4px 0; }
+  @keyframes nowIn { from { opacity:0; transform:translateY(-6px); background:var(--accent-soft); } to { opacity:1; transform:none; background:transparent; } }
+  .dash-now-plat { margin-top:auto; padding-top:10px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 14px; font-size:12px; }
+  .dash-now-plat:empty { display:none; }
+  .dash-now-plat .pl { display:flex; justify-content:space-between; gap:6px; }
+  .dash-now-plat .pl > span:first-child { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .dash-now-plat .bar { height:5px; margin-top:4px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .dash-now-plat .bar i { display:block; height:100%; background:var(--accent); transition:width 1s linear; }
+  .dash-now-plat .wait .bar i { background:var(--amber); }
+  .dash-now-plat .done-line { grid-column:1 / -1; color:var(--muted); }
   /* What's left and Platforms: the live scan's status, at the top of the Analytics tab. */
   .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
   @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
@@ -1084,13 +1106,9 @@
   .dash-plat-done b { color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-plat-empty { color:var(--muted); white-space:normal !important; }
   @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
-  /* Six totals in three cells at the foot of the flow card. Each cell holds a pair that trades
-     places every 5 seconds (rotateDashPairs); the shown tile has .is-shown. */
-  .dash-beat { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
-  .dash-cell { display:grid; min-width:0; }
-  .dash-cell > .dash-tile { grid-area:1 / 1; transition:opacity .35s ease, visibility .35s; }
-  .dash-cell > .dash-tile:not(.is-shown) { opacity:0; visibility:hidden; }
-  @media (prefers-reduced-motion: reduce) { .dash-cell > .dash-tile { transition:none; } }
+  /* Your four totals in a row above the scan: two columns on a narrow window, one on a phone. */
+  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; box-shadow:var(--shadow); }
+  .dash-beat > .dash-tile { background:var(--paper); }
   .dash-tile { display:grid; grid-template-columns:minmax(0, 1fr) minmax(44px, 40%); column-gap:10px; align-items:center; padding:8px 12px; min-width:0; }
   .dash-tile > :not(svg) { grid-column:1; min-width:0; }
   .dash-tile > span, .dash-tile > small { grid-column:1 / -1; }
@@ -1100,17 +1118,19 @@
   .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
   /* The two all-time tiles draw one point per day; this names the line's unit. */
   .dash-spark-key { margin-left:auto; font-style:normal; font-weight:600; text-transform:none; letter-spacing:0; }
-  .dash-cell + .dash-cell { border-left:1px solid var(--line); }
   .dash-tile > span { display:flex; flex-wrap:wrap; column-gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .dash-tile b { display:block; margin:2px 0 1px; font-size:21px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-tile.main b { color:var(--green); }
   .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  /* Three cells in one row; tighter type on a narrow window, one cell per row on a phone. */
+  /* Tighter type on a narrow window. */
   @media (max-width:900px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
-  @media (max-width:560px) { .dash-beat { grid-template-columns:minmax(0, 1fr); } .dash-cell + .dash-cell { border-left:0; border-top:1px solid var(--line); } }
+  @media (max-width:900px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:420px) { .dash-beat { grid-template-columns:minmax(0, 1fr); } }
   /* Analytics > Scanner activity: the scanner's own six totals, all shown at once (no rotation). */
   .dash-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
   .dash-grid > .dash-tile { background:var(--paper); }
+  .dash-grid.dash-grid-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .an-pace { margin:14px 0; }
   @media (max-width:700px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width:440px) { .dash-grid { grid-template-columns:minmax(0, 1fr); } }
   .progress-meta {
@@ -1270,6 +1290,10 @@
   /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
   .result-card { margin-top:14px; }
   .result-card:empty { display:none; }
+  /* A job found since the list was last drawn slides in with a brief highlight. */
+  .result-card tr.is-arriving { animation:rowIn .9s ease-out; }
+  @keyframes rowIn { from { opacity:0; transform:translateY(-6px); background:var(--accent-soft); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .result-card tr.is-arriving, .dash-now-list li.is-new { animation:none; } }
   .result-card .table-scroll { border:1px solid var(--line); border-radius:8px; }
   .result-card table { border:0; border-radius:0; }
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
@@ -2247,10 +2271,17 @@
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
   <div class="view-head"><h2 class="view-title">Search</h2></div>
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
-      <div class="dash-card">
+      <div class="dash-beat" id="dashBeat">
+        <div class="dash-tile" title="Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
+        <div class="dash-tile" title="Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days."><svg class="dash-spark" id="uNewSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>New matches today<em class="dash-spark-key">per day</em></span><b id="uNew">&ndash;</b><small id="uNewSub"></small></div>
+        <div class="dash-tile" title="Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days."><svg class="dash-spark" id="uDoneSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Done today<em class="dash-spark-key">per day</em></span><b id="uDone">&ndash;</b><small id="uDoneSub"></small></div>
+        <div class="dash-tile" title="How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value."><svg class="dash-spark" id="uActSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to Done<em class="dash-spark-key">per day</em></span><b id="uAct">&ndash;</b><small id="uActSub"></small></div>
+      </div>
+      <div class="dash-row">
+      <div class="dash-card dash-flow-card">
         <div class="dash-head">
           <h3>This scan: every posting it reads, and where it stops</h3>
-          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles below follow your own work.</p>
+          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles above follow your own work.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
@@ -2263,20 +2294,12 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
-        <div class="dash-beat" id="dashBeat">
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
-            <div class="dash-tile" title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count."><svg class="dash-spark" id="uFreshSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posted in the last day<em class="dash-spark-key">per day</em></span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
-          </div>
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days."><svg class="dash-spark" id="uNewSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>New matches today<em class="dash-spark-key">per day</em></span><b id="uNew">&ndash;</b><small id="uNewSub"></small></div>
-            <div class="dash-tile" title="Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days."><svg class="dash-spark" id="uDoneSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Done today<em class="dash-spark-key">per day</em></span><b id="uDone">&ndash;</b><small id="uDoneSub"></small></div>
-          </div>
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day."><svg class="dash-spark" id="uKeepSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Keeping up<em class="dash-spark-key">per day</em></span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
-            <div class="dash-tile" title="How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value."><svg class="dash-spark" id="uActSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to Done<em class="dash-spark-key">per day</em></span><b id="uAct">&ndash;</b><small id="uActSub"></small></div>
-          </div>
-        </div>
+      </div>
+      <div class="dash-card dash-now">
+        <div class="dash-head"><h3 id="dNowTitle">Checking now</h3><span class="dash-count" id="dNowPace"></span></div>
+        <ul class="dash-now-list" id="dNow" aria-labelledby="dNowTitle"></ul>
+        <div class="dash-now-plat" id="dNowPlat"></div>
+      </div>
       </div>
     </section>
 
@@ -2311,6 +2334,16 @@
       </table>
     </div>
   </div>
+  <section class="dash-card an-pace" aria-labelledby="anPace">
+    <div class="dash-head">
+      <h3 id="anPace">Your pace</h3>
+      <p>How fresh the jobs waiting for you are, and whether you are keeping up with new matches.</p>
+    </div>
+    <div class="dash-grid dash-grid-2">
+      <div class="dash-tile" title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count."><svg class="dash-spark" id="uFreshSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posted in the last day<em class="dash-spark-key">per day</em></span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
+      <div class="dash-tile" title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day."><svg class="dash-spark" id="uKeepSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Keeping up<em class="dash-spark-key">per day</em></span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
+    </div>
+  </section>
   <section class="dash-card an-activity" aria-labelledby="anActivity">
     <div class="dash-head">
       <h3 id="anActivity">Scanner activity</h3>
@@ -2369,7 +2402,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.12</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.13</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2841,6 +2874,16 @@ UI_STRINGS.push(
   ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
   ["Starting up", "Démarrage", "Iniciando"],
   ["Still checking", "Vérification en cours", "Aún revisando"],
+  ["Checking now", "En cours de vérification", "Revisando ahora"],
+  ["Boards show here as the scanner checks them.", "Les sites s'affichent ici à mesure que l'outil les vérifie.", "Los portales aparecen aquí a medida que el escáner los revisa."],
+  ["{#0} boards a minute", "{0} sites par minute", "{0} portales por minuto"],
+  ["{#0} read", "{0} lues", "{0} leídas"],
+  ["Refused", "Refusé", "Rechazado"],
+  ["Not found", "Introuvable", "No encontrado"],
+  ["Unavailable", "Indisponible", "No disponible"],
+  ["✓ Done: {0}", "✓ Terminé : {0}", "✓ Hecho: {0}"],
+  ["Your pace", "Votre rythme", "Tu ritmo"],
+  ["How fresh the jobs waiting for you are, and whether you are keeping up with new matches.", "La fraîcheur des offres qui vous attendent, et si vous suivez le rythme des nouvelles correspondances.", "Qué tan recientes son los empleos que te esperan y si sigues el ritmo de las nuevas coincidencias."],
   ["Nothing else", "Rien d'autre", "Nada más"],
   ["Waiting on sites", "En attente des sites", "Esperando a los sitios"],
   ["Any not checked by the end go first in the next scan.", "Ceux qui ne sont pas vérifiés à la fin passent en premier à la prochaine analyse.", "Los que no se revisen al final van primero en el próximo escaneo."],
@@ -3396,7 +3439,7 @@ UI_STRINGS.push(
 );
 // Search tiles (your own work) and Analytics > Scanner activity (2026-12-09).
 UI_STRINGS.push(
-  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles below follow your own work.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les tuiles ci-dessous suivent votre propre travail.", "son las ofertas que pasan por tus filtros. Cada pila es lo que quitó una comprobación. Los puntos verdes son candidatos principales. Empieza de nuevo con cada escaneo; los recuadros de abajo siguen tu propio trabajo."],
+  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles above follow your own work.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les tuiles ci-dessus suivent votre propre travail.", "son las ofertas que pasan por tus filtros. Cada pila es lo que quitó una comprobación. Los puntos verdes son candidatos principales. Empieza de nuevo con cada escaneo; los recuadros de arriba siguen tu propio trabajo."],
   ["Waiting for you", "En attente de vous", "Esperándote"],
   ["Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day.", "Les candidats principaux et les postes listés de la file à revoir que vous n'avez ni marqués Terminé ni retirés. La courbe montre combien attendaient à la fin de chaque jour.", "Los candidatos principales y los puestos listados de la cola de revisión que no marcaste como Hecho ni quitaste. La línea muestra cuántos esperaban al final de cada día."],
   ["Posted in the last day", "Publiées depuis un jour", "Publicadas en el último día"],
@@ -13398,7 +13441,8 @@ const scanDash = (() => {
       cx = cv && cv.getContext ? cv.getContext("2d") : null;
       if (!cx) { cv = null; return; }
       palette();
-      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; draw(); }).observe(cv);
+      // A resize drops the dots in flight, so Main candidates still on their way count again at once.
+      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; inflight = 0; draw(); }).observe(cv);
       else window.addEventListener("resize", () => { L = null; draw(); });
       draw();
     }
@@ -13426,11 +13470,12 @@ const scanDash = (() => {
       cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif";
       const word = Math.max(...SHORT_FLOW_LABELS.map(t => cx.measureText(uiText(t)).width), cx.measureText("888.8k").width);
       const stagger = short && gap < word + 10, top = stagger ? 28 : 0, bottom = stagger ? 82 : 52;
-      const H = (narrow ? 318 : 218) + top + bottom;
+      // Compact strip (2026-12-11): about 210px tall on a wide window.
+      const H = (narrow ? 250 : 158) + top + bottom;
       if (cv.style.height !== H + "px") cv.style.height = H + "px";
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { W, H, narrow, short, stagger, x0, xEnd, g, y0: (narrow ? 86 : 84) + top, hs: [44, 31, 23, 17, 13, 10, 7], pTop: (narrow ? 170 : 134) + top, pBot: H - bottom };
+      return { W, H, narrow, short, stagger, x0, xEnd, g, y0: 66 + top, hs: [30, 21, 16, 12, 9, 7, 5], pTop: (narrow ? 132 : 104) + top, pBot: H - bottom };
     }
     function half(x) {
       let h = L.hs[0];
@@ -13551,7 +13596,7 @@ const scanDash = (() => {
         }
       }
       // Main candidates: the end of the flow.
-      const bx = xEnd + (W - xEnd) / 2, r = narrow ? 28 : 34;
+      const bx = xEnd + (W - xEnd) / 2, r = narrow ? 26 : 30;
       pops.forEach(p => { cx.globalAlpha = 1 - p.a / 0.9; cx.strokeStyle = C.green; cx.lineWidth = 2; cx.beginPath(); cx.arc(bx, y0, r + p.a * 36, 0, 7); cx.stroke(); cx.globalAlpha = 1; });
       cx.fillStyle = C.bucket; cx.strokeStyle = C.green; cx.lineWidth = 1.5;
       cx.beginPath(); cx.arc(bx, y0, r, 0, 7); cx.fill(); cx.stroke();
@@ -13658,7 +13703,7 @@ const scanDash = (() => {
   function init() {
     loadCounts();
     window.addEventListener("pagehide", () => saveCounts(true));
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark", ...USER_TILES.flatMap(id => [id, `${id}Sub`, `${id}Spark`])]
+    ["dNow", "dNowPlat", "dNowPace", "dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark", ...USER_TILES.flatMap(id => [id, `${id}Sub`, `${id}Spark`])]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -13692,7 +13737,7 @@ const scanDash = (() => {
       platforms.set(src.platform, p);
     }
     const prev = state.previousCandidates;
-    run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
+    run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms, feed:[], fed:0,
       prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
       spark:{ every:5000, at:0, hour:[], next:[] } };
     session.scans = (session.scans || 0) + 1;
@@ -13726,6 +13771,13 @@ const scanDash = (() => {
       }
     }
     if (main) flow.found(main);
+    // Checking now: the last few boards checked, newest first.
+    const reason = ok ? "" : classifySourceRun(sourceRun || {});
+    run.feed.unshift({ name: src.parts?.[2] || companyLabel({ company: String(src.slug).split(/[./|]/)[0] }), platform: src.platform, ok,
+      fetched: ok ? sourceRun.fetched || 0 : 0, main, review: ok ? sourceRun.review || 0 : 0,
+      note: reason === "Rate limited" ? "Refused" : reason === "Timed out" ? "Timed out" : reason === "Missing or renamed board" ? "Not found" : "Unavailable" });
+    if (run.feed.length > 5) run.feed.length = 5;
+    run.fed++;
   }
   function newCounts() {
     const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
@@ -13785,6 +13837,34 @@ const scanDash = (() => {
     }
     return worst;
   }
+  // Checking now (Search): the boards just checked, then the platforms still working, as bars.
+  let fedShown = 0;
+  function nowCard(now, rows, r) {
+    if (!els.dNow) return;
+    if (!run) {
+      html(els.dNow, `<li class="dash-now-empty">Boards show here as the scanner checks them.</li>`);
+      html(els.dNowPlat, "");
+      set(els.dNowPace, "");
+      return;
+    }
+    const live = !run.endedAt, fresh = run.fed !== fedShown;
+    fedShown = run.fed;
+    set(els.dNowPace, live ? (r >= 1 ? `${fmt(Math.round(r))} boards a minute` : "Starting up") : run.stopped ? "Scan stopped" : "Scan finished");
+    const items = run.feed.map((b, i) => {
+      const res = !b.ok ? `<span class="r w">${b.note}</span>`
+        : b.main ? `<span class="r g">${fmt(b.fetched)} read · ${fmt(b.main)} Main</span>`
+        : b.review ? `<span class="r">${fmt(b.fetched)} read · ${fmt(b.review)} Review</span>`
+        : `<span class="r">${fmt(b.fetched)} read</span>`;
+      return `<li${i === 0 && fresh && live ? ' class="is-new"' : ""}><span><span translate="no">${esc(b.name)}</span> <span class="hint">· ${esc(name(b.platform))}</span></span>${res}</li>`;
+    });
+    // Only redraw when a board arrives, so the newest line's slide-in plays once.
+    if (fresh || !els.dNow.firstChild || !run.feed.length) html(els.dNow, items.length ? items.join("") : `<li class="dash-now-empty">Boards show here as the scanner checks them.</li>`);
+    const working = rows.filter(x => x.cls !== "done").sort((a, b) => b.left - a.left).slice(0, 4);
+    const finished = rows.filter(x => x.cls === "done");
+    const bars = working.map(x => `<div class="${x.cls}"><div class="pl"><span>${esc(name(x.key))}</span><span>${x.st}</span></div><div class="bar"><i style="width:${(x.p.done / Math.max(1, x.p.total) * 100).toFixed(1)}%"></i></div></div>`);
+    if (finished.length) bars.push(`<div class="done-line">✓ Done: ${esc(names(finished.map(x => x.key)))}</div>`);
+    html(els.dNowPlat, bars.join(""));
+  }
   // Each platform's state in words: checking, waiting on the site, carried to the next scan, done.
   function platformRows(now) {
     const live = !run.endedAt, q = live && activeQueue ? activeQueue.status() : new Map();
@@ -13831,6 +13911,7 @@ const scanDash = (() => {
       html(els.dDots, "");
       if (els.dDotsKey) els.dDotsKey.hidden = true;
       html(els.dPlat, `<tr><td colspan="5" class="dash-plat-empty">Each platform's progress shows here during a search.</td></tr>`);
+      nowCard(now, [], 0);
       totals(now, null, NaN);
       return;
     }
@@ -13847,6 +13928,7 @@ const scanDash = (() => {
     const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
     totals(now, r, eta);
     const rows = platformRows(now);
+    nowCard(now, rows, r);
     // Filter flow
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, pay:s.dropPay || 0, travel:s.dropTravel || 0, score:s.dropScore || 0 };
     flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
@@ -15145,6 +15227,7 @@ function undoClear(target) {
   announce(`Restored ${jobCount(n)} to ${CLEAR_TITLES[list]}.`);
 }
 const tableHtml = new Map();
+const tableSeen = new Map();
 function renderTable(found, title, target, emptyText) {
   state.tables = state.tables || {};
   state.tableSort = state.tableSort || {};
@@ -15167,7 +15250,11 @@ function renderTable(found, title, target, emptyText) {
   const allDone = Boolean(list.length && !shown.length);
   if (allDone) emptyText = "Every job here is marked done and hidden.";
   else if (!list.length && clearedCount) emptyText = "You cleared this list. Jobs found from now on show up here.";
-  const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
+  // Jobs that joined this list since it was last drawn slide in; nothing does on the first draw.
+  const seenBefore = tableSeen.get(target), keysNow = new Set(found.map(resultKey));
+  tableSeen.set(target, keysNow);
+  const rowClass = r => [isDone(r) && "is-done", seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
+  const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
@@ -17296,20 +17383,7 @@ function applyLinkChoices() {
   const query = params.toString();
   history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : "") + location.hash);
 }
-// The dashboard's three cells each show one tile of a pair and switch together every 5 seconds.
-// Hovering or focusing the strip holds the current tiles so a tooltip or value can be read.
-function rotateDashPairs() {
-  const beat = $("dashBeat");
-  if (!beat) return;
-  setInterval(() => {
-    if (document.hidden || beat.matches(":hover, :focus-within")) return;
-    for (const cell of beat.querySelectorAll(".dash-cell")) {
-      for (const tile of cell.children) tile.classList.toggle("is-shown");
-    }
-  }, 5000);
-}
 function init() {
-  rotateDashPairs();
   populateCompFloorOptions();
   populateScanHourOptions();
   populateMetroOptions();
