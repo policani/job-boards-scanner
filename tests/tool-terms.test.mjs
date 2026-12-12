@@ -26,16 +26,16 @@ test("a job that names none of your tools scores exactly as before", () => {
   const j = job("Program Manager", "Own the roadmap and track dependencies.");
   const before = analyzeJob(j, settings(), base, stats());
   const after = analyzeJob(j, settings(), withTools, stats());
-  assert.equal(before.score, 80); // 50 title + 20 evidence + 10 pay of 100
+  assert.equal(before.score, 90); // 50 title + 10 level (implied by pay) + 20 evidence + 10 pay of 100
   assert.equal(after.score, before.score);
   assert.equal(after.bucket, before.bucket);
   assert.equal(after.parts.tools.n, 0);
 });
 
 test("each named tool adds bonus points without raising the points available", () => {
-  const j = job("Program Manager", "Own the roadmap and track dependencies in Jira and Smartsheet.");
+  const j = job("Program Manager", "Own the roadmap in Jira and Smartsheet.");
   const out = analyzeJob(j, settings(), withTools, stats());
-  assert.equal(out.score, 90); // (80 + 2 x 5) of the same 100
+  assert.equal(out.score, 90); // (80 + 2 x 5) of the same 100: 50 title + 10 level + 10 evidence + 10 pay
   assert.deepEqual([...out.parts.tools.words], ["Jira", "Smartsheet"]);
   assert.ok(out.signals.includes("tools: Jira, Smartsheet"));
 });
@@ -49,11 +49,11 @@ test("tools match whole words only: SAP is not ASAP, Excel is not excellent", ()
 });
 
 test("at most four tools count", () => {
-  const j = job("Program Manager", "Jira, Confluence, Smartsheet, Excel, SAP and Power BI. Own the roadmap.");
+  const j = job("Program Manager", "Jira, Confluence, Smartsheet, Excel, SAP and Power BI.");
   const out = analyzeJob(j, settings(), withTools, stats());
   assert.equal(TOOLS_MAX, 4);
   assert.equal(out.parts.tools.n, 4);
-  assert.equal(out.score, 90); // 50 title + 10 evidence + 10 pay + 4 x 5 tools of 100
+  assert.equal(out.score, 90); // 50 title + 10 level (implied by pay) + 10 pay + 4 x 5 tools of 100
 });
 
 test("a score stops at 100%", () => {

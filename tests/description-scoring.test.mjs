@@ -22,25 +22,25 @@ const job = (body, comp = pay) =>
 test("off: a description-only job is capped below Main, as before", () => {
   const out = analyzeJob(job("Run the PMO and the steering committee. Own the roadmap, track dependencies and lead risk management."), settings(false), criteria, stats());
   assert.equal(out.bucket, "review");
-  assert.equal(out.score, 40); // 30 evidence + 10 pay of 100
+  assert.equal(out.score, 50); // 30 evidence + 10 level (implied by pay) + 10 pay of 100
 });
 
 test("on: two or more Function phrases score without the title points and can reach Main", () => {
   const three = analyzeJob(job("Run the PMO and the steering committee. Own the roadmap, track dependencies and lead risk management."), settings(true), criteria, stats());
   assert.equal(three.bucket, "main");
-  assert.equal(three.score, 80); // 40 of the 50 points left without the title
+  assert.equal(three.score, 100); // 50 of the 50 points left without the title (level implied by pay)
   assert.equal(three.parts.title.described, true);
   assert.deepEqual([...three.parts.title.functionWords], ["PMO", "steering committee"]);
   assert.equal(three.parts.title.miss, 0);
   assert.equal(three.confidence, "Medium");
   const two = analyzeJob(job("Run the PMO and the steering committee. Own the roadmap and track dependencies."), settings(true), criteria, stats());
-  assert.equal(two.score, 60);
+  assert.equal(two.score, 80);
   assert.equal(two.bucket, "main");
 });
 
 test("on: broad Body evidence alone is not enough; it takes two Function phrases", () => {
   const broad = analyzeJob(job("Own the roadmap, track dependencies and lead risk management."), settings(true), criteria, stats());
-  assert.equal(broad.score, 40);
+  assert.equal(broad.score, 50);
   assert.equal(broad.bucket, "review");
   assert.equal(broad.parts.title.described, undefined);
   const one = analyzeJob(job("Run the PMO. Own the roadmap, track dependencies and lead risk management."), settings(true), criteria, stats());
