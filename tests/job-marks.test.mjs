@@ -1,6 +1,7 @@
 // Applied and Hidden marks: they match the same company and title with the same places listed in
 // any order; a job is one or the other; Applied jobs keep their details and are never dropped by
-// age; Hidden marks last until the posting is 90 days old; Done marks from before become Applied.
+// age; Hidden marks last 90 days from the later of the posting date and the click; Done marks from
+// before become Applied.
 // Run with: node --test "tests/*.test.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -61,16 +62,28 @@ test("marking Applied saves the job's details; Hide replaces it; clearing remove
   assert.equal(s.hiddenJobs.size + s.appliedJobs.size, 0);
 });
 
-test("Hidden marks are dropped once the posting is 90 days old, or 90 days after the click without a posting date", () => {
+test("Hidden marks last 90 days from the later of the posting date and the click", () => {
   const s = load();
   assert.equal(s.HIDDEN_KEEP_DAYS, s.POSTED_WITHIN_MAX_DAYS);
   const now = Date.now();
-  s.hiddenJobs.set("a|old posting|x", { at: now - 5 * DAY, posted: now - 91 * DAY });
+  s.hiddenJobs.set("a|old posting old click|x", { at: now - 91 * DAY, posted: now - 120 * DAY });
+  s.hiddenJobs.set("a|old posting new click|x", { at: now - 5 * DAY, posted: now - 91 * DAY });
   s.hiddenJobs.set("a|young posting|x", { at: now - 80 * DAY, posted: now - 89 * DAY });
   s.hiddenJobs.set("a|undated old click|x", { at: now - 91 * DAY, posted: 0 });
   s.hiddenJobs.set("a|undated new click|x", { at: now - 10 * DAY, posted: 0 });
   assert.equal(s.pruneHidden(now), 2);
-  assert.deepEqual([...s.hiddenJobs.keys()].sort(), ["a|undated new click|x", "a|young posting|x"]);
+  assert.deepEqual([...s.hiddenJobs.keys()].sort(), ["a|old posting new click|x", "a|undated new click|x", "a|young posting|x"]);
+});
+
+test("Hide sticks on a listed job whose posting is already more than 90 days old", () => {
+  const s = load();
+  const posted = new Date(Date.now() - 91 * DAY).toISOString();
+  const stale = job(s, "Executive Operator to Chief of Staff", "United States", "impact clients", posted);
+  listed(s, stale);
+  s.setMark(s.resultKey(stale), "hidden", "Executive Operator to Chief of Staff at Impact Clients", clickIn(s, "hidden"));
+  assert.equal(s.markOf(stale), "hidden");
+  s.loadMarks();
+  assert.equal(s.markOf(stale), "hidden");
 });
 
 test("Applied jobs are never dropped by age and survive a reload", () => {
