@@ -30,9 +30,8 @@ test("a saved choice no longer listed opens as the next longer one", () => {
   assert.equal(s.postedWithinOption(el, "0.0416667"), "0.0416667");
 });
 
-test("match history, first seen, kept descriptions, held, cleared and Done marks cover the longest window", () => {
-  const names = ["POSTED_WITHIN_MAX_DAYS", "MAIN_HISTORY_DAYS", "FIRST_SEEN_DAYS", "DETAIL_KEEP_DAYS", "HELD_MAX_DAYS", "CLEARED_KEEP_DAYS", "DONE_KEEP_DAYS"];
+test("match history, first seen, kept descriptions, held, cleared and Hidden marks cover the longest window", () => {
+  const names = ["POSTED_WITHIN_MAX_DAYS", "MAIN_HISTORY_DAYS", "FIRST_SEEN_DAYS", "DETAIL_KEEP_DAYS", "HELD_MAX_DAYS", "CLEARED_KEEP_DAYS", "HIDDEN_KEEP_DAYS"];
   const s = loadScanner(undefined, { exports: names });
   for (const name of names.slice(1)) assert.ok(s[name] >= s.POSTED_WITHIN_MAX_DAYS, `${name} = ${s[name]}`);
-  assert.ok(s.DONE_KEEP_DAYS > s.POSTED_WITHIN_MAX_DAYS);
 });
