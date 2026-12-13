@@ -35,18 +35,20 @@ function load(ashbyJobs = []) {
 const ashbyPosting = () => ({ title, applyUrl: application, jobUrl: posting, location: "USA - East Coast",
   publishedAt: dateDaysAgo(48), workplaceType: "Remote", descriptionPlain: description });
 
-test("a new Jobicy listing surfaces the still-open original Ashby application and its real date", async () => {
+test("Jobicy uses the employer's application and posting date within the chosen window", async () => {
   const raw = ashbyPosting();
   const { s, requests } = load([raw]);
   const findEmployer = s.employerLookup([ashby, jobicy], criteria);
-  const scan = await s.processSource(jobicy, settings, criteria, findEmployer);
+  const scan = await s.processSource(jobicy, { ...settings, ageDays: 60 }, criteria, findEmployer);
   const matches = [...scan.main, ...scan.review];
   assert.equal(matches.length, 1, scan.suppressed.map(row => row.reason).join(", "));
   assert.equal(s.applicationUrl(matches[0]), application);
   assert.equal(matches[0].source, "ashby");
   assert.equal(matches[0].posted, raw.publishedAt);
-  assert.equal(s.resultIsFresh(matches[0], 30), true);
-  await s.processSource(jobicy, settings, criteria, findEmployer);
+  assert.equal(s.resultIsFresh(matches[0], 60), true);
+  const shorterScan = await s.processSource(jobicy, settings, criteria, findEmployer);
+  assert.equal(shorterScan.main.length + shorterScan.review.length, 0);
+  assert.equal(shorterScan.sourceRun.stale, 1);
   assert.equal(requests.filter(host => host === "api.ashbyhq.com").length, 1);
 });
 
@@ -54,6 +56,67 @@ test("an ambiguous employer match preserves the original feed link", async () =>
   const { s } = load([ashbyPosting(), { ...ashbyPosting(), applyUrl: `${posting.replace(/b0cbf19$/, "b0cbf20")}/application` }]);
   const scan = await s.processSource(jobicy, settings, criteria, s.employerLookup([ashby, jobicy], criteria));
   assert.equal(s.applicationUrl([...scan.main, ...scan.review][0]), intermediary);
+});
+
+test("Jobicy resolves EnCharge AI to its numbered Greenhouse board", async () => {
+  const companyName = "EnCharge AI";
+  const jobTitle = "Technical Program Manager - Embedded Software";
+  const listing = "https://jobicy.com/jobs/168810-technical-program-manager-embedded-software#job-application";
+  const apply = "https://job-boards.greenhouse.io/enchargeai36/jobs/4376670009";
+  const board = { platform: "greenhouse", slug: "enchargeai36" };
+  const otherBoard = { ...board, slug: "enchargeai37" };
+  const matchCriteria = { ...criteria, titleStrong: [jobTitle] };
+  const requests = [];
+  const official = { id: 4376670009, company_name: companyName, title: jobTitle, absolute_url: apply,
+    location: { name: "US Remote" }, first_published: dateDaysAgo(48), updated_at: dateDaysAgo(48), content: description };
+  const boardJobs = new Map([[board.slug, official]]);
+  const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
+    exports: ["applicationUrl", "baseJob", "employerLookup", "mergeSourceResult", "postingIdentity", "processSource",
+      "resetState", "state", "visibleCandidates"],
+    globals: { indexedDB: undefined, fetch: async request => {
+      const url = new URL(request);
+      requests.push(url.pathname);
+      const jobs = url.hostname === "boards-api.greenhouse.io" ? [boardJobs.get(url.pathname.split("/")[3])].filter(Boolean) : [
+        { companyName, jobTitle, url: listing, jobGeo: "USA", pubDate: dateDaysAgo(0), jobDescription: description }
+      ];
+      return { ok: true, json: async () => ({ jobs }) };
+    } }
+  });
+  const scan = async sources => {
+    const result = await s.processSource(jobicy, { ...settings, ageDays: 90 }, matchCriteria, s.employerLookup(sources, matchCriteria));
+    const matches = [...result.main, ...result.review];
+    assert.equal(matches.length, 1, result.suppressed.map(row => row.reason).join(", "));
+    return matches[0];
+  };
+
+  const match = await scan([board, jobicy]);
+  assert.equal(s.applicationUrl(match), apply);
+  assert.equal(match.source, "greenhouse");
+  assert.equal(match.posted, official.first_published);
+  assert.ok(requests.includes("/v1/boards/enchargeai36/jobs"));
+
+  assert.equal(s.applicationUrl(await scan([jobicy])), listing);
+  boardJobs.set(otherBoard.slug, { ...official, absolute_url: apply.replace(board.slug, otherBoard.slug) });
+  assert.equal(s.postingIdentity(await scan([board, otherBoard, jobicy])), "greenhouse:4376670009");
+  boardJobs.set(otherBoard.slug, { ...official, id: 4376670010, absolute_url: apply.replace(/\d+$/, "4376670010") });
+  assert.equal(s.applicationUrl(await scan([board, otherBoard, jobicy])), listing);
+  boardJobs.set(board.slug, { ...official, company_name: "Another Employer" });
+  assert.equal(s.applicationUrl(await scan([board, jobicy])), listing);
+  boardJobs.set(board.slug, { ...official, company_name: undefined });
+  assert.equal(s.applicationUrl(await scan([board, jobicy])), listing);
+
+  // The reported case: the feed is current, but the original Greenhouse posting is 116 days old.
+  boardJobs.set(board.slug, { ...official, first_published: dateDaysAgo(116), updated_at: dateDaysAgo(0) });
+  s.resetState();
+  const priorFeed = s.baseJob(companyName, jobTitle, "jobicy", listing, "USA", dateDaysAgo(0), description, null, "remote");
+  s.state.previousCandidates = { main: [priorFeed], review: [] };
+  assert.equal(s.visibleCandidates().main.length, 1);
+  const expired = await s.processSource(jobicy, { ...settings, ageDays: 90 }, matchCriteria, s.employerLookup([board, jobicy], matchCriteria));
+  assert.equal(expired.main.length + expired.review.length, 0);
+  assert.equal(expired.sourceRun.stale, 1);
+  assert.equal(expired.sourceRun.analyzed, 0);
+  s.mergeSourceResult(expired);
+  assert.equal(s.visibleCandidates().main.length, 0);
 });
 
 test("the official posting wins across result lists and separate requisitions stay separate", () => {

@@ -35,3 +35,40 @@ test("match history, first seen, kept descriptions, held, cleared and Hidden mar
   const s = loadScanner(undefined, { exports: names });
   for (const name of names.slice(1)) assert.ok(s[name] >= s.POSTED_WITHIN_MAX_DAYS, `${name} = ${s[name]}`);
 });
+
+test("date-only postings display the same age used by the 90-day window", () => {
+  class ScanDate extends Date {
+    static now() { return Date.parse("2026-12-13T12:00:00Z"); }
+  }
+  const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
+    exports: ["formatAge", "resultIsFresh"],
+    globals: { Date: ScanDate }
+  });
+  assert.equal(s.resultIsFresh({ posted: "2026-09-14" }, 90), true);
+  assert.equal(s.formatAge("2026-09-14"), "90d");
+  assert.equal(s.resultIsFresh({ posted: "2026-09-13" }, 90), false);
+  assert.equal(s.resultIsFresh({ posted: "2026-09-14T12:00:00Z" }, 90), true);
+  assert.equal(s.resultIsFresh({ posted: "2026-09-14T11:59:59Z" }, 90), false);
+});
+
+test("a previous feed date cannot keep a saved employer posting past the cutoff", () => {
+  const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
+    exports: ["baseJob", "boardChecks", "restoreFoundJobs", "state", "visibleCandidates"]
+  });
+  const makeJob = (id, days) => ({
+    ...s.baseJob("EnCharge AI", "Technical Program Manager", "greenhouse",
+      `https://job-boards.greenhouse.io/enchargeai36/jobs/${id}`, "US Remote",
+      new Date(Date.now() - days * 86400000).toISOString(), "", null, "remote"),
+    rediscoveredAt: new Date().toISOString()
+  });
+  const expired = makeJob(4376670009, 116);
+  const recent = makeJob(4376670010, 29);
+  const saved = { main: [expired, recent], review: [], held: [expired] };
+  s.boardChecks.get = () => JSON.stringify(saved);
+  s.restoreFoundJobs();
+  assert.deepEqual(Array.from(s.state.main, job => job.url), [recent.url]);
+  assert.equal(s.state.heldCandidates.length, 0);
+  s.state.previousCandidates = { main: [expired], review: [] };
+  assert.deepEqual(Array.from(s.visibleCandidates(undefined, 90).main, job => job.url), [recent.url]);
+  assert.equal(s.visibleCandidates(undefined, 14).main.length, 0);
+});
