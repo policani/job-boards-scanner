@@ -86,7 +86,7 @@ test("a unique match can prefer the listing with more pay details when both qual
   }
 });
 
-test("different job descriptions, conflicting work terms, and ambiguous copies stay separate", async () => {
+test("different job descriptions and conflicting work terms stay separate", async () => {
   const { s, scan } = setup();
   const raw = await scan();
   const gh = raw.main[0];
@@ -96,14 +96,27 @@ test("different job descriptions, conflicting work terms, and ambiguous copies s
     [{ ...ashby, remote: "hybrid" }],
     [{ ...ashby, location: "Canada Remote" }],
     [{ ...ashby, comp: { ...ashby.comp, high: 180000 } }],
-    [ashby, { ...ashby, applyUrl: ashbyUrl.replace("a9501", "a9502") }],
   ]) {
     const grouped = s.groupCandidates({ main: [gh], review });
     assert.equal(grouped.main[0].alternatePosting, undefined);
     assert.equal(grouped.review.length, review.length);
   }
-  const newGa = { ...gh, applyUrl: greenhouseUrl + "4" };
-  assert.equal(s.groupCandidates({ main: [gh, newGa], review: [] }).main.length, 2);
+});
+
+test("a repost on the same board joins the cross-board group, and a board repost alone is one row", async () => {
+  const { s, scan } = setup();
+  const raw = await scan();
+  const gh = raw.main[0];
+  const ashby = raw.review[0];
+  const repost = { ...ashby, applyUrl: ashbyUrl.replace("a9501", "a9502") };
+  const grouped = s.groupCandidates({ main: [gh], review: [ashby, repost] });
+  assert.equal(grouped.main.length, 1);
+  assert.equal(grouped.review.length, 0);
+  assert.equal(grouped.main[0].alternatePostings.length, 2);
+  const newGh = { ...gh, applyUrl: greenhouseUrl + "4" };
+  const boardOnly = s.groupCandidates({ main: [gh, newGh], review: [] }).main;
+  assert.equal(boardOnly.length, 1);
+  assert.equal(boardOnly[0].duplicateMatch, "repost");
 });
 
 test("an already seen Main copy does not chime again when its other board appears", async () => {
