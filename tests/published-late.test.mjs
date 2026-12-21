@@ -1,5 +1,4 @@
-// New: a job first seen on its board after the board's first check counts from that moment when
-// the board dates it more than a day earlier (created, then published late).
+// A late discovery can enter the window without acquiring a new posting date.
 // Run with: node --test "tests/*.test.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -44,7 +43,7 @@ test("published late only when the board date is more than a day before the firs
   // withArrival records the first appearance only for a job published late.
   assert.equal(s.withArrival({ posted: fiveHoursAgo }, now).arrivedAt, undefined);
   assert.equal(s.withArrival({ posted: tenDaysAgo }, now).arrivedAt, now);
-  assert.equal(s.jobDate({ posted: tenDaysAgo, arrivedAt: now }), now);
+  assert.equal(s.jobDate({ posted: tenDaysAgo, arrivedAt: now }), tenDaysAgo);
   assert.equal(s.jobDate({ posted: fiveHoursAgo }), fiveHoursAgo);
 });
 
@@ -62,15 +61,24 @@ test("New keeps a late job for its window after it appears, even outside Posted 
   assert.equal(s.newlyPublished(late), false);
 });
 
-test("the New tag marks a job whose age is inside the New window", () => {
-  const s = loadScanner(undefined, { exports: ["isNewJob", "setNewWindow"] });
+test("only the board's posting date can earn a New badge", () => {
+  const s = loadScanner(undefined, { exports: ["isNewJob", "newlyPublished", "jobAgeCell", "setNewWindow"] });
   const hoursAgo = h => new Date(Date.now() - h * 3600000).toISOString();
   s.setNewWindow(24);
   assert.equal(s.isNewJob({ posted: hoursAgo(1) }), true);
   assert.equal(s.isNewJob({ posted: hoursAgo(30) }), false);
-  // Published late: the age counts from its first appearance, not the board date.
-  assert.equal(s.isNewJob({ posted: hoursAgo(40 * 24), arrivedAt: hoursAgo(3) }), true);
+  for (const days of [15, 30, 40]) {
+    const job = { posted: hoursAgo(days * 24 - 1), arrivedAt: hoursAgo(3) };
+    assert.equal(s.isNewJob(job), false);
+    assert.equal(s.newlyPublished(job), true);
+    assert.match(s.jobAgeCell(job), new RegExp(`${days}d.*Newly seen`));
+    assert.doesNotMatch(s.jobAgeCell(job), /tag-new\b/);
+  }
+  assert.equal(s.isNewJob({ posted: hoursAgo(-1) }), false);
   assert.equal(s.isNewJob({ posted: "" }), false);
+  assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1) }), false);
+  assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1), postedDateBasis: "updated" }), false);
+  assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1), postedDateBasis: "published" }), true);
   s.setNewWindow(12);
   assert.equal(s.isNewJob({ posted: hoursAgo(13) }), false);
   s.setNewWindow(0);

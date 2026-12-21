@@ -1,44 +1,16 @@
 # Product Improvement Plan
 
-Last updated: 2026-07-01
+Last updated: 2026-12-20.
 
-## Customer-language correction
+## Shipped in the public scanner
 
-Do not position this product as generic AI job matching. Customer language points
-to wasted effort: stale postings, duplicate reposts, closed roles, low-signal
-job pages, lost links, and forgetting which resume version was used.
+- Duplicate rows are grouped where the scanner can verify one opening. The result keeps alternate links and distinguishes separate requisitions.
+- Posting age stays tied to the board's date. Newly seen older jobs and employer edits have their own labels.
+- **Read** opens the captured job description and match evidence in the scanner. **Copy job brief** supports handing off one job. The CSV supports handing off a shortlist.
+- The job reader shows the last observed Greenhouse listing and can check the current employer board. A confirmed alternate can keep a grouped job actionable. An incomplete response leaves availability unverified.
 
-Use language such as:
+## Maintenance
 
-- stop wasting applications on stale or duplicated postings;
-- verify company-site source links;
-- track posting freshness;
-- recover saved links;
-- review high-fit roles before applying;
-- keep application and resume-version context together.
-
-## Product gap
-
-The scanner already fetches and filters public employer postings. The next
-product step is to become a trust and triage layer for target-company searches,
-not just a search results fetcher.
-
-## Capability backlog
-
-1. Add repost/duplicate detection across title, company, location, and body
-   fingerprint.
-2. Add freshness scoring that distinguishes newly posted, old, reposted, and
-   uncertain roles.
-3. Add a company-site verification indicator for roles found through public ATS
-   endpoints or helper links.
-4. Add saved-link recovery and export fields for application status and resume
-   version used.
-5. Add a proof example showing how a user filters out stale, duplicate, or
-   low-signal postings from a target-company list.
-
-## Acceptance criteria
-
-- Search output helps users decide whether a posting is worth manual review.
-- Duplicate and stale-posting signals are visible before export.
-- The app remains local-first, account-free, backend-free, and no-auto-apply.
-- Exported CSV can support follow-up tracking outside the app.
+- Review real job-search sessions for missed matches, false duplicate groups, stale links, and repeated cases where the reader lacks a description.
+- Consider a listing check for another provider when its public endpoint can distinguish a complete listing from an unavailable or partial response.
+- Keep checks in the browser against public sources. Application follow-up, resume history, and form submission belong in downstream tools.
