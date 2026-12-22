@@ -161,3 +161,48 @@ test("Done marks written by an older tab after the move join as Applied without 
   assert.equal(s.appliedJobs.get("a|late|x").at, 7);
   assert.equal(s.localStorage.getItem(s.DONE_KEY), null);
 });
+
+test("Undo takes back a mark, and an earlier Applied record returns with its date and details", () => {
+  const s = loadScanner(undefined, { exports: [...EXPORTS, "undoMark"] });
+  const role = job(s, "Senior Program Manager", "Remote, US");
+  const key = s.resultKey(role), label = "Senior Program Manager at Portside";
+  listed(s, role);
+  s.setMark(key, "applied", label, clickIn(s, "applied"));
+  s.undoMark();
+  assert.equal(s.appliedJobs.size + s.hiddenJobs.size, 0);
+  const first = { at: 1000, title: "Senior Program Manager", company: "Portside", url: "https://boards.example/jobs/1" };
+  s.appliedJobs.set(key, first);
+  s.setMark(key, "hidden", label, clickIn(s, "hidden"));
+  assert.equal(s.markOf(role), "hidden");
+  s.undoMark();
+  assert.equal(s.hiddenJobs.size, 0);
+  assert.deepEqual({ ...s.appliedJobs.get(key) }, first);
+  // A second Undo has nothing to take back.
+  s.undoMark();
+  assert.equal(s.appliedJobs.size, 1);
+});
+
+test("Undo on a grouped job restores the mark that sat on another of its postings", () => {
+  const s = loadScanner(undefined, { exports: [...EXPORTS, "undoMark"] });
+  const austin = job(s, "Senior Program Manager", "Austin, TX"), denver = job(s, "Senior Program Manager", "Denver, CO");
+  austin.alternatePostings = [denver];
+  listed(s, austin);
+  s.appliedJobs.set(s.resultKey(denver), { at: 1000, title: "Senior Program Manager" });
+  s.setMark(s.resultKey(austin), "hidden", "Senior Program Manager at Portside", clickIn(s, "hidden"));
+  assert.deepEqual([...s.appliedJobs.keys()], []);
+  s.undoMark();
+  assert.deepEqual([...s.appliedJobs.keys()], [s.resultKey(denver)]);
+  assert.equal(s.hiddenJobs.size, 0);
+});
+
+test("each mark button names its action and its job, and shows when it is set", () => {
+  const s = loadScanner(undefined, { exports: [...EXPORTS, "markButtons"] });
+  const role = job(s, "Senior Program Manager", "Remote, US");
+  const plain = s.markButtons(role);
+  assert.match(plain, /aria-pressed="false" aria-label="I applied: Senior Program Manager at Portside"/);
+  assert.match(plain, /<span>I applied<\/span>/);
+  assert.match(plain, /<span>Hide<\/span>/);
+  s.hiddenJobs.set(s.resultKey(role), { at: Date.now(), posted: 0 });
+  s.saveMarks();
+  assert.match(s.markButtons(role), /aria-pressed="true" aria-label="Hidden: [^"]+">.*<span>Hidden<\/span>/);
+});
