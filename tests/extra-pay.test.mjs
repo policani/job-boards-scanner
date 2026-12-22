@@ -90,3 +90,33 @@ test("common ways postings name equity and bonuses are found", () => {
   assert.deepEqual(kinds("US base salary range: $160,000 - $275,000, plus equity."), ["equity"]);
   assert.deepEqual(kinds("Eligible for an annual bonus."), ["bonus"]);
 });
+
+test("ambiguous or excluded equity does not qualify for the lower salary floor", () => {
+  const onlyEquity = settings({ extraBonus: false });
+  for (const description of [
+    "Promote accessibility and equity across our programs.",
+    "Our health equity plan reduces barriers to care.",
+    "Our mission centers fairness, inclusion, and equity.",
+    "We value fair compensation and equity across the organization.",
+    "Experience designing equity compensation programs.",
+    "Administer stock options and RSUs for our clients.",
+    "No equity compensation is offered.",
+    "This role is not eligible for stock options.",
+    "Stock options: N/A.",
+    "RSUs are not available for this role."
+  ]) {
+    assert.deepEqual([...extraPayKinds(description, onlyEquity)], [], description);
+    const out = analyzeJob(job("Senior Project Manager", pay(130000, 160000), description), onlyEquity, criteria, stats());
+    assert.equal(out.stop, "pay", description);
+  }
+});
+
+test("explicit equity offers qualify even when the posting also mentions inclusion", () => {
+  for (const description of [
+    "Promote accessibility and equity across the company. We offer equity to all employees.",
+    "This role is eligible for equity grants.",
+    "Equity: Included.",
+    "Senior Project Manager - base salary and equity.",
+    "Base salary range: $130,000.50 to $160,000.75, plus benefits and equity."
+  ]) assert.deepEqual(kinds(description, { extraBonus: false }), ["equity"], description);
+});

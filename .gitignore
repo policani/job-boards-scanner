@@ -1,0 +1,2 @@
+# Backup files hold profiles and the Applied log: never publish them.
+job-boards-scanner-backup-*.json
