@@ -24,6 +24,12 @@ function inert() {
   });
 }
 
+// Node's own createObjectURL refuses the stand-in Blob.
+class PageURL extends URL {
+  static createObjectURL() { return "blob:test"; }
+  static revokeObjectURL() {}
+}
+
 const BROWSER_NAMES = ["document", "navigator", "location", "history", "indexedDB", "MutationObserver",
   "PerformanceObserver", "AudioContext", "Audio", "Image", "Option", "matchMedia", "getComputedStyle",
   "addEventListener", "removeEventListener", "CSS", "ResizeObserver", "IntersectionObserver",
@@ -45,7 +51,7 @@ export function loadScanner(htmlPath = SCANNER_HTML, { exports = [], globals = {
     removeItem: k => store.delete(k), key: () => null, length: 0
   };
   const ctx = {
-    console, URL, URLSearchParams, TextEncoder, TextDecoder, Intl, AbortController, AbortSignal,
+    console, URL: PageURL, URLSearchParams, TextEncoder, TextDecoder, Intl, AbortController, AbortSignal,
     structuredClone, queueMicrotask, WeakRef,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: () => 0, performance: { now: () => 0 },
