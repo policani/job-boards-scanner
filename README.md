@@ -1,6 +1,6 @@
 # Job Boards Scanner
 
-Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks more than 38,000 hiring sources across 14 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and ADP to remote-job feeds, covering close to half a million open roles, and scores each role against what you're looking for.
+Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks more than 38,000 hiring sources across 12 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and ADP to Get on Board, with three optional aggregate boards, covering close to half a million open roles, and scores each role against what you're looking for.
 
 The scanner reads public employer boards and open job feeds. When it verifies a feed listing on the employer's board, it uses the employer's application link. Continuous Scan checks during the hours you choose while the tab is open and awake. From any result, choose **Read** beside **Apply** to review the job in place or copy a brief. You can also export the full shortlist as CSV.
 
@@ -62,10 +62,13 @@ The app can fetch postings from public job-board endpoints for:
 - Personio
 - Rippling
 - ADP Workforce Now (applying asks for a one-time code by email or text)
-- Remotive (remote-job aggregator; one request reads its whole public feed, which lists jobs 24 hours after posting)
-- Arbeitnow (remote-job board aggregator; scans many companies)
-- Jobicy (remote-job aggregator; scans many companies)
 - Get on Board (Latin American job board, mostly tech roles in Chile, Mexico, Colombia and Peru plus remote roles; searched by your Primary and Related titles, with pay shown as posted in US dollars a month)
+
+**Aggregate boards (off by default).** These sites relist jobs from many employers instead of being one employer's own board. Turn them on in Configuration > Sources. They may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner finds the same job on an employer board in your list, it links there; otherwise **Apply** opens the aggregate site first.
+
+- Remotive (remote jobs worldwide; lists each job 24 hours after posting; one request reads its whole public feed)
+- Arbeitnow (jobs across Europe, many in Germany)
+- Jobicy (remote jobs worldwide; asks you to sign up before it opens the employer's application)
 
 The public scanner and the personal build share one catalog of 38,472 default sources, including 38,468 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
@@ -168,6 +171,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 23, 2026 (Build 2026-12-23.1: aggregate boards are off by default and explained).** Remotive, Arbeitnow and Jobicy relist other employers' jobs, so they now have their own group in Configuration > Sources, with a description of each and a note that they may add duplicates. They start off. Settings saved before this build get them switched off once; turn on any you want and the choice is kept. A source list made only of aggregate boards is left on. In a check of 100 recent US listings on Jobicy that day, all 100 came from employers already in the default source list, and the 87 found there under the same title were a median of 20 days old.
 
 **December 22, 2026 (Build 2026-12-22.1: opening a job and marking it now look different).** In Main Candidates and the Review Queue, **Link** and **Status** are now **Open** (Read, Apply) and **Mark** (I applied, Hide). **Apply** is the only outlined button on a row, **I applied** is a check box, and a line separates the two groups. Every mark can be undone for 30 seconds, and a double-click no longer marks the next job too. The job reader has both marks beside **Apply**, and the last job you opened stays highlighted in its list. On a wide window the columns of both lists line up. Jobs you marked before this build keep their marks.
 
