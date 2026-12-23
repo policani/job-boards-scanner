@@ -64,13 +64,13 @@ The app can fetch postings from public job-board endpoints for:
 - ADP Workforce Now (applying asks for a one-time code by email or text)
 - Get on Board (Latin American job board, mostly tech roles in Chile, Mexico, Colombia and Peru plus remote roles; searched by your Primary and Related titles, with pay shown as posted in US dollars a month)
 
-**Aggregate boards (off by default).** These sites relist jobs from many employers instead of being one employer's own board. Turn them on in Configuration > Sources. They may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner finds the same job on an employer board in your list, it links there; otherwise **Apply** opens the aggregate site first.
+**Aggregate boards (off by default).** These sites relist other employers' jobs. They are off because they often repeat jobs the scanner already finds on employers' own boards, sometimes with a newer date, and **Apply** opens their page first, which can mean a sign-up and a human check before the employer's application. Turn them on in Configuration > Sources to search more widely. The scanner hides copies it can match, by employer and title, to an employer board in your list.
 
 - Remotive (remote jobs worldwide; lists each job 24 hours after posting; one request reads its whole public feed)
 - Arbeitnow (jobs across Europe, many in Germany)
 - Jobicy (remote jobs worldwide; asks you to sign up before it opens the employer's application)
 
-The public scanner and the personal build share one catalog of 38,472 default sources, including 38,468 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
+The public scanner and the personal build share one catalog of 38,475 default sources, including 38,471 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
@@ -171,6 +171,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 23, 2026 (Build 2026-12-23.2: why aggregate boards are off, and no more swapped links).** Configuration > Sources now says why aggregate boards start off. When a job from one of them, or from Get on Board, is also on an employer board you scan, its copy is now hidden and the employer's own posting stands. Before, the copy took over the employer's link, but these sites ask apps to send Apply through their own page. A job found only on such a site links there. Adds three employer boards: Zinier, Refold AI and Evry Health.
 
 **December 23, 2026 (Build 2026-12-23.1: aggregate boards are off by default and explained).** Remotive, Arbeitnow and Jobicy relist other employers' jobs, so they now have their own group in Configuration > Sources, with a description of each and a note that they may add duplicates. They start off. Settings saved before this build get them switched off once; turn on any you want and the choice is kept. A source list made only of aggregate boards is left on. In a check of 100 recent US listings on Jobicy that day, all 100 came from employers already in the default source list, and the 87 found there under the same title were a median of 20 days old.
 
