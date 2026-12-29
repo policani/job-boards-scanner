@@ -3,7 +3,7 @@ import test from "node:test";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap"]
+  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -138,6 +138,8 @@ test("a refresh reconciles board snapshots and same-size edits in the map and em
   s.hiringBoard(src, [job(202, "", { location: "Tacoma, WA" })]);
   assert.equal(live().total, 3);
   assert.equal(live().cityCounts.get("us/wa/Tacoma"), 1);
+  assert.equal(live().cityJobs.get("us/wa/Tacoma").size, 1);
+  assert.equal(live().cityJobs.get("us/wa/Seattle").size, 2);
   assert.equal(s.miniMap.counts.get("us/wa/Seattle"), 2);
   s.hiringBoard(other, Object.assign([job(204, "")], { partial: true }));
   assert.equal(live().total, 4);
@@ -146,4 +148,18 @@ test("a refresh reconciles board snapshots and same-size edits in the map and em
   s.removeHiringPosting(s.postingIdentity(job(202, "")));
   assert.equal(live().total, 0);
   assert.equal(s.miniMap.counts.size, 0);
+  assert.equal(live().cityJobs.size, 0);
+});
+
+test("industry aliases share a label and a sector across cached and current openings", () => {
+  const variants = ["Computer And Network Security", "computer & NETWORK security", "Computer and Network Security"];
+  const names = variants.map(s.hiringIndustryName);
+  assert.equal(new Set(names).size, 1);
+  assert.equal(s.hiringSector("Information Services"), "Technology & telecom");
+  assert.equal(s.hiringSector("Biotechnology"), "Healthcare & life sciences");
+  for (const industry of variants) assert.ok(s.hiringIndustryMatch({ industry }, [names[0]]));
+  s.hiringStart([src]);
+  s.hiringBoard(src, variants.map((industry,i) => job(i, "", { industry })));
+  assert.equal(report({industry:[names[0]]}).total, 3);
+  assert.equal(report({industry:["sector:Technology & telecom"]}).total, 3);
 });
