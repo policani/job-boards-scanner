@@ -1621,6 +1621,15 @@
   .hiring-filters input { color:var(--ink); }
   .hiring-filters select:hover, .hiring-filters button:hover { background:var(--accent-soft); }
   .hiring-filters button { height:36px; }
+  #hiringConfig { flex:1 0 100%; min-width:0; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+  #hiringConfig summary { margin:0; padding:9px 12px; cursor:pointer; font-size:.875rem; font-weight:600; color:var(--accent-strong); }
+  #hiringConfig summary::before { content:"▸"; display:inline-block; width:16px; }
+  #hiringConfig[open] summary::before { content:"▾"; }
+  #hiringConfigCount { margin-inline-start:6px; font-variant-numeric:tabular-nums; }
+  #hiringConfigOptions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:4px 16px; padding:4px 12px 10px; }
+  #hiringConfigOptions label { display:flex; align-items:center; gap:8px; min-height:32px; cursor:pointer; color:var(--ink); font-size:.875rem; font-weight:500; }
+  #hiringConfigOptions input { flex:none; width:17px; height:17px; margin:0; accent-color:var(--accent-strong); }
+  #hiringConfig p { margin:0; padding:0 12px 10px; font-size:.8rem; color:var(--muted); }
   .industry-filter { flex:1 1 125px; min-width:0; display:grid; gap:3px; font-size:.78rem; font-weight:600; color:var(--muted); }
   #hiringIndustry { min-width:0; color:var(--accent-strong); background:var(--paper); border:1px solid var(--line); padding:5px 8px; font-size:.875rem; font-weight:500; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #hiringIndustry::after { content:""; float:right; margin:8px 0 0 4px; border:4px solid transparent; border-top-color:currentColor; }
@@ -2711,6 +2720,24 @@
       <option value="work">Work arrangement</option><option value="type">Job type</option><option value="">Total only</option>
     </select></label>
     <button type="reset" class="secondary">Reset filters</button>
+    <details id="hiringConfig">
+      <summary><span>Configuration filters</span><span id="hiringConfigCount"></span></summary>
+      <div id="hiringConfigOptions">
+        <label><input type="checkbox" value="primary">Primary titles</label>
+        <label><input type="checkbox" value="related">Related titles</label>
+        <label><input type="checkbox" value="level">Seniority words</label>
+        <label><input type="checkbox" value="excludeTitles">Excluded titles</label>
+        <label><input type="checkbox" value="excludeEmployers">Excluded employers</label>
+        <label><input type="checkbox" value="place">Country, regions &amp; metro area</label>
+        <label><input type="checkbox" value="work">Work arrangement</label>
+        <label><input type="checkbox" value="age">Posted within</label>
+        <label><input type="checkbox" value="pay">Salary</label>
+        <label><input type="checkbox" value="travel">Travel limit</label>
+        <label><input type="checkbox" value="matches">Main or Review results</label>
+      </div>
+      <p>Use your active profile. Selecting both title lists matches either list. Other filters apply together.</p>
+      <p id="hiringConfigNote" hidden></p>
+    </details>
   </form>
   <section class="dash-card">
     <div class="hiring-stats" role="status">
@@ -2942,6 +2969,12 @@ const UI_STRINGS = [
   ["Break down by", "Ventiler par", "Desglosar por"],
   ["Total only", "Total uniquement", "Solo el total"],
   ["Reset filters", "Réinitialiser les filtres", "Restablecer filtros"],
+  ["Configuration filters", "Filtres de configuration", "Filtros de configuración"],
+  ["Country, regions & metro area", "Pays, régions et zone urbaine", "País, regiones y área metropolitana"],
+  ["Main or Review results", "Résultats principaux ou à revoir", "Resultados principales o para revisión"],
+  ["Use your active profile. Selecting both title lists matches either list. Other filters apply together.", "Les filtres utilisent votre profil actif. Si vous cochez les deux listes de titres, une seule correspondance suffit. Les autres filtres se cumulent.", "Los filtros usan tu perfil activo. Si marcas ambas listas de títulos, basta con coincidir con una. Los demás filtros se combinan."],
+  ["Main or Review uses saved search results. Run a scan to refresh them after changing your profile.", "Les résultats principaux ou à revoir proviennent de la recherche enregistrée. Relancez une analyse après avoir modifié votre profil.", "Los resultados principales o para revisión provienen de la búsqueda guardada. Vuelve a escanear después de cambiar tu perfil."],
+  ["Older saved openings may lack salary or travel details until their boards refresh.", "Les offres enregistrées auparavant peuvent manquer de détails sur le salaire ou les déplacements jusqu’à la mise à jour des sites.", "Las vacantes guardadas anteriormente pueden carecer de datos de sueldo o viajes hasta que se actualicen las bolsas de empleo."],
   ["Openings", "Offres", "Vacantes"],
   ["Companies", "Entreprises", "Empresas"],
   ["Openings by company", "Offres par entreprise", "Vacantes por empresa"],
@@ -18147,6 +18180,29 @@ function scheduleHiringRefresh() {
     requestMiniMap();
   }, 350);
 }
+// Keep the figures needed by the map without saving the description or a profile-dependent verdict.
+function hiringSummary(job, location) {
+  const company = companyLabel(job);
+  const industry = hiringIndustryName(job.industry);
+  const date = jobDate(job);
+  const dateOnly = /^\d{4}-\d\d-\d\d$/.test(date);
+  const row = {
+    company, employer: employerNameKey(company) || company.toLowerCase(),
+    title: job.title, location, url: applicationUrl(job),
+    ...(job.company !== company ? {rawCompany:job.company} : {}),
+    posted: Date.parse(dateOnly ? date + "T00:00:00" : date),
+    ...(dateOnly ? {dateOnly:true} : {}),
+    industry, sector: hiringSector(industry), type: hiringType(job.employmentType),
+    work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[job.remote] || "Unknown"
+  };
+  if (job.comp?.low && job.comp?.high) {
+    row.payHigh = job.comp.high;
+    row.payCurrency = job.comp.currency || "";
+    for (const kind of extraPayKinds(job.body, {})) row[kind] = true;
+  }
+  if (job.travel || job.body) row.travelHigh = travelPercent(job.travel || travelOf(job.body));
+  return row;
+}
 function hiringBoard(src, jobs) {
   if (!hiringSource(src)) return;
   const key = boardKey(src);
@@ -18169,21 +18225,12 @@ function hiringBoard(src, jobs) {
       next.delete(id);
       continue;
     }
-    const company = companyLabel(job);
-    const employer = employerNameKey(company) || company.toLowerCase();
-    if (!employer || employer === "unknown" || !job.title) continue;
-    const industry = hiringIndustryName(job.industry);
-    const date = jobDate(job);
-    const posted = Date.parse(/^\d{4}-\d\d-\d\d$/.test(date) ? date + "T00:00:00" : date);
-    const row = {
-      company, employer, title: job.title, location: postingLocations(job), url: applicationUrl(job),
-      ...(job.company !== company ? {rawCompany:job.company} : {}),
-      ...(job.secondaryLocations?.length ? {primaryLocation:job.location} : {}),
-      posted, industry, sector: hiringSector(industry),
-      type: hiringType(job.employmentType), work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[job.remote] || "Unknown"
-    };
+    const row = hiringSummary(job, postingLocations(job));
+    if (!row.employer || row.employer === "unknown" || !job.title) continue;
+    if (job.secondaryLocations?.length) row.primaryLocation = job.location;
     const old = before?.get(id);
-    next.set(id, old && Object.keys(row).every(k => Object.is(row[k],old[k])) ? old : row);
+    next.set(id, old && Object.keys(old).length === Object.keys(row).length &&
+      Object.keys(row).every(k => Object.is(row[k],old[k])) ? old : row);
   }
   replaceHiringBoard(key, next);
   if (state.closedPostings) {
@@ -18203,6 +18250,49 @@ function hiringSince(period, now) {
   if (period === "year") d.setMonth(0, 1);
   return d.getTime();
 }
+function hiringProfileMatch(job, profile, now) {
+  const { enabled, criteria, settings, matches } = profile;
+  if (matches && !matches.has(job.id || postingIdentity(job))) return false;
+  if (enabled.work && !settings.locationTypes[job.work.toLowerCase()]) return false;
+  if (enabled.age && Number.isFinite(job.posted)) {
+    const end = job.posted + (job.dateOnly ? DAY_MS - 1 : 0);
+    if (now - end > settings.ageDays * DAY_MS) return false;
+  }
+  if (enabled.excludeEmployers) {
+    const company = job.rawCompany || job.company;
+    if (employerExcludeHit(company, criteria.employerExclude) || employerExcludeHit(job.company, criteria.employerExclude)) return false;
+    if (typeof stateLimitHit === "function" && stateLimitHit(company, settings.hireState, settings.hireStateSkip)) return false;
+  }
+  if (enabled.excludeTitles) {
+    const hits = titleExcludeHits(job.title, criteria.titleExclude);
+    if (hardTitleExcludeReason(job.title, hits) || titleHardRegex(job.title)) return false;
+  }
+  if (enabled.level && criteria.seniorityTerms.length && !hasAnyTitle(job.title, criteria.seniorityTerms).length) return false;
+  if (profile.titles.length && !hasAnyTitle(job.title, profile.titles).length) return false;
+  if (enabled.travel && job.travelHigh > settings.travelMax) return false;
+  if (enabled.pay) {
+    const currency = NATIONS[nationOf(settings.locationCountry)]?.currency || "USD";
+    const posted = job.payHigh && (!job.payCurrency || job.payCurrency.toUpperCase() === currency);
+    if (!posted) return !settings.requireSalaryRange;
+    if (job.payHigh < settings.compFloor) {
+      return settings.compFloorExtra > 0 && job.payHigh >= settings.compFloorExtra &&
+        ((job.equity && settings.extraEquity) || (job.bonus && settings.extraBonus));
+    }
+  }
+  return true;
+}
+// Filter each listed place before counting a multi-location opening, so a matching
+// city cannot bring the employer's other cities into the profile's area.
+function hiringProfileLocation(job, settings) {
+  const nation = nationOf(settings.locationCountry);
+  return job.location.split(/[;|/]+/).filter(place => {
+    if (nation === "other") return countryMatches(place, settings);
+    const { countries } = hiringLocation(place);
+    if (countries.size && !countries.has("world/" + nation)) return false;
+    if (job.work === "Remote") return true;
+    return regionMatches(place, settings) && (!settings.metroCities.length || containsMetroLocation(place, settings));
+  }).join("; ");
+}
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   const { period, title, place, type, work, industry, region } = filters;
   const since = hiringSince(period, now);
@@ -18221,10 +18311,13 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   for (const job of jobs) {
     if (type && job.type !== type || work && job.work !== work || !hiringIndustryMatch(job, industry)) continue;
     if (title && !preparedHit(query, termNorm(job.title), job.title)) continue;
-    if (area && !termNorm(job.location).includes(area)) continue;
+    if (filters.profile && !hiringProfileMatch(job, filters.profile, now)) continue;
+    const location = filters.profile?.enabled.place ? hiringProfileLocation(job, filters.profile.settings) : job.location;
+    if (filters.profile?.enabled.place && !location) continue;
+    if (area && !termNorm(location).includes(area)) continue;
     const dated = Number.isFinite(job.posted) && job.posted <= now;
     if (period !== "all" && dated && job.posted < since) continue;
-    const { regions, cities, countries } = hiringLocation(job.location);
+    const { regions, cities, countries } = hiringLocation(location);
     const world = filters.nation === "world";
     const local = world ? [...countries] : [...regions].filter(key => hiringInArea(key, filters.nation));
     if (!local.length && !world && filters.nation && filters.nation !== "all") continue;
@@ -18270,7 +18363,9 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
 // from one city or company to another.
 function hiringEmployerReport(filters) {
   const now = Date.now();
-  const key = JSON.stringify([filters, hiringSince(filters.period, now)]);
+  // A rolling age limit can expire postings without any board changing.
+  const clock = filters.profile?.enabled.age ? Math.floor(now / 60000) : hiringSince(filters.period, now);
+  const key = JSON.stringify([filters, clock, filters.profile?.matches && [...filters.profile.matches]]);
   if (hiring.report?.key !== key) {
     hiring.report = { key, added: [], removed: [], result: hiringReport(hiring.jobs.values(), filters, now) };
   }
@@ -18723,26 +18818,40 @@ function hiringWaiting({ main, review }) {
   for (const job of [...main, ...review.filter(reviewTitleMatched)]) {
     if (isMarkedJob(job)) continue;
     const id = resultKey(job);
-    const company = companyLabel(job);
     const location = jobPostings(job).map(postingLocations).join("; ");
-    const industry = hiringIndustryName(job.industry);
-    const date = jobDate(job);
-    waiting.set(id, {
-      id: postingIdentity(job), company, employer: employerNameKey(company) || company.toLowerCase(),
-      title: job.title, location, url: applicationUrl(job),
-      posted: Date.parse(/^\d{4}-\d\d-\d\d$/.test(date) ? date + "T00:00:00" : date),
-      industry, sector: hiringSector(industry), type: hiringType(job.employmentType),
-      work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[job.remote] || "Unknown"
-    });
+    waiting.set(id, { ...hiringSummary(job, location), id: postingIdentity(job) });
   }
   return waiting;
 }
 
+function hiringProfile() {
+  const selections = [...$("hiringConfigOptions").querySelectorAll("input:checked")];
+  $("hiringConfigCount").textContent = selections.length ? "· " + selections.length : "";
+  const enabled = Object.fromEntries(selections.map(input => [input.value, true]));
+  const note = $("hiringConfigNote");
+  note.hidden = !(enabled.matches || enabled.pay || enabled.travel);
+  if (!note.hidden) note.textContent = uiText(enabled.matches
+    ? "Main or Review uses saved search results. Run a scan to refresh them after changing your profile."
+    : "Older saved openings may lack salary or travel details until their boards refresh.");
+  if (!selections.length) return null;
+  const criteria = currentCriteria([]);
+  const settings = searchSettings();
+  const titles = [
+    ...(enabled.primary ? criteria.titleStrong : []),
+    ...(enabled.related ? criteria.titleModerate : [])
+  ];
+  const profile = { enabled, criteria, settings, titles };
+  if (enabled.matches) {
+    const { main, review } = visibleCandidates();
+    profile.matches = new Set([...main, ...review].map(postingIdentity));
+  }
+  return profile;
+}
 function hiringFilters() {
   return {
     period: $("hiringPeriod").value, title: $("hiringTitle").value.trim(), place: $("hiringPlace").value.trim(),
     type: $("hiringType").value, work: $("hiringWork").value, industry: [...hiringSelection], region: hiring.region,
-    nation: $("hiringNation").value, city: hiring.city
+    nation: $("hiringNation").value, city: hiring.city, profile: hiringProfile()
   };
 }
 function hiringRegionName(key) {
@@ -18792,7 +18901,7 @@ function drawMiniMap(now) {
     || (camera.useFocus && camera.focusRegions.length === 1 ? hiringRegionName(camera.focusRegions[0]) : $("hiringNation").selectedOptions[0]?.textContent);
   $("miniTitle").textContent = uiText("Hiring heat map") + " · " + name;
   const filters = hiringFilters();
-  const filtered = filters.title || filters.place || filters.type || filters.work || filters.industry.length ||
+  const filtered = filters.profile || filters.title || filters.place || filters.type || filters.work || filters.industry.length ||
     filters.period !== "all" || $("hiringScope").value === "waiting";
   const report = filtered ? ($("hiringScope").value === "waiting"
     ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters)) : null;
@@ -19548,7 +19657,9 @@ function initHiring() {
   const redraw = () => {
     hiring.limit = 30;
     hiring.expanded = "";
+    hiringMap.pulses.clear();
     renderHiring();
+    requestMiniMap();
   };
   $("hiringFilters").addEventListener("input", redraw);
   $("hiringFilters").addEventListener("submit", event => event.preventDefault());

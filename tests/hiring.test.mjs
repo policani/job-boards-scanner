@@ -68,6 +68,74 @@ test("industry selection combines sectors and individual labels, including newly
   assert.equal(report({ industry: [] }).total, 5);
 });
 
+test("profile titles, exclusions and industry narrow the same company and city listings", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [
+    job(1, "", { title: "Sr. Program Manager", industry: "Software" }),
+    job(2, "", { title: "Project Director", industry: "Software" }),
+    job(3, "", { title: "Program Manager", industry: "Banking" }),
+    job(4, "", { title: "Program Manager", industry: "Software", company: "Excluded" }),
+    job(5, "", { title: "Program Manager Intern", industry: "Software" }),
+    job(6, "", { industry: "Software" })
+  ]);
+  const profile = {
+    enabled: { primary: true, related: true, excludeEmployers: true, excludeTitles: true },
+    titles: ["Program Manager", "Project Director"],
+    criteria: { employerExclude: ["Excluded"], titleExclude: ["Intern"], seniorityTerms: ["Senior"] },
+    settings: {}
+  };
+  const filters = { industry: ["sector:Technology & telecom"], profile };
+  const r = s.hiringEmployerReport({ ...filters, period: "all" });
+  assert.equal(r.total, 2);
+  assert.equal(r.rows.length, 1);
+  assert.equal(r.cityJobs.get("us/wa/Seattle").size, 2);
+  profile.enabled.level = true;
+  assert.equal(s.hiringEmployerReport({ ...filters, period: "all" }).total, 1);
+  assert.equal(report().total, 6);
+});
+
+test("profile geography counts only qualifying locations within a multi-city opening", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [
+    job(1, "", { remote: "hybrid", secondaryLocations: ["Tacoma, WA", "Austin, TX", "Toronto, ON, Canada"] }),
+    job(2, "", { remote: "onsite" }),
+    job(3, "", { remote: "remote", location: "Remote, United States" })
+  ]);
+  const profile = {
+    enabled: { place: true, work: true }, titles: [], criteria: {},
+    settings: { locationCountry: "United States", regions: ["wa"], metroCities: ["Seattle"],
+      locationTypes: { remote: true, hybrid: true, onsite: false } }
+  };
+  const r = report({ profile });
+  assert.equal(r.total, 2);
+  assert.equal(r.cityCounts.size, 1);
+  assert.equal(r.cityCounts.get("us/wa/Seattle"), 1);
+  assert.equal(r.counts.has("us/tx"), false);
+  assert.equal(report({ profile, city: "us/tx/Austin" }).total, 0);
+});
+
+test("age, pay and travel use compact facts and refresh even when the board size stays fixed", () => {
+  s.hiringStart([src]);
+  const opening = job(1, "2026-06-17", {
+    comp: { low: 150000, high: 155000, currency: "USD" }, body: "We offer equity. Travel up to 10% required."
+  });
+  const profile = {
+    enabled: { age: true, pay: true, travel: true }, titles: [], criteria: {},
+    settings: { ageDays: 1, locationCountry: "United States", compFloor: 160000, compFloorExtra: 150000,
+      requireSalaryRange: true, extraEquity: true, travelMax: 20 }
+  };
+  s.hiringBoard(src, [opening, job(2, "2026-06-14", { comp: opening.comp, body: opening.body })]);
+  assert.equal(report({ profile }).total, 1);
+  const saved = s.hiring.jobs.get(s.postingIdentity(opening));
+  assert.equal(saved.body, undefined);
+  assert.equal(saved.travelHigh, 10);
+  profile.enabled.age = false;
+  const filters = { period: "all", profile };
+  assert.equal(s.hiringEmployerReport(filters).total, 2);
+  s.hiringBoard(src, [{ ...opening, body: "We offer equity. Travel up to 50% required." }, job(2, "")]);
+  assert.equal(s.hiringEmployerReport(filters).total, 0);
+});
+
 test("city focus uses configured places only and respects the map and profile regions", () => {
   const settings = { locationCountry: "United States", metroPreset: "custom", metroCities: [] };
   const focus = (metroCities, area = "all", regions) =>
