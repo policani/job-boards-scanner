@@ -30,7 +30,9 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 Filter by title, location, industry, job type and work arrangement. Break down the counts by work arrangement or job type. Today, this week (Monday onward), this month and this year use your local calendar. **All listed jobs** includes postings without a usable date. Industry and job type depend on board metadata. Missing values appear as **Unknown**.
 
-Choose **States & provinces** or **Cities**. Pick a country or the US West Coast, then select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
+Use **Industry** to select one or more sectors. Expand **Show types** to check individual industry labels from the boards. A checked sector includes new types as they arrive. **Clear all** restores all industries.
+
+Choose **States & provinces** or **Cities**. The city view frames the recognized places in your profile's **Configuration > Where & when > Included cities** list. With no matching cities it shows the full chosen area. Select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
 
 **Waiting for you** shows unhandled Main candidates and close Review matches. A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 

@@ -3,7 +3,7 @@ import test from "node:test";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS"]
+  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -46,14 +46,38 @@ test("filters intersect, and multiple locations count only once per company and 
       secondaryLocations: ["Tacoma, WA", "Austin, TX"] }),
     job(2, "", { location: "Remote" }), job(3, "", { title: "Analyst" })
   ]);
-  const r = report({ title: "engineer", place: "Austin", type: "Full-time", industry: "Software", work: "Hybrid" });
+  const r = report({ title: "engineer", place: "Austin", type: "Full-time", industry: ["Software"], work: "Hybrid" });
   assert.equal(r.total, 1);
   assert.equal(r.counts.get("us/wa"), 1);
   assert.equal(r.counts.get("us/tx"), 1);
   assert.equal(report().rows[0].company, "Acme");
   assert.equal(report().unmapped, 1);
   assert.equal(report({ region: "us/wa" }).total, 2);
-  assert.equal(report({ industry: "unknown" }).total, 2);
+  assert.equal(report({ industry: ["unknown"] }).total, 2);
+});
+
+test("industry selection combines sectors and individual labels, including newly scanned types", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [job(1, "", { industry: "Software" }), job(2, "", { industry: "Banking" }),
+    job(3, "", { industry: "Insurance" }), job(4, "")]);
+  const industry = ["sector:Technology & telecom", "Insurance"];
+  assert.equal(report({ industry }).total, 2);
+  s.hiringBoard(src, [job(5, "", { industry: "Information Technology & Services" })]);
+  assert.equal(report({ industry }).total, 3);
+  assert.equal(report({ industry: ["Software", "Banking", "unknown"] }).total, 3);
+  assert.equal(report({ industry: [] }).total, 5);
+});
+
+test("city focus uses configured places only and respects the map and profile regions", () => {
+  const settings = { locationCountry: "United States", metroPreset: "custom", metroCities: [] };
+  const focus = (metroCities, area = "all", regions) =>
+    Array.from(s.hiringCityFocus({ ...settings, metroCities, regions }, area), city => city.name);
+  assert.deepEqual(focus([]), []);
+  assert.deepEqual(focus(["Seattle", "Bellevue", "Seattle"]), ["Seattle", "Bellevue"]);
+  assert.deepEqual(focus(["Austin"], "west"), []);
+  assert.deepEqual(focus(["Austin", "Seattle"], "all", ["tx"]), ["Austin"]);
+  assert.deepEqual(focus(["Springfield"]), []);
+  assert.deepEqual(focus(["Unrecognized place"]), []);
 });
 
 test("geographic boundaries cover each region once and distinguish cross-border places", () => {
