@@ -14,7 +14,7 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 **Ranked matches.** Main Candidates show the match score, board-reported age, company, source, location, salary when posted, and travel. **Read** and **Apply** sit together on each row. Rows distinguish recent postings from newly seen older listings.
 
-![Sample Main Candidates showing scores, ages, New and Newly seen badges, Read and Apply under Open, and I applied and Hide under Mark](screenshots/main-candidates.png)
+![Sample Main Candidates showing scores, ages, New badges, Read and Apply under Open, and I applied and Hide under Mark](screenshots/main-candidates.png)
 
 **A look for every screen.** Choose from 16 themes, from the default Charcoal Inverse to nine paired-color palettes such as Sky & Navy, Forest & Lime and Espresso & Cream. Each theme in the menu shows its page, card, accent and button colors before you pick it, and every theme keeps text readable against its background.
 
@@ -28,11 +28,17 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 **Who is hiring?** Open **Hiring heat map** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Each scan starts fresh. The board count shows how much of the scan has responded. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
 
+![World hiring heat map with sample openings ranked by country](screenshots/hiring-heat-map.png)
+
 Filter by title, location, industry, job type and work arrangement. Break down the counts by work arrangement or job type. Today, this week (Monday onward), this month and this year use your local calendar. **All listed jobs** includes postings without a usable date. Industry and job type depend on board metadata. Missing values appear as **Unknown**.
 
 Use **Industry** to select one or more sectors before or during a scan. Expand **Show types** to check individual industry labels from the boards. A checked sector includes new types as they arrive. **Clear all** restores all industries.
 
+![Industry picker with Healthcare and life sciences selected alongside Cybersecurity and Information Technology](screenshots/industry-filters.png)
+
 The heat map opens on your recognized target location. It uses the report's **Location** field first, then the profile's **Configuration > Where & when** city list or selected regions. With no specific target it shows the world. **World** ranks countries. **North America** provides state, province and city detail for the US, Canada and Mexico. Select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
+
+![City map centered on Seattle after entering it in the Location field](screenshots/city-map.png)
 
 **Waiting for you** shows unhandled Main candidates and close Review matches. A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
