@@ -80,6 +80,20 @@ test("city focus uses configured places only and respects the map and profile re
   assert.deepEqual(focus(["Unrecognized place"]), []);
 });
 
+test("world counts include international employers and count a posting once per country", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [
+    job(1, "", { location: "Paris, France" }), job(2, "", { location: "London, United Kingdom" }),
+    job(3, "", { location: "Seattle, WA; Austin, TX; Toronto, ON" }), job(4, "", { location: "Remote" })
+  ]);
+  const world = report({ nation: "world" });
+  assert.equal(world.total, 4);
+  assert.equal(world.unmapped, 1);
+  for (const code of ["fr", "gb", "us", "ca"]) assert.equal(world.counts.get("world/" + code), 1);
+  assert.equal(report({ nation: "world", region: "world/fr" }).total, 1);
+  assert.equal(report({ nation: "world", region: "world/us" }).total, 1);
+});
+
 test("geographic boundaries cover each region once and distinguish cross-border places", () => {
   for (const nation of ["us", "ca", "mx"]) {
     const codes = Object.keys(s.hiringGeography.regions).filter(key => key.startsWith(nation + "/")).map(key => key.split("/")[1]);
