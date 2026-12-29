@@ -3,7 +3,7 @@ import test from "node:test";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus"]
+  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -62,7 +62,7 @@ test("industry selection combines sectors and individual labels, including newly
     job(3, "", { industry: "Insurance" }), job(4, "")]);
   const industry = ["sector:Technology & telecom", "Insurance"];
   assert.equal(report({ industry }).total, 2);
-  s.hiringBoard(src, [job(5, "", { industry: "Information Technology & Services" })]);
+  s.hiringBoard({ ...src, slug: "second" }, [job(5, "", { industry: "Information Technology & Services" })]);
   assert.equal(report({ industry }).total, 3);
   assert.equal(report({ industry: ["Software", "Banking", "unknown"] }).total, 3);
   assert.equal(report({ industry: [] }).total, 5);
@@ -123,4 +123,27 @@ test("city counts distinguish ambiguous places and deduplicate multiple location
   assert.equal(report({ nation: "west" }).total, 1);
   assert.equal(report({ nation: "west" }).cityCounts.size, 2);
   assert.equal(report({ city: "us/or/Portland" }).total, 1);
+});
+
+test("a refresh reconciles board snapshots and same-size edits in the map and employer totals", () => {
+  const other = { ...src, slug: "second" };
+  const live = () => s.hiringEmployerReport({ period: "all", nation: "all" });
+  s.hiringStart([src, other]);
+  const first = job(201, "");
+  s.hiringBoard(src, [first, job(202, "")]);
+  s.hiringBoard(other, [first, job(203, "")]);
+  assert.equal(live().total, 3);
+  s.hiringStart([src, other]);
+  assert.equal(live().total, 3);
+  s.hiringBoard(src, [job(202, "", { location: "Tacoma, WA" })]);
+  assert.equal(live().total, 3);
+  assert.equal(live().cityCounts.get("us/wa/Tacoma"), 1);
+  assert.equal(s.miniMap.counts.get("us/wa/Seattle"), 2);
+  s.hiringBoard(other, Object.assign([job(204, "")], { partial: true }));
+  assert.equal(live().total, 4);
+  s.hiringBoard(other, []);
+  assert.equal(live().total, 1);
+  s.removeHiringPosting(s.postingIdentity(job(202, "")));
+  assert.equal(live().total, 0);
+  assert.equal(s.miniMap.counts.size, 0);
 });

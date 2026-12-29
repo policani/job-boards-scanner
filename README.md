@@ -26,17 +26,17 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
 
-**Who is hiring?** Open **Hiring heat map** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Each scan starts fresh. The board count shows how much of the scan has responded. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
+**Who is hiring?** Open **Hiring heat map** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Your browser saves opening summaries locally and restores them when you reopen the scanner. Each successful full board response replaces that board's previous listings. A failed check preserves the last snapshot, and partial pages can add or update listings. The first visit shows scan progress and an estimate once the scan speed is known. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
 
 ![World hiring heat map with sample openings ranked by country](screenshots/hiring-heat-map.png)
 
 Filter by title, location, industry, job type and work arrangement. Break down the counts by work arrangement or job type. Today, this week (Monday onward), this month and this year use your local calendar. **All listed jobs** includes postings without a usable date. Industry and job type depend on board metadata. Missing values appear as **Unknown**.
 
-Use **Industry** to select one or more sectors before or during a scan. Expand **Show types** to check individual industry labels from the boards. A checked sector includes new types as they arrive. **Clear all** restores all industries.
+Use **Industry** to select one or more sectors before or during a scan. Select a sector heading to show or hide the individual industry labels. Its checkbox selects the whole sector and opens the list. A checked sector includes new types as they arrive. **Clear all** restores all industries.
 
 ![Industry picker with Healthcare and life sciences selected alongside Cybersecurity and Information Technology](screenshots/industry-filters.png)
 
-The heat map opens on your recognized target location. It uses the report's **Location** field first, then the profile's **Configuration > Where & when** city list or selected regions. With no specific target it shows the world. **World** ranks countries. **North America** provides state, province and city detail for the US, Canada and Mexico. Select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
+Select the mini map beside the Search animation to open the larger map. The mini map follows your configured metro area, states or country. It uses the report's **Location** field first, then the profile's **Configuration > Where & when** city list or selected regions. The map opens in **Cities** for US, Canadian and Mexican searches. The city ranking follows the visible area as you pan and zoom. **World** ranks countries. **North America** provides state, province and city detail for the US, Canada and Mexico. Select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
 
 ![City map centered on Seattle after entering it in the Location field](screenshots/city-map.png)
 
