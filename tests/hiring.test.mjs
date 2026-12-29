@@ -3,7 +3,7 @@ import test from "node:test";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringMaps", "NATIONS"]
+  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -56,9 +56,9 @@ test("filters intersect, and multiple locations count only once per company and 
   assert.equal(report({ industry: "unknown" }).total, 2);
 });
 
-test("map tiles cover each region once and distinguish cross-border places", () => {
-  for (const [nation, rows] of Object.entries(s.hiringMaps)) {
-    const codes = rows.join(" ").split(" ").filter(code => code !== ".");
+test("geographic boundaries cover each region once and distinguish cross-border places", () => {
+  for (const nation of ["us", "ca", "mx"]) {
+    const codes = Object.keys(s.hiringGeography.regions).filter(key => key.startsWith(nation + "/")).map(key => key.split("/")[1]);
     assert.deepEqual(codes.sort(), Object.keys(s.NATIONS[nation].regions).sort());
   }
   for (const [place, expected] of [
@@ -66,4 +66,23 @@ test("map tiles cover each region once and distinguish cross-border places", () 
     ["Mexico City, CDMX, Mexico", ["mx/cmx"]], ["Remote, United States", []], ["Paris, France", []],
     ["Seattle", ["us/wa"]], ["New York, NY; Toronto, ON", ["us/ny", "ca/on"]]
   ]) assert.deepEqual([...s.hiringRegions(place)], expected, place);
+});
+
+test("city counts distinguish ambiguous places and deduplicate multiple locations", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [
+    job(10, "", { secondaryLocations: ["Seattle, WA", "Portland, OR"] }),
+    job(11, "", { location: "Springfield" }),
+    job(12, "", { location: "Remote" }),
+    job(13, "", { location: "Toronto, ON, Canada" }),
+    job(14, "", { location: "Mexico City, CDMX, Mexico" })
+  ]);
+  const r = report();
+  assert.equal(r.cityCounts.get("us/wa/Seattle"), 1);
+  assert.equal(r.cityCounts.get("ca/on/Toronto"), 1);
+  assert.equal(r.cityCounts.get("mx/cmx/Mexico City"), 1);
+  assert.equal(r.withoutCity, 2);
+  assert.equal(report({ nation: "west" }).total, 1);
+  assert.equal(report({ nation: "west" }).cityCounts.size, 2);
+  assert.equal(report({ city: "us/or/Portland" }).total, 1);
 });

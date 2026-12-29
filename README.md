@@ -26,11 +26,13 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
 
-**Who is hiring?** Open **Top hiring companies** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Each scan starts fresh. The board count shows how much of the scan has responded. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
+**Who is hiring?** Open **Hiring heat map** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Each scan starts fresh. The board count shows how much of the scan has responded. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
 
 Filter by title, location, industry, job type and work arrangement. Break down the counts by work arrangement or job type. Today, this week (Monday onward), this month and this year use your local calendar. **All listed jobs** includes postings without a usable date. Industry and job type depend on board metadata. Missing values appear as **Unknown**.
 
-Open **Hiring heat map** to select a US state, Canadian province or territory, or Mexican state. A posting with several locations counts once in each matching region and once in the employer total. Locations without a recognized region stay in the overall count.
+Choose **States & provinces** or **Cities**. Pick a country or the US West Coast, then select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
+
+**Waiting for you** shows unhandled Main candidates and close Review matches. A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 **Are you keeping up, and is your search tuned?** The Analytics tab charts new matches against jobs you marked Applied or Hidden, shows what earns a match and what keeps jobs in Review, lists near misses and the title matches a later check set aside, and points each finding to the setting behind it. Scanner health sits below.
 
