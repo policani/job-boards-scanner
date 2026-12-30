@@ -64,3 +64,43 @@ test("a backup that names no saved profile opens its first one", () => {
   page.importBackup(page.readBackup(JSON.stringify(file(["First", "Second"], undefined))));
   assert.equal(nameOf(page, page.active()), "First");
 });
+
+test("the exported active profile wins over an older default and survives a fresh page load", () => {
+  const page = loadScanner(undefined, {
+    globals, exports: ["readBackup", "importBackup", "backupData", "localStorage", library]
+  });
+  const backup = file(["My search", "Work"], "file-My search");
+  backup.entries[0].settings = {};
+  backup.activeProfileId = "file-Work";
+  page.importBackup(page.readBackup(JSON.stringify(backup)));
+  const saved = page.backupData();
+  assert.equal(saved.activeProfileId, page.active());
+  assert.equal(saved.defaultId, page.active());
+  const reopened = loadScanner(undefined, {
+    globals: { ...globals, localStorage: page.localStorage }, exports: [library]
+  });
+  assert.equal(reopened.active(), page.active());
+  assert.equal(nameOf(reopened, reopened.active()), "Work");
+});
+
+test("an older blank starter default yields to a configured search, including on reimport", () => {
+  const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", library] });
+  const backup = file(["My search", "Work"], "file-My search");
+  backup.entries[0].settings = { titleStrong: [], titleModerate: [] };
+  const text = JSON.stringify(backup);
+  page.importBackup(page.readBackup(text));
+  const work = page.active();
+  assert.equal(nameOf(page, work), "Work");
+  page.importBackup(page.readBackup(text));
+  assert.equal(page.active(), work);
+  assert.equal(page.saved().defaultId, work);
+});
+
+test("missing IDs do not cause the last blank profile to override a saved search", () => {
+  const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", library] });
+  const backup = file(["Work", "Blank"], undefined);
+  for (const entry of backup.entries) delete entry.id;
+  backup.entries[1].settings = {};
+  page.importBackup(page.readBackup(JSON.stringify(backup)));
+  assert.equal(nameOf(page, page.active()), "Work");
+});
