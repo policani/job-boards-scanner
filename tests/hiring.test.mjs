@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
+let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch"]
+  globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
+  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -112,6 +114,41 @@ test("profile geography counts only qualifying locations within a multi-city ope
   assert.equal(r.cityCounts.get("us/wa/Seattle"), 1);
   assert.equal(r.counts.has("us/tx"), false);
   assert.equal(report({ profile, city: "us/tx/Austin" }).total, 0);
+});
+
+test("compiled profile titles agree with search on whole words, abbreviations, symbols and gaps", () => {
+  for (const terms of [["Senior", "C#", "Program Manager", "HR"], ["Engineer", "Équipe", "IT"]]) {
+    const include = s.hiringTitleTest(terms, true);
+    const exclude = s.hiringTitleTest(terms, false);
+    for (const title of ["Sr. Analyst", "C# Developer", "C++ Developer", "Program Delivery Manager",
+      "HR Partner", "Engineering Manager", "Equipe", "IT Lead", "Audit Director"]) {
+      assert.equal(include(title, s.titleNorm(title)), Boolean(s.hasAnyTitle(title, terms).length), title);
+      assert.equal(exclude(title, s.titleNorm(title)), Boolean(s.titleExcludeHits(title, terms).length), title);
+    }
+  }
+});
+
+test("a new filter cancels a pending report and board changes during the rebuild count once", () => {
+  s.hiringStart([src]);
+  const jobs = Array.from({ length: 5001 }, (_, i) => job(i, ""));
+  s.hiringBoard(src, jobs);
+  timers = [];
+  try {
+    const first = { period: "all", title: "Engineer" };
+    const latest = { period: "all", title: "Analyst" };
+    assert.equal(s.hiringEmployerReport(first, true), null);
+    assert.equal(s.hiringEmployerReport(latest, true), null);
+    timers.shift()();
+    assert.equal(s.hiring.report.result, null);
+    s.hiringBoard(src, Object.assign([job(0, "", { title: "Analyst" })], { partial: true }));
+    while (timers.length) timers.shift()();
+    const updated = s.hiringEmployerReport(latest, true);
+    assert.equal(updated.total, 1);
+    assert.equal(updated.cityJobs.get("us/wa/Seattle").size, 1);
+    assert.equal(s.hiringEmployerReport(latest, true).total, 1);
+  } finally {
+    timers = undefined;
+  }
 });
 
 test("age, pay and travel use compact facts and refresh even when the board size stays fixed", () => {

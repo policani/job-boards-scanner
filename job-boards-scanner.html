@@ -2763,7 +2763,7 @@
           <button type="button" class="secondary" id="hiringReset">Reset view</button>
         </div>
       </div>
-      <div class="hiring-map-grid">
+      <div class="hiring-map-grid" id="hiringMapGrid">
         <div class="hiring-map-surface">
           <canvas id="hiringCanvas" tabindex="0" aria-label="Hiring heat map" aria-describedby="hiringMapHint"></canvas>
           <div id="hiringTip" hidden></div>
@@ -2970,6 +2970,7 @@ const UI_STRINGS = [
   ["Total only", "Total uniquement", "Solo el total"],
   ["Reset filters", "Réinitialiser les filtres", "Restablecer filtros"],
   ["Configuration filters", "Filtres de configuration", "Filtros de configuración"],
+  ["Updating openings…", "Mise à jour des offres…", "Actualizando vacantes…"],
   ["Country, regions & metro area", "Pays, régions et zone urbaine", "País, regiones y área metropolitana"],
   ["Main or Review results", "Résultats principaux ou à revoir", "Resultados principales o para revisión"],
   ["Use your active profile. Selecting both title lists matches either list. Other filters apply together.", "Les filtres utilisent votre profil actif. Si vous cochez les deux listes de titres, une seule correspondance suffit. Les autres filtres se cumulent.", "Los filtros usan tu perfil activo. Si marcas ambas listas de títulos, basta con coincidir con una. Los demás filtros se combinan."],
@@ -11984,12 +11985,13 @@ function preparedHit(p, normText, rawText, wholeWords = false) {
   if (!p.q) return false;
   return wholeWords || p.whole ? ` ${normText} `.includes(` ${p.q} `) : normText.includes(p.q);
 }
+const WHOLE_TITLE_WORDS = false;
 // Excluded titles match inside longer words (Engineer removes Engineering Manager), except the
 // symbol and one- or two-letter terms above.
 function titleExcludeHits(title, terms) {
   const raw = String(title || "");
   const t = titleNorm(raw);
-  return (terms || []).filter(term => term && preparedHit(prepareTerm(term, true), t, raw));
+  return (terms || []).filter(term => term && preparedHit(prepareTerm(term, true), t, raw, WHOLE_TITLE_WORDS));
 }
 // Job titles shorten Senior to "Sr" or "Sr.", so titles and title terms read it as the word:
 // "Senior" matches "Sr. Program Manager" and "Sr Manager" matches "Senior Manager".
@@ -12024,7 +12026,7 @@ function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   }
   return false;
 }
-function hasAnyTitle(text, terms, wholeWords = false) {
+function hasAnyTitle(text, terms, wholeWords = WHOLE_TITLE_WORDS) {
   const raw = String(text || "");
   const t = titleNorm(raw);
   const tokens = titleTokens(raw);
@@ -18034,6 +18036,7 @@ function changeHiringJob(id, job) {
   }
   if (job) {
     hiring.jobs.set(id, job);
+    postingKeys.set(job, id);
     if (hiring.report) hiring.report.added.push(job);
     countHiringPlace(job, 1);
     if (job.industry !== "unknown") hiring.industries.add(job.industry);
@@ -18250,6 +18253,39 @@ function hiringSince(period, now) {
   if (period === "year") d.setMonth(0, 1);
   return d.getTime();
 }
+// The map only needs a yes/no answer. Compile the same normalized phrases and
+// ordered-token rules once, keeping symbol terms on their original regex path.
+function hiringTitleTest(terms, ordered) {
+  const phrases = [], symbols = [], byFirstWord = new Map();
+  for (const term of terms) {
+    const p = prepareTerm(term, true);
+    if (p.re) { symbols.push(p.re); continue; }
+    if (!p.q) continue;
+    const boundary = WHOLE_TITLE_WORDS || p.whole ? "\\b" : "";
+    phrases.push(boundary + p.q + boundary);
+    if (ordered && p.q.includes(" ")) {
+      const words = p.q.split(" ");
+      if (!byFirstWord.has(words[0])) byFirstWord.set(words[0], []);
+      byFirstWord.get(words[0]).push(words);
+    }
+  }
+  const pattern = phrases.length ? new RegExp(phrases.join("|")) : null;
+  return (raw, normalized) => {
+    if (pattern?.test(normalized) || symbols.some(re => re.test(raw))) return true;
+    if (!byFirstWord.size) return false;
+    const tokens = normalized.split(" ");
+    return tokens.some(word => byFirstWord.get(word)?.some(phrase => hasOrderedTitleTokens(tokens, phrase)));
+  };
+}
+function prepareHiringProfile(profile) {
+  if (!profile) return null;
+  const { enabled, criteria, titles } = profile;
+  const include = titles.length && hiringTitleTest(titles, true);
+  const level = enabled.level && criteria.seniorityTerms.length && hiringTitleTest(criteria.seniorityTerms, true);
+  const exclude = enabled.excludeTitles && hiringTitleTest(criteria.titleExclude, false);
+  const employers = new Map(), locations = new Map();
+  return { ...profile, include, level, exclude, employers, locations };
+}
 function hiringProfileMatch(job, profile, now) {
   const { enabled, criteria, settings, matches } = profile;
   if (matches && !matches.has(job.id || postingIdentity(job))) return false;
@@ -18258,17 +18294,23 @@ function hiringProfileMatch(job, profile, now) {
     const end = job.posted + (job.dateOnly ? DAY_MS - 1 : 0);
     if (now - end > settings.ageDays * DAY_MS) return false;
   }
+  if (profile.include || profile.level || profile.exclude) {
+    const title = titleNorm(job.title);
+    if (profile.include && !profile.include(job.title, title)) return false;
+    if (profile.level && !profile.level(job.title, title)) return false;
+    if (profile.exclude && (profile.exclude(job.title, title) || titleHardRegex(job.title))) return false;
+  }
   if (enabled.excludeEmployers) {
     const company = job.rawCompany || job.company;
-    if (employerExcludeHit(company, criteria.employerExclude) || employerExcludeHit(job.company, criteria.employerExclude)) return false;
-    if (typeof stateLimitHit === "function" && stateLimitHit(company, settings.hireState, settings.hireStateSkip)) return false;
+    const key = company + "\0" + job.company;
+    if (!profile.employers.has(key)) {
+      const excluded = employerExcludeHit(company, criteria.employerExclude) ||
+        employerExcludeHit(job.company, criteria.employerExclude) ||
+        (typeof stateLimitHit === "function" && stateLimitHit(company, settings.hireState, settings.hireStateSkip));
+      profile.employers.set(key, Boolean(excluded));
+    }
+    if (profile.employers.get(key)) return false;
   }
-  if (enabled.excludeTitles) {
-    const hits = titleExcludeHits(job.title, criteria.titleExclude);
-    if (hardTitleExcludeReason(job.title, hits) || titleHardRegex(job.title)) return false;
-  }
-  if (enabled.level && criteria.seniorityTerms.length && !hasAnyTitle(job.title, criteria.seniorityTerms).length) return false;
-  if (profile.titles.length && !hasAnyTitle(job.title, profile.titles).length) return false;
   if (enabled.travel && job.travelHigh > settings.travelMax) return false;
   if (enabled.pay) {
     const currency = NATIONS[nationOf(settings.locationCountry)]?.currency || "USD";
@@ -18283,18 +18325,29 @@ function hiringProfileMatch(job, profile, now) {
 }
 // Filter each listed place before counting a multi-location opening, so a matching
 // city cannot bring the employer's other cities into the profile's area.
-function hiringProfileLocation(job, settings) {
+function hiringProfileLocation(job, profile) {
+  const { settings, locations } = profile;
+  const key = (job.work === "Remote" ? "R" : "O") + job.location;
+  if (locations.has(key)) return locations.get(key);
   const nation = nationOf(settings.locationCountry);
-  return job.location.split(/[;|/]+/).filter(place => {
+  const location = job.location.split(/[;|/]+/).filter(place => {
     if (nation === "other") return countryMatches(place, settings);
     const { countries } = hiringLocation(place);
     if (countries.size && !countries.has("world/" + nation)) return false;
     if (job.work === "Remote") return true;
     return regionMatches(place, settings) && (!settings.metroCities.length || containsMetroLocation(place, settings));
   }).join("; ");
+  locations.set(key, location);
+  return location;
 }
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
+  return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
+}
+function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
   const { period, title, place, type, work, industry, region } = filters;
+  const profile = prepareHiringProfile(filters.profile);
+  let deadline = sliced ? performance.now() + 8 : 0;
+  let visited = 0;
   const since = hiringSince(period, now);
   const query = prepareTerm(title);
   const area = termNorm(place);
@@ -18309,11 +18362,15 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   };
   let total = previous?.total || 0, undated = previous?.undated || 0, unmapped = previous?.unmapped || 0;
   for (const job of jobs) {
+    if (sliced && ++visited % 128 === 0 && performance.now() >= deadline) {
+      yield;
+      deadline = performance.now() + 8;
+    }
     if (type && job.type !== type || work && job.work !== work || !hiringIndustryMatch(job, industry)) continue;
     if (title && !preparedHit(query, termNorm(job.title), job.title)) continue;
-    if (filters.profile && !hiringProfileMatch(job, filters.profile, now)) continue;
-    const location = filters.profile?.enabled.place ? hiringProfileLocation(job, filters.profile.settings) : job.location;
-    if (filters.profile?.enabled.place && !location) continue;
+    if (profile && !hiringProfileMatch(job, profile, now)) continue;
+    const location = profile?.enabled.place ? hiringProfileLocation(job, profile) : job.location;
+    if (profile?.enabled.place && !location) continue;
     if (area && !termNorm(location).includes(area)) continue;
     const dated = Number.isFinite(job.posted) && job.posted <= now;
     if (period !== "all" && dated && job.posted < since) continue;
@@ -18359,19 +18416,52 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity };
 }
 
+// Snapshot the references, then yield to input and paint between batches.
+// Changes from boards arriving during the pass queue on the same cache entry.
+function buildHiringReport(cache, filters, now, jobs, previous, delta) {
+  const steps = hiringReportSteps(jobs, filters, now, previous, delta, true);
+  const advance = () => {
+    if (hiring.report !== cache) return;
+    const step = steps.next();
+    if (!step.done) { setTimeout(advance, 0); return; }
+    cache.result = step.value;
+    renderHiring();
+    requestMiniMap();
+  };
+  setTimeout(advance, 0);
+}
 // Apply only changes since the last render. Equal totals can hide a move
 // from one city or company to another.
-function hiringEmployerReport(filters) {
+function hiringEmployerReport(filters, interactive = false) {
   const now = Date.now();
   // A rolling age limit can expire postings without any board changing.
   const clock = filters.profile?.enabled.age ? Math.floor(now / 60000) : hiringSince(filters.period, now);
-  const key = JSON.stringify([filters, clock, filters.profile?.matches && [...filters.profile.matches]]);
+  const ids = filters.profile?.matches && [...filters.profile.matches];
+  const key = JSON.stringify([filters, clock, ids]);
   if (hiring.report?.key !== key) {
-    hiring.report = { key, added: [], removed: [], result: hiringReport(hiring.jobs.values(), filters, now) };
+    hiring.report = { key, added: [], removed: [], result: null };
+    // Saved results already have posting identities. Look up just those openings
+    // instead of parsing the application links for the entire catalog.
+    const jobs = ids ? ids.map(id => hiring.jobs.get(id)).filter(Boolean) : hiring.jobs.values();
+    if (interactive && (ids ? jobs.length : hiring.jobs.size) > 5000) {
+      buildHiringReport(hiring.report, filters, now, ids ? jobs : [...jobs], null, 1);
+      return null;
+    }
+    hiring.report.result = hiringReport(jobs, filters, now);
   }
   const cache = hiring.report;
-  if (cache.added.length) cache.result = hiringReport(cache.added.splice(0), filters, now, cache.result);
-  if (cache.removed.length) cache.result = hiringReport(cache.removed.splice(0), filters, now, cache.result, -1);
+  if (!cache.result) return null;
+  for (const [changes, delta] of [[cache.added, 1], [cache.removed, -1]]) {
+    if (!changes.length) continue;
+    const jobs = changes.splice(0);
+    if (interactive && jobs.length > 5000) {
+      const previous = cache.result;
+      cache.result = null;
+      buildHiringReport(cache, filters, now, jobs, previous, delta);
+      return null;
+    }
+    cache.result = hiringReport(jobs, filters, now, cache.result, delta);
+  }
   return cache.result;
 }
 
@@ -18904,7 +18994,11 @@ function drawMiniMap(now) {
   const filtered = filters.profile || filters.title || filters.place || filters.type || filters.work || filters.industry.length ||
     filters.period !== "all" || $("hiringScope").value === "waiting";
   const report = filtered ? ($("hiringScope").value === "waiting"
-    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters)) : null;
+    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters, true)) : null;
+  if (filtered && !report) {
+    $("miniStatus").textContent = uiText("Updating openings…");
+    return;
+  }
   m.regionCounts = report?.counts || (world ? m.countries : m.regions);
   m.regionPeak = Math.max(1,...m.regionCounts.values());
   const counts = m.layer === "city" ? report?.cityCounts || m.counts : m.regionCounts;
@@ -19588,9 +19682,26 @@ function renderHiring(candidates) {
   updateIndustryPicker();
   updateHiringFocus();
   const filters = hiringFilters();
+  const showWaiting = $("hiringScope").value === "waiting";
+  if (showWaiting && !hiring.report?.result) hiring.report = null;
+  const employerReport = showWaiting ? null : hiringEmployerReport(filters, true);
+  const view = $("hiringView");
+  const pending = !showWaiting && !employerReport;
+  view.setAttribute("aria-busy", String(pending));
+  $("hiringMapGrid").inert = pending;
+  if (pending) {
+    $("hiringTotal").textContent = $("hiringCompanies").textContent = "–";
+    $("hiringCoverage").textContent = uiText("Updating openings…");
+    $("hiringEmpty").hidden = $("hiringLocal").hidden = $("hiringTable").hidden = true;
+    $("hiringTiles").replaceChildren();
+    $("hiringMapInfo").textContent = "";
+    $("hiringTip").hidden = true;
+    hiringMap.report = null;
+    hiringMap.list = "";
+    return;
+  }
   const waiting = hiringWaiting(candidates || shownCandidates());
-  const report = $("hiringScope").value === "waiting"
-    ? hiringReport(waiting.values(), filters) : hiringEmployerReport(filters);
+  const report = showWaiting ? hiringReport(waiting.values(), filters) : employerReport;
   const fmt = new Intl.NumberFormat(uiLocale()).format;
   const date = new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" });
   $("hiringTotal").textContent = fmt(report.total);
@@ -19974,7 +20085,7 @@ function setView(view) {
   if (view === "applied") renderAppliedLog();
   if (view === "hiring") renderHiring();
   else {
-    hiring.report = null;
+    if (view !== "search") hiring.report = null;
     hiringMap.cityJobs = null;
     hiringMap.report = null;
     hiringMap.readRows = [];
