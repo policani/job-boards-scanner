@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked", "placeCounts", "hiringCompanyJobs"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -354,14 +354,15 @@ test("a refresh reconciles board snapshots and same-size edits in the map and em
   assert.equal(live().cityCounts.get("us/wa/Tacoma"), 1);
   assert.equal(live().cityJobs.get("us/wa/Tacoma").size, 1);
   assert.equal(live().cityJobs.get("us/wa/Seattle").size, 2);
-  assert.equal(s.miniMap.counts.get("us/wa/Seattle"), 2);
+  assert.equal(s.placeCounts("cities").get("us/wa/Seattle"), 2);
+  assert.equal(s.placeCounts("cities", ["onsite"]).size, 0);
   s.hiringBoard(other, Object.assign([job(204, "")], { partial: true }));
   assert.equal(live().total, 4);
   s.hiringBoard(other, []);
   assert.equal(live().total, 1);
   s.removeHiringPosting(s.postingIdentity(job(202, "")));
   assert.equal(live().total, 0);
-  assert.equal(s.miniMap.counts.size, 0);
+  assert.equal(s.placeCounts("cities").size, 0);
   assert.equal(live().cityJobs.size, 0);
 });
 
@@ -574,4 +575,43 @@ test("with the box cleared the map holds every applied and hidden job, open or c
   s.appliedJobs.clear();
   s.hiddenJobs.clear();
   s.saveMarks();
+});
+
+test("the work arrangement applies to every opening too, and an unstated one stays", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, ["remote", "hybrid", "onsite", "unclear"].map((remote, i) => job(700 + i, "", { remote })));
+  const works = work => report({ work }).rows.flatMap(row => row.jobs.map(j => j.work)).sort().join();
+  assert.equal(works(null), "Hybrid,Onsite,Remote,Unknown");
+  assert.equal(works(["remote", "hybrid"]), "Hybrid,Remote,Unknown");
+  assert.equal(works(["onsite"]), "Onsite,Unknown");
+  assert.equal(works([]), "");
+  assert.equal(s.placeCounts("cities", ["remote", "hybrid"]).get("us/wa/Seattle"), 3);
+  // Closing a filtered-out opening leaves the running totals alone.
+  const live = () => s.hiringEmployerReport({ nation: "all", work: ["remote", "hybrid"] }).total;
+  assert.equal(live(), 3);
+  s.hiringBoard(src, [job(700, "", { remote: "remote" }), job(703, "", { remote: "unclear" })]);
+  assert.equal(live(), 2);
+});
+
+test("Companies is one list: companies A to Z, newest first inside each, or any column across the table", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [
+    job(801, "2026-06-10", { company: "zeta", title: "Zed" }), job(802, "2026-06-10", { company: "Beta", title: "Older" }),
+    job(803, "2026-06-16", { company: "Beta", title: "Newer" }), job(804, "2026-06-12", { company: "Alpha", title: "Only" })
+  ]);
+  const rows = report().rows, titles = () => s.hiringCompanyJobs(rows, "hiringRows").list.map(({ job }) => job.title).join();
+  s.state.tableSort = {};
+  assert.equal(titles(), "Only,Newer,Older,Zed");
+  assert.equal(s.hiringCompanyJobs(rows, "hiringRows").list.filter(row => row.first).length, 2);
+  s.state.tableSort.hiringRows = { key: "company", dir: "desc" };
+  assert.equal(titles(), "Zed,Newer,Older,Only");
+  s.state.tableSort.hiringRows = { key: "age", dir: "asc" };
+  assert.equal(titles().split(",")[0], "Newer");
+  s.state.tableSort = {};
+  s.hiring.jobLimit = 2;
+  const part = s.hiringCompanyJobs(rows, "hiringRows");
+  assert.equal(part.list.length, 2);
+  assert.equal(part.more, true);
+  s.hiring.jobLimit = 100;
+  assert.equal(s.hiringCompanyJobs(rows, "hiringRows").more, false);
 });

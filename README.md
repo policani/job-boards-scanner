@@ -26,7 +26,7 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
 
-**Who is hiring, and where?** Open **Hiring heat map** (the buildings icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings and ranks the companies behind them. Select a company to list its openings in the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Select a column header to sort. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
+**Who is hiring, and where?** Open **Hiring heat map** (the buildings icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings. **Companies**, below the map, lists them in one table with the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Each company's jobs sit together, companies from A to Z and newest first inside each. Select a column header to sort the whole table. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
 
 ![Hiring heat map zoomed to the Seattle metro area, with a 25-mile circle around Everett and sample openings by city](screenshots/city-map.png)
 
@@ -44,11 +44,11 @@ Use **Show** to choose what the map counts:
 
 - **Fits your settings** is the default.
 - **Main Candidates and Review Queue** shows the ones you have yet to handle, with close Review matches.
-- **All openings** turns your settings off and shows every opening on every board. A second menu then switches between the world and North America.
+- **All openings** turns off every setting except **Work arrangement**, so jobs of any title, pay, age or place appear. With Onsite off, onsite jobs stay out here too. A second menu then switches between the world and North America.
 
 ![World view under All openings, with sample openings ranked by country](screenshots/hiring-heat-map.png)
 
-Your browser saves opening summaries locally and restores them when you reopen the scanner. The boards on your map load first, so the last map is back within a few seconds and never counts up from 0. Each scan then updates it in place: totals move only by the openings a board added or closed. Choosing a region, a city or an industry counts the saved openings right away. The map stays up and usable while it updates, and a list under your pointer holds still until you move away, for up to 10 seconds. Open a city in the list beside the map to see each job title with its employer below it. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. Aggregate feeds are excluded. Each company shows how many of its openings are remote, hybrid or onsite; **Unknown** means the board doesn't say.
+Your browser saves opening summaries locally and restores them when you reopen the scanner. The boards on your map load first, so the last map is back within a few seconds and never counts up from 0. Each scan then updates it in place: totals move only by the openings a board added or closed. Choosing a region, a city or an industry counts the saved openings right away. The map stays up and usable while it updates, and a list under your pointer holds still until you move away, for up to 10 seconds. Open a city in the list beside the map to see each job title with its employer below it. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. Aggregate feeds are excluded. Openings whose board doesn't state a work arrangement stay on the map, labeled **Location unclear**.
 
 **Applied and hidden jobs leave the map too.** Mark a job **I applied** or **Hide** and it drops out of the city list, the dots, the counts and the companies, with the same **Undo** as Search. Clear **Hide applied and hidden** beside the count to bring marked jobs back into view, listed last and labeled. The map's box is separate from the ones on Search.
 
@@ -208,6 +208,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 30, 2026 (Build 2026-12-30.8: one work arrangement for every view, and one Companies table).** Remote, Hybrid and Onsite now apply everywhere, whichever view you set them in. **All openings** on the hiring heat map used to ignore them and now follows them too, as does the small map on **Search**. **Companies** is a single table in Main Candidates' columns, with each company's jobs together, newest first.
 
 **December 30, 2026 (Build 2026-12-30.7: roads on the small map, and every applied or hidden job on the big one).** The small map on **Search** shows the same roads, towns and water as **Cities** on the hiring heat map. Clear **Hide applied and hidden** on the heat map and it now holds every job you marked, including those whose posting has closed or no longer fits your settings. Zoomed all the way out, the count matches your Applied log and your hidden jobs, and jobs that name no city are listed under **No city on this map**. Zoom in and the list and counts narrow to the area in view. With a distance set, openings still follow the circle. **Regions** lists whole states and does not narrow as you zoom.
 
