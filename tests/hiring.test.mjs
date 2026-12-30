@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -193,20 +193,23 @@ test("compiled profile titles agree with search on whole words, abbreviations, s
   }
 });
 
-test("a new filter cancels a pending report and board changes during the rebuild count once", () => {
+test("a settings change keeps the last counts up while it is screened, and board changes meanwhile count once", () => {
   s.hiringStart([src]);
   const jobs = Array.from({ length: 5001 }, (_, i) => job(i, ""));
   s.hiringBoard(src, jobs);
+  const first = { profile: profileOf({}, { titleStrong: ["Engineer"] }) };
+  const latest = { profile: profileOf({}, { titleStrong: ["Analyst"] }) };
+  assert.equal(s.hiringEmployerReport(first).total, 5001);
   timers = [];
   try {
-    const first = { profile: profileOf({}, { titleStrong: ["Engineer"] }) };
-    const latest = { profile: profileOf({}, { titleStrong: ["Analyst"] }) };
-    assert.equal(s.hiringEmployerReport(first, true), null);
-    assert.equal(s.hiringEmployerReport(latest, true), null);
-    timers.shift()();
-    assert.equal(s.hiring.report.result, null);
-    s.hiringBoard(src, Object.assign([job(0, "", { title: "Analyst" })], { partial: true }));
+    s.screenHiring(latest.profile);
+    s.stepHiringFit(0);
+    assert.ok(s.hiringFit.rest, "still screening");
+    assert.equal(s.hiringFit.jobs.size, 5001, "the last screening stays in use");
+    // The first is new to the board's list and the second has just closed.
+    s.hiringBoard(src, Object.assign([job(0, "", { title: "Analyst" }), job(1, "", { closed: true })], { partial: true }));
     while (timers.length) timers.shift()();
+    while (!s.stepHiringFit(5));
     const updated = s.hiringEmployerReport(latest, true);
     assert.equal(updated.total, 1);
     assert.equal(updated.cityJobs.get("us/wa/Seattle").size, 1);
@@ -214,6 +217,52 @@ test("a new filter cancels a pending report and board changes during the rebuild
   } finally {
     timers = undefined;
   }
+});
+
+test("choosing a region counts the screened openings only, and a rescan moves the total by what changed", () => {
+  const other = { ...src, slug: "second" };
+  s.hiringStart([src, other]);
+  const profile = profileOf({}, { titleStrong: ["Engineer"] });
+  s.hiringBoard(src, [job(301, ""), job(302, "", { location: "Austin, TX" }), job(303, "", { title: "Nurse" })]);
+  s.hiringBoard(other, [job(304, "")]);
+  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
+  const screened = s.hiringFit.jobs;
+  assert.equal(s.hiringEmployerReport({ nation: "all", region: "us/tx", profile }).total, 1);
+  assert.equal(s.hiringFit.jobs, screened, "no second screening");
+  // The next scan starts: nothing is cleared.
+  s.hiringStart([src, other]);
+  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
+  s.hiringBoard(src, [job(301, ""), job(302, "", { location: "Austin, TX" }), job(305, "")]);
+  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 4);
+  s.hiringBoard(other, []);
+  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
+  assert.equal(s.hiringEmployerReport({ nation: "all", region: "us/tx", profile }).total, 1);
+});
+
+test("Search's counts keep each board's latest result between scans", () => {
+  const other = { ...src, slug: "second" };
+  const read = (fetched, stale, main, stops) => ({ sourceRun: { status: "ok", fetched, stale, analyzed: fetched - stale, main, review: 0 },
+    suppressed: stops.map(stop => ({ stop })) });
+  s.tallyBoard(src, read(10, 4, 1, ["score", "score", "place"]));
+  s.tallyBoard(other, read(5, 0, 0, ["pay"]));
+  assert.equal(s.boardTally.sum.fetched, 15);
+  // The same board again: its result is replaced, not added.
+  s.tallyBoard(src, read(12, 4, 2, ["score"]));
+  assert.equal(s.boardTally.sum.fetched, 17);
+  assert.equal(s.boardTally.sum.dropScore, 1);
+  assert.equal(s.boardTally.sum.dropPlace, 0);
+  assert.equal(s.boardTally.sum.main, 2);
+  // A board that could not be read keeps its last result; one taken off the list leaves the counts.
+  s.tallyBoard(src, { sourceRun: { status: "error" }, suppressed: [] });
+  assert.equal(s.boardTally.sum.fetched, 17);
+  s.saveTallies();
+  s.keepTallies([other]);
+  assert.equal(s.boardTally.sum.fetched, 5);
+  assert.equal(s.boardTally.platforms.get("ashby"), 5);
+  s.keepTallies([]);
+  s.restoreTallies();
+  assert.equal(s.boardTally.sum.fetched, 17);
+  assert.equal(s.boardTally.boards.size, 2);
 });
 
 test("age, pay and travel use compact facts and refresh even when the board size stays fixed", () => {
