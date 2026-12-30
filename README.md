@@ -26,7 +26,7 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
 
-**Who is hiring, and where?** Open **Hiring heat map** (the buildings icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings and ranks the companies behind them. Select a company to see its openings and follow their links.
+**Who is hiring, and where?** Open **Hiring heat map** (the buildings icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings and ranks the companies behind them. Select a company to list its openings in the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Select a column header to sort. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
 
 ![Hiring heat map zoomed to the Seattle metro area, with sample openings by city and the settings in use above the map](screenshots/city-map.png)
 

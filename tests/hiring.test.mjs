@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -327,4 +327,40 @@ test("industry aliases share a label and a sector across cached and current open
   s.hiringBoard(src, variants.map((industry,i) => job(i, "", { industry })));
   assert.equal(report({industry:[names[0]]}).total, 3);
   assert.equal(report({industry:["sector:Technology & telecom"]}).total, 3);
+});
+
+test("an employer's openings keep the facts Main Candidates' columns show", () => {
+  s.hiringStart([src]);
+  const listed = job(1, "2026-06-10", { secondaryLocations: ["Tacoma, WA"], comp: { low: 180000, high: 220000, currency: "USD", from: "field" }, body: "Travel is 10-20% of the time." });
+  s.hiringBoard(src, [listed, job(2, "", { remote: "" })]);
+  const [first, second] = [...s.hiring.jobs.values()].map(s.hiringJob);
+  assert.equal(s.resultKey(first), s.resultKey(listed), "a mark made here is the same mark in Search");
+  assert.equal(s.postingIdentity(first), s.postingIdentity(listed));
+  assert.equal(first.posted, "2026-06-10", "a date without a time stays on its own day");
+  assert.equal(first.source, "ashby");
+  assert.match(s.salaryCell(first), /\$180K–\$220K/);
+  assert.equal(s.travelLabel(s.travelInfo(first)), "10–20%");
+  const row = s.jobRow(first, "hiringRows", "");
+  assert.match(row, /Seattle, WA; Tacoma, WA/);
+  assert.match(row, /No score\./);
+  assert.match(s.jobRow(second, "hiringRows", ""), /Location unclear/);
+  assert.match(s.salaryCell(second), /Not posted/);
+});
+
+test("openings saved before pay ranges were kept show the top figure as a limit", () => {
+  const old = { company: "Acme", employer: "acme", title: "Engineer", location: "Seattle, WA", url: "https://jobs.ashbyhq.com/acme/9", posted: now, work: "Hybrid", payHigh: 200000, payCurrency: "USD", travelHigh: 25 };
+  const shown = s.hiringJob(old);
+  assert.match(s.salaryCell(shown), /Up to \$200K/);
+  assert.equal(s.travelLabel(s.travelInfo(shown)), "Up to 25%");
+});
+
+test("an opening Search lists uses Search's own row", () => {
+  s.hiringStart([src]);
+  const found = job(1, "2026-06-17", { score: 91 });
+  s.hiringBoard(src, [found]);
+  s.state.main = [found];
+  const id = s.postingIdentity(found);
+  assert.equal(s.hiringMatches(new Set([id])).get(id), found);
+  assert.match(s.jobRow(found, "hiringRows", ""), /91%/);
+  s.state.main = [];
 });
