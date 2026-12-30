@@ -48,7 +48,7 @@ Use **Show** to choose what the map counts:
 
 Your browser saves opening summaries locally and restores them when you reopen the scanner. The boards on your map load first, so the last map is back within a few seconds and never counts up from 0. Each scan then updates it in place: totals move only by the openings a board added or closed. Choosing a region, a city or an industry counts the saved openings right away. The map stays up and usable while it updates, and a list under your pointer holds still until you move away, for up to 10 seconds. Open a city in the list beside the map to see each job title with its employer below it. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. Aggregate feeds are excluded. Each company shows how many of its openings are remote, hybrid or onsite; **Unknown** means the board doesn't say.
 
-**Applied and hidden jobs leave the map too.** Mark a job **I applied** or **Hide** and it drops out of the city list, the dots, the counts and the companies, with the same **Undo** as Search. Clear **Hide applied and hidden** above Main Candidates to keep marked jobs in view.
+**Applied and hidden jobs leave the map too.** Mark a job **I applied** or **Hide** and it drops out of the city list, the dots, the counts and the companies, with the same **Undo** as Search. Clear **Hide applied and hidden** beside the count to bring marked jobs back into view, listed last and labeled. The map's box is separate from the ones on Search.
 
 Use **Industry** in Search, Configuration or the heat map. Your profile remembers the selection across views. A sector heading shows the selected fraction when you choose individual industries. Select a sector heading to show or hide the individual industry labels. Its checkbox selects the whole sector and opens the list. A checked sector includes new types as they arrive. **Clear all** restores all industries.
 
@@ -206,6 +206,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**December 30, 2026 (Build 2026-12-30.4).** The hiring heat map has its own **Hide applied and hidden** box, beside the openings and companies count. The jobs under each city show their age and sort newest first, by the same age Search uses.
 
 **December 30, 2026 (Build 2026-12-30.3: distance from home, and a simpler heat map).** Set a home city and a distance, one mile at a time, from Search, Configuration or the map. Hybrid and onsite jobs outside it leave the lists right away, with no new scan. The heat map keeps its zoom when you choose a city or open a job, drops jobs you mark **I applied** or **Hide**, and has far less text: one toolbar row, one count, and its notes under **About this map**. **Break down by** is gone; companies always show remote, hybrid and onsite counts.
 

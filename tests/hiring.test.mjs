@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "hiringLocation", "hiringCities"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "hiringLocation", "hiringCities"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -506,4 +506,12 @@ test("applied and hidden jobs leave the map's counts and return when unmarked", 
   s.hiddenJobs.clear();
   s.saveMarks();
   assert.deepEqual(totals(), [3, 3]);
+});
+
+test("a city's jobs sort newest first by the age Search shows", () => {
+  const now = new Date(2026, 11, 30, 15).getTime(), hour = 3600000;
+  const rows = [{ id: "two days", posted: now - 48 * hour }, { id: "undated" }, { id: "three hours", posted: now - 3 * hour },
+    { id: "today, no time", posted: new Date(2026, 11, 30).getTime(), dateOnly: true }, { id: "yesterday, no time", posted: new Date(2026, 11, 29).getTime(), dateOnly: true }];
+  const order = rows.sort((a, b) => s.hiringPostedAt(b, now) - s.hiringPostedAt(a, now)).map(row => row.id);
+  assert.deepEqual(order, ["today, no time", "three hours", "yesterday, no time", "two days", "undated"]);
 });
