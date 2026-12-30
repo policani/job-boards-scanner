@@ -26,23 +26,33 @@ Run it in your browser at [policani.net/job-boards-scanner.html](https://polican
 
 ![Configuration in the Plum & Lilac theme: the Where & when section with Country, Posting languages, Work arrangement, States, Metro area, Posted within and Required working hours](screenshots/configuration.png)
 
-**Who is hiring?** Open **Hiring heat map** (the buildings icon) during or after a scan. It ranks employers by distinct postings returned by their boards before Search filters or Applied and Hidden marks. Your browser saves opening summaries locally and restores them when you reopen the scanner. Each successful full board response replaces that board's previous listings. A failed check preserves the last snapshot, and partial pages can add or update listings. The first visit shows scan progress and an estimate once the scan speed is known. Aggregate feeds are excluded. Select a company to see its openings and follow their links.
+**Who is hiring, and where?** Open **Hiring heat map** (the buildings icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings and ranks the companies behind them. Select a company to see its openings and follow their links.
 
-![World hiring heat map with sample openings ranked by country](screenshots/hiring-heat-map.png)
+![Hiring heat map zoomed to the Seattle metro area, with sample openings by city and the settings in use above the map](screenshots/city-map.png)
 
-Filter by title, location, industry, job type and work arrangement. Break down the counts by work arrangement or job type. Today, this week (Monday onward), this month and this year use your local calendar. **All listed jobs** includes postings without a usable date. Industry and job type depend on board metadata. Missing values appear as **Unknown**.
+**One set of settings.** The map has no filters of its own. It opens on the area you chose in **Configuration > Where & when**: country, work arrangement, states, metro area and cities. Hybrid and onsite openings stay in the states and cities you included, and a city you remove from the list drops off the map. Remote openings can be anywhere in your country, so a city outside your list appears when it has one, marked **Remote**. Titles, pay, hours, travel and hard stops apply too.
 
-Open **Configuration filters** on the heat map to apply individual settings from your active profile. Check **Primary titles** and **Related titles** to include roles from either list. The other checked filters narrow that set. **Seniority words** requires a title match. **Country, regions & metro area** limits office openings to qualifying places and keeps remote jobs independent of the metro area. **Main or Review results** limits the map to saved search matches, including roles matched on description evidence. Run a scan after changing your profile to refresh those results. Older saved openings can lack pay and travel details until the board refreshes. The checkboxes apply to the map and its Search preview for the current session. **Reset filters** clears them and the shared Industry selection.
+The buttons above the map are the same ones Search has, and they open the same panel on the right. A change there is saved to your profile and the map updates right away. Search results update on the next scan. **Advanced settings** opens the full Configuration page.
 
-Use **Industry** in Search, Configuration or Hiring. Your profile remembers the selection across views. A sector heading shows the selected fraction when you choose individual industries. Select a sector heading to show or hide the individual industry labels. Its checkbox selects the whole sector and opens the list. A checked sector includes new types as they arrive. **Clear all** restores all industries.
+Openings that the current settings have not been scanned with are matched on the facts already saved, such as title, location and posted pay. **Waiting for a scan with these settings** counts them. The next scan reads their descriptions and settles them.
+
+Use **Show** to choose what the map counts:
+
+- **Openings that fit your settings** is the default.
+- **Waiting for you** shows unhandled Main Candidates and close Review matches.
+- **All openings** turns your settings off and shows every opening on every board. **Map** then switches between the world and North America.
+
+![World view under All openings, with sample openings ranked by country](screenshots/hiring-heat-map.png)
+
+Your browser saves opening summaries locally and restores them when you reopen the scanner. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. Aggregate feeds are excluded. **Break down by** splits the company table by work arrangement or job type. Both depend on board data, and missing values appear as **Unknown**.
+
+Use **Industry** in Search, Configuration or the heat map. Your profile remembers the selection across views. A sector heading shows the selected fraction when you choose individual industries. Select a sector heading to show or hide the individual industry labels. Its checkbox selects the whole sector and opens the list. A checked sector includes new types as they arrive. **Clear all** restores all industries.
 
 ![Industry picker with Healthcare and life sciences selected alongside Cybersecurity and Information Technology](screenshots/industry-filters.png)
 
-Select the mini map beside the Search animation to open the larger map. The mini map follows your configured metro area, states or country. It uses the report's **Location** field first, then the profile's **Configuration > Where & when** city list or selected regions. The map opens in **Cities** for US, Canadian and Mexican searches. The city ranking follows the visible area as you pan and zoom. Select a city count to browse the jobs under it, newest first. Select a job title to read it, mark it Applied or Hide it. The company ranking and local summary follow the cities in view. The totals above the map cover the full filtered report. **World** ranks countries. **North America** provides state, province and city detail for the US, Canada and Mexico. Select a place on the map or in the ranking to zoom and filter companies. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** clears the selected place and fits the chosen area.
+Select the mini map beside the Search animation to open the larger map. Select a place on the map or in the ranking to zoom and filter companies. The city ranking and company table follow the visible area as you pan and zoom. Select a city count to browse the jobs under it, newest first. Select a job title to read it, mark it Applied or Hide it. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** returns to the area set in Configuration.
 
-![City map centered on Seattle after entering it in the Location field](screenshots/city-map.png)
-
-**Waiting for you** shows unhandled Main candidates and close Review matches. A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 **Are you keeping up, and is your search tuned?** The Analytics tab charts new matches against jobs you marked Applied or Hidden, shows what earns a match and what keeps jobs in Review, lists near misses and the title matches a later check set aside, and points each finding to the setting behind it. Scanner health sits below.
 
