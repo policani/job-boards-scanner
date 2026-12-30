@@ -413,3 +413,51 @@ test("an opening Search lists uses Search's own row", () => {
   assert.match(s.jobRow(found, "hiringRows", ""), /91%/);
   s.state.main = [];
 });
+
+// Loads its own copy, with an element per id that counts writes.
+function mapPage() {
+  const els = new Map();
+  const el = id => {
+    if (!els.has(id)) els.set(id, { id, writes: 0, html: "", hover: false, active: false, hidden: false, childElementCount: 1, firstChild: {},
+      get innerHTML() { return this.html; }, set innerHTML(v) { this.html = v; this.writes += 1; },
+      get textContent() { return this.html; }, set textContent(v) { this.html = v; this.writes += 1; },
+      matches(sel) { return sel === ":hover" ? this.hover : this.active; } });
+    return els.get(id);
+  };
+  // Page setup gets inert stand-ins, as in the sandbox. The counting elements take over after it.
+  let ready = false;
+  const stand = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () { yield stand; yield stand; } : k === "then" ? undefined : k === "length" ? 0 : stand, apply: () => stand, construct: () => stand, set: () => true });
+  const page = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
+    exports: ["drawText", "drawHtml", "hiringListHeld", "hiringHold", "LIST_HOLD_MS"],
+    globals: { document: new Proxy(function () {}, { get: (_, k) => k === "getElementById" && ready ? el : stand[k], set: () => true }) }
+  });
+  ready = true;
+  return { page, el };
+}
+
+test("the map writes only what changed, so a redraw never replaces a button being pressed", () => {
+  const { page, el } = mapPage();
+  for (const text of ["856", "856", "857"]) page.drawText("hiringTotal", text);
+  assert.equal(el("hiringTotal").writes, 2);
+  for (const html of ["<b>1</b>", "<b>1</b>", "<b>2</b>"]) page.drawHtml("hiringHead", html);
+  assert.equal(el("hiringHead").writes, 2);
+});
+
+test("a list under the pointer waits for its update, but not for long and not after a click", () => {
+  const { page, el } = mapPage();
+  const list = el("hiringTiles");
+  assert.equal(page.hiringListHeld("hiringTiles"), false, "nobody is pointing at it");
+  list.hover = true;
+  assert.equal(page.hiringListHeld("hiringTiles"), true);
+  assert.equal(page.hiringHold.stale, true, "it catches up when the pointer leaves");
+  page.hiringHold.since.set("hiringTiles", Date.now() - page.LIST_HOLD_MS - 1);
+  assert.equal(page.hiringListHeld("hiringTiles"), false, "a resting pointer does not freeze the list");
+  list.active = true;
+  page.hiringHold.since.set("hiringTiles", Date.now() - page.LIST_HOLD_MS - 1);
+  assert.equal(page.hiringListHeld("hiringTiles"), true, "a press is never interrupted");
+  page.hiringHold.actedAt = Date.now();
+  assert.equal(page.hiringListHeld("hiringTiles"), false, "your own click or key shows at once");
+  page.hiringHold.actedAt = 0;
+  list.childElementCount = 0;
+  assert.equal(page.hiringListHeld("hiringTiles"), false, "an empty list fills right away");
+});
