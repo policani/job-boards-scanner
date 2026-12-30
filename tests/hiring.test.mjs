@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "mapCircle", "hiringLocation", "hiringCities"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "hiringLocation", "hiringCities"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -476,4 +476,34 @@ test("a pin's circle is the same distance from the pin all the way round", () =>
     const pin = s.hiringCities.get(key);
     for (const point of s.mapCircle(pin, 40)) assert.ok(Math.abs(s.mapKm(pin, point) - 40) < .05);
   }
+});
+
+test("distance keeps remote roles and hybrid or onsite roles close enough to home", () => {
+  s.hiringLocation("Everett, WA");
+  const near = miles => { s.reach.places.clear(); return { pin: s.hiringCities.get("us/wa/Everett"), km: miles * 1.609344 }; };
+  const kept = (work, place, miles) => s.jobInReach(work, place, near(miles));
+  assert.equal(kept("onsite", "Everett, WA", 1), true);
+  assert.equal(kept("hybrid", "Seattle, WA", 26), false);
+  assert.equal(kept("hybrid", "Seattle, WA", 27), true, "one mile can bring a city in");
+  assert.equal(kept("onsite", "Boston, MA; Everett, WA", 10), true, "any of its places counts");
+  assert.equal(kept("onsite", "Everett, MA", 25), false, "the other Everett is not close");
+  assert.equal(kept("onsite", "Everett", 25), true, "a shared name with no state counts when one is close");
+  assert.equal(kept("hybrid", "Washington", 100), false, "no city named");
+  assert.equal(kept("remote", "Austin, TX", 1), true);
+});
+
+test("applied and hidden jobs leave the map's counts and return when unmarked", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, [job(1, "", { title: "Planner" }), job(2, "", { title: "Buyer" }), job(3, "", { title: "Analyst" })]);
+  const totals = () => { const r = report({ hideMarked: true }); return [r.total, r.cityCounts.get("us/wa/Seattle")]; };
+  assert.deepEqual(totals(), [3, 3]);
+  s.appliedJobs.set(s.resultKey(job(1, "", { title: "Planner" })), { at: Date.now() });
+  s.hiddenJobs.set(s.resultKey(job(2, "", { title: "Buyer" })), { at: Date.now(), posted: 0 });
+  s.saveMarks();
+  assert.deepEqual(totals(), [1, 1]);
+  assert.equal(report({ hideMarked: false }).total, 3, "all of them with Hide applied and hidden off");
+  s.appliedJobs.clear();
+  s.hiddenJobs.clear();
+  s.saveMarks();
+  assert.deepEqual(totals(), [3, 3]);
 });
