@@ -10,6 +10,18 @@ It runs in your browser: no account, no backend, no API key, and no hosted datab
 
 Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
 
+## Start a search from your resume
+
+On your first visit, **Configuration** offers **Upload resume**, **Paste text** and **Choose a role**. You can also enter titles directly. To return later, open **Configuration** and choose **Import a resume**.
+
+Upload a Word file (.docx or Word 97-2003 .doc), plain text (.txt), Markdown (.md) or a PDF with selectable text. Files can be up to 10 MB. For a scanned or protected document, paste the job titles and duties instead. The scanner reads the file on your device using rules. It saves only the search settings you approve in the new profile.
+
+Check the roles you want to explore. Open a role to adjust its related titles, work phrases and tools. Select suggestions or use **Add your own**. You can start with one job and add another later. If previous searches have job descriptions available, the scanner shows examples before applying location and other filters.
+
+Choose **Save search profile**, check **Where & when** and start your search. Each role is scored separately, and the best score counts. Two phrases from different roles cannot qualify an opening for description scoring. The scanner awards full evidence points for up to three phrases per role, or fewer if the role has fewer. Terms added to the shared lists after import apply across roles.
+
+The single HTML file includes PDF.js 5.4.624 and CFB 1.2.2 for offline document reading. Their licenses are embedded with the readers.
+
 ## Screenshots
 
 **Ranked matches.** Main Candidates show the match score, board-reported age, company, source, location, salary when posted, and travel. **Read** and **Apply** sit together on each row. Rows distinguish recent postings from newly seen older listings.
