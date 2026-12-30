@@ -63,3 +63,37 @@ test("a check page (HTTP 202) counts as a refusal, never as an empty board", asy
   await assert.rejects(s.fetchText("https://x.test"), /HTTP 429/);
   await assert.rejects(s.fetchJson("https://x.test"), /HTTP 429/);
 });
+
+test("a pause a site asked for still holds after a quick Stop and restart", async () => {
+  const c = clock(), s = load({ Date: c.Date }), stop = new AbortController();
+  const q = s.platformQueue(boards(100), 16, stop.signal);
+  await q.take();
+  q.pushback("lever", c.now());
+  stop.abort();
+  const again = s.platformQueue(boards(100), 16);
+  const early = again.take();
+  assert.equal(await Promise.race([early, Promise.resolve("held")]), "held");
+  c.tick(61000);
+  again.wake();
+  assert.equal((await early).platform, "lever", "and it ends on time");
+});
+
+test("Stop ends the Get on Board searches at once, and their spacing outlasts it", async () => {
+  const waits = [], sent = [];
+  const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
+    exports: ["fetchGetOnBoard"],
+    globals: { indexedDB: undefined, setTimeout: (f, ms) => { waits.push(ms); return 0; },
+      fetch: async url => { sent.push(url); return new Response('{"data":[]}', { status: 200 }); } }
+  });
+  const criteria = { titleStrong: ["Program Manager", "Project Manager", "Chief of Staff"], titleModerate: [] };
+  s.fetchGetOnBoard(criteria);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(sent.length, 1);
+  const spacing = waits.at(-1);
+  assert.ok(spacing > 300 && spacing <= 500);
+  waits.length = 0;
+  s.fetchGetOnBoard(criteria);
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(sent.length, 1, "a restart waits out the same half second");
+  assert.ok(waits.some(ms => ms > 300 && ms <= 500));
+});

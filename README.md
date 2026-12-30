@@ -50,7 +50,7 @@ Use **Industry** in Search, Configuration or the heat map. Your profile remember
 
 ![Industry picker with Healthcare and life sciences selected alongside Cybersecurity and Information Technology](screenshots/industry-filters.png)
 
-Select the mini map beside the Search animation to open the larger map. Select a place on the map or in the ranking to zoom and filter companies. The city ranking and company table follow the visible area as you pan and zoom. Select a city count to browse the jobs under it, newest first. Select a job title to read it, mark it Applied or Hide it. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** returns to the area set in Configuration.
+Select the mini map beside the Search animation to open the larger map. Select a place on the map or in the ranking to zoom and filter companies. The city ranking and company list follow the visible area as you pan and zoom. Select a city count to browse the jobs under it, newest first. Select a job title to read it, mark it Applied or Hide it. Drag to pan. Zoom with the wheel, two fingers or the + and − buttons. **Reset view** returns to the area set in Configuration.
 
 A pulse marks a newly waiting job. A posting with several locations counts once in each matching place and once in the employer total. Locations without a recognized place stay in the overall count. The map runs locally using [Natural Earth](https://www.naturalearthdata.com/) boundaries and [GeoNames](https://www.geonames.org/) city coordinates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 

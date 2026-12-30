@@ -439,8 +439,8 @@ test("the map writes only what changed, so a redraw never replaces a button bein
   const { page, el } = mapPage();
   for (const text of ["856", "856", "857"]) page.drawText("hiringTotal", text);
   assert.equal(el("hiringTotal").writes, 2);
-  for (const html of ["<b>1</b>", "<b>1</b>", "<b>2</b>"]) page.drawHtml("hiringHead", html);
-  assert.equal(el("hiringHead").writes, 2);
+  for (const html of ["<b>1</b>", "<b>1</b>", "<b>2</b>"]) page.drawHtml("hiringLocal", html);
+  assert.equal(el("hiringLocal").writes, 2);
 });
 
 test("a list under the pointer waits for its update, but not for long and not after a click", () => {
