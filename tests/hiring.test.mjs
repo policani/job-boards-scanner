@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -524,4 +524,54 @@ test("the road map puts every place where the outline map does", () => {
   const north = s.toRoad(...["x", "y"].map(k => s.hiringCities.get("us/wa/Seattle")[k]));
   const south = s.toRoad(...["x", "y"].map(k => s.hiringCities.get("us/tx/Austin")[k]));
   assert.ok(north.y < south.y && north.x < south.x, "north is up and west is left");
+});
+
+test("a mark saved as plain words finds its cities, and never guesses", () => {
+  const cities = text => [...s.placesInWords(text).cities].sort();
+  assert.deepEqual(cities("seattle wa seattle wa us"), ["us/wa/Seattle"]);
+  assert.deepEqual(cities("new york new york united states"), ["us/ny/New York City"]);
+  assert.deepEqual(cities("irvine ca fairfax va irvine ca us"), ["us/ca/Irvine", "us/va/Fairfax"]);
+  assert.deepEqual(cities("washington d c"), cities("washington dc us"));
+  assert.equal(cities("washington d c").length, 1);
+  assert.deepEqual(cities("toronto on canada"), ["ca/on/Toronto"]);
+  for (const text of ["remote united states", "united states or canada remote", "us remote", "", "london england united kingdom", "concord technologies", "remote role in"]) assert.deepEqual(cities(text), [], text);
+  assert.ok(s.placesInWords("london england united kingdom").countries.has("world/gb"));
+  assert.deepEqual(cities("virginia"), [], "the state, not the city in Minnesota");
+  assert.ok(s.placesInWords("pennsylvania").regions.has("us/pa"));
+});
+
+test("with the box cleared the map holds every applied and hidden job, open or closed, once each", () => {
+  s.hiringStart([src]);
+  const open = job(1, "", { title: "Planner" });
+  s.hiringBoard(src, [open, job(2, "", { title: "Analyst" })]);
+  const past = (title, location) => s.resultKey({ company: "Gone Co", title, location });
+  s.appliedJobs.set(s.resultKey(open), { at: now });
+  s.appliedJobs.set(past("Closed role", "Boise, ID"), { at: now, title: "Closed role", company: "Gone Co", location: "Boise, ID", remote: "hybrid", url: "https://example.com/1", posted: "2026-05-01" });
+  s.appliedJobs.set(past("Remote role", "United States"), { at: now });
+  s.hiddenJobs.set(past("Hidden role", "Seattle, WA"), { at: Date.now(), posted: now });
+  s.hiddenJobs.set(past("Abroad", "London, United Kingdom"), { at: Date.now(), posted: 0 });
+  s.saveMarks();
+  const filters = { hideMarked: false, nation: "all" }, base = report(filters);
+  const map = s.withMarkedJobs(base, filters);
+  assert.equal(map.total, 2, "openings stay the openings");
+  assert.equal(map.cityCounts.get("us/wa/Seattle"), 3);
+  assert.equal(map.cityCounts.get("us/id/Boise"), 1);
+  assert.equal(base.cityCounts.get("us/wa/Seattle"), 2, "the shared report is untouched");
+  assert.equal(map.unplaced.size, 2);
+  assert.deepEqual({ ...s.markTally(map.marks) }, { applied: 3, hidden: 2 }, "as many as were marked");
+  assert.deepEqual({ ...s.markTally(map.cityJobs.get("us/id/Boise")) }, { applied: 1, hidden: 0 });
+  const [closed] = map.cityJobs.get("us/id/Boise");
+  assert.equal(s.resultKey(s.hiringJob(closed)), past("Closed role", "Boise, ID"), "its buttons act on the saved mark");
+  assert.equal(s.hiringMark(closed), "applied");
+  const world = s.withMarkedJobs(report({ hideMarked: false, nation: "world" }), { hideMarked: false, nation: "world" });
+  assert.equal(world.counts.get("world/gb"), 1);
+  const hidden = { hideMarked: true, nation: "all" }, without = report(hidden);
+  assert.equal(s.withMarkedJobs(without, hidden), without, "with the box checked they stay off the map");
+  s.hiringBoard(src, [job(2, "", { title: "Analyst" })]);
+  const later = s.withMarkedJobs(report(filters), filters);
+  assert.deepEqual({ ...s.markTally(later.marks) }, { applied: 3, hidden: 2 }, "a posting that closes keeps its mark on the map");
+  assert.equal(later.cityCounts.get("us/wa/Seattle"), 3);
+  s.appliedJobs.clear();
+  s.hiddenJobs.clear();
+  s.saveMarks();
 });

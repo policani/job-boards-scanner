@@ -209,6 +209,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**December 30, 2026 (Build 2026-12-30.7: roads on the small map, and every applied or hidden job on the big one).** The small map on **Search** shows the same roads, towns and water as **Cities** on the hiring heat map. Clear **Hide applied and hidden** on the heat map and it now holds every job you marked, including those whose posting has closed or no longer fits your settings. Zoomed all the way out, the count matches your Applied log and your hidden jobs, and jobs that name no city are listed under **No city on this map**. Zoom in and the list and counts narrow to the area in view. With a distance set, openings still follow the circle. **Regions** lists whole states and does not narrow as you zoom.
+
 **December 30, 2026 (Build 2026-12-30.6).** The tabs now run Search, Hiring heat map, Applied jobs, Analytics, Configuration, Feedback.
 
 **December 30, 2026 (Build 2026-12-30.5: roads on the map, and settings that pause the scan).** The **Cities** view of the hiring heat map now shows real roads, towns and water in your theme's colors, and zooms in to street level. Changing a setting pauses the scan, and leaving Configuration or closing the filter panel resumes it with the new settings. You no longer need to click **Stop** before switching profiles, importing a backup or resetting.
@@ -497,7 +499,7 @@ Relevant public references:
 
 The app has no backend and no account system. Settings are saved in browser local storage on your machine. Applied and Hidden marks are kept in browser local storage on your machine as well: Applied jobs, with the details shown in the Applied log, last until you remove them or clear the site's data, and Hidden marks for 90 days from your click or the posting date, whichever is later. When each board was last checked is kept in the browser's IndexedDB for 48 hours. Job descriptions the scanner has read are kept there as well, compressed, so later checks don't download them again; a board's descriptions are dropped when its jobs close or leave your Posted within window, and any not used for 31 days are removed. Where each platform stopped and the jobs found are kept there too, until the next scan replaces them or you clear the site's data. When each match first appeared, and how old its posting was then, is kept in browser local storage for 31 days. CSV exports are created locally by your browser.
 
-Opening the **Cities** view of the hiring heat map loads the map software from jsDelivr and map tiles from OpenFreeMap. OpenFreeMap can see your IP address and which area you view, never your settings or jobs.
+The **Cities** view of the hiring heat map, and the small map on **Search** that follows it, load the map software from jsDelivr and map tiles from OpenFreeMap. OpenFreeMap can see your IP address and which area you view, never your settings or jobs.
 
 The **Feedback** tab sends only what you type (plus your email if you add one for a reply) through the Web3Forms form relay. Ticking **Include run details** adds your browser, source count, location, posting age, connection maximum and the last run's totals; your keywords and job results are never sent.
 
