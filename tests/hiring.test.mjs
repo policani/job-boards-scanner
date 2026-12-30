@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "mapCircle", "hiringLocation", "hiringCities"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -460,4 +460,20 @@ test("a list under the pointer waits for its update, but not for long and not af
   page.hiringHold.actedAt = 0;
   list.childElementCount = 0;
   assert.equal(page.hiringListHeld("hiringTiles"), false, "an empty list fills right away");
+});
+
+test("map distances match real distances between cities", () => {
+  s.hiringLocation("Everett, WA");
+  const miles = (a, b) => s.mapKm(s.hiringCities.get(a), s.hiringCities.get(b)) / 1.609344;
+  for (const [a, b, known] of [["us/wa/Everett", "us/wa/Seattle", 26.5], ["us/wa/Everett", "us/wa/Tacoma", 51.4],
+    ["us/fl/Miami", "us/fl/Fort Lauderdale", 24.2], ["us/ca/San Diego", "us/ca/Los Angeles", 111.4], ["us/ak/Anchorage", "us/ak/Fairbanks", 259.3]]) {
+    assert.ok(Math.abs(miles(a, b) - known) < .3, `${a} to ${b}: ${miles(a, b)}`);
+  }
+});
+
+test("a pin's circle is the same distance from the pin all the way round", () => {
+  for (const key of ["us/wa/Everett", "us/fl/Miami", "us/hi/Honolulu"]) {
+    const pin = s.hiringCities.get(key);
+    for (const point of s.mapCircle(pin, 40)) assert.ok(Math.abs(s.mapKm(pin, point) - 40) < .05);
+  }
 });
