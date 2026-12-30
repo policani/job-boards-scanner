@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "hiringLocation", "hiringCities"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -514,4 +514,14 @@ test("a city's jobs sort newest first by the age Search shows", () => {
     { id: "today, no time", posted: new Date(2026, 11, 30).getTime(), dateOnly: true }, { id: "yesterday, no time", posted: new Date(2026, 11, 29).getTime(), dateOnly: true }];
   const order = rows.sort((a, b) => s.hiringPostedAt(b, now) - s.hiringPostedAt(a, now)).map(row => row.id);
   assert.deepEqual(order, ["today, no time", "three hours", "yesterday, no time", "two days", "undated"]);
+});
+
+test("the road map puts every place where the outline map does", () => {
+  for (const key of ["us/wa/Seattle", "us/tx/Austin", "ca/on/Toronto"]) {
+    const city = s.hiringCities.get(key), flat = s.toRoad(city.x, city.y), back = s.fromRoad(flat.x, flat.y);
+    assert.ok(Math.hypot(back.x - city.x, back.y - city.y) < 1e-9 * Math.max(1, Math.abs(city.x)), key);
+  }
+  const north = s.toRoad(...["x", "y"].map(k => s.hiringCities.get("us/wa/Seattle")[k]));
+  const south = s.toRoad(...["x", "y"].map(k => s.hiringCities.get("us/tx/Austin")[k]));
+  assert.ok(north.y < south.y && north.x < south.x, "north is up and west is left");
 });

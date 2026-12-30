@@ -89,3 +89,51 @@ test("a scanner left on before this build starts on open; a saved Stop wins over
   assert.equal(load({ localStorage: storage({ [names.CONTINUOUS_KEY]: "1" }) }).startsOnOpen(), true);
   assert.equal(load({ localStorage: storage({ [names.CONTINUOUS_KEY]: "1", [names.SCAN_ON_KEY]: "0" }) }).startsOnOpen(), false);
 });
+
+const pausable = () => loadScanner(SCANNER_HTML, { globals: { indexedDB: undefined }, exports: ["pauseForSettings", "endSettingsPause", "settingsTouched", "stopScout", "rememberScanOn", "SCAN_ON_KEY",
+  "on: () => continuousSearch", "setOn: v => { continuousSearch = v; }", "paused: () => Boolean(settingsPause)", "setRun: v => { runController = v; }", "saved: () => localStorage.getItem(SCAN_ON_KEY)"] });
+
+test("a setting changed during a scan pauses it, and the scanner stays on", () => {
+  const s = pausable();
+  s.rememberScanOn(true);
+  s.setOn(true);
+  const run = Object.assign(new AbortController(), {});
+  s.setRun(run);
+  s.settingsTouched({ target: {} });
+  assert.equal(s.paused(), true);
+  assert.equal(run.stopRequested, true, "the running scan is asked to end");
+  assert.equal(s.on(), true);
+  assert.equal(s.saved(), "1", "a pause is not remembered as Stop");
+});
+
+test("a paused scan is not resumed until the settings are done and the old scan has ended", () => {
+  const s = pausable();
+  s.setOn(true);
+  s.setRun(new AbortController());
+  s.pauseForSettings();
+  s.endSettingsPause();
+  assert.equal(s.paused(), true, "still finishing up");
+  s.setRun(null);
+  s.endSettingsPause();
+  assert.equal(s.paused(), false);
+});
+
+test("Stop during a pause stays stopped, and a stopped scanner is never paused", () => {
+  const s = pausable();
+  s.setOn(true);
+  s.setRun(new AbortController());
+  s.pauseForSettings();
+  s.stopScout();
+  assert.deepEqual([s.on(), s.paused(), s.saved()], [false, false, "0"]);
+  s.setRun(null);
+  s.settingsTouched({ target: {} });
+  assert.deepEqual([s.on(), s.paused()], [false, false]);
+});
+
+test("distance from home does not interrupt a scan", () => {
+  const s = pausable();
+  s.setOn(true);
+  s.setRun(new AbortController());
+  s.settingsTouched({ target: { closest: selector => selector === "#homeField" } });
+  assert.equal(s.paused(), false);
+});
