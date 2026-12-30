@@ -209,6 +209,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**December 30, 2026 (Build 2026-12-30.6).** The tabs now run Search, Hiring heat map, Applied jobs, Analytics, Configuration, Feedback.
+
 **December 30, 2026 (Build 2026-12-30.5: roads on the map, and settings that pause the scan).** The **Cities** view of the hiring heat map now shows real roads, towns and water in your theme's colors, and zooms in to street level. Changing a setting pauses the scan, and leaving Configuration or closing the filter panel resumes it with the new settings. You no longer need to click **Stop** before switching profiles, importing a backup or resetting.
 
 **December 30, 2026 (Build 2026-12-30.4).** The hiring heat map has its own **Hide applied and hidden** box, beside the openings and companies count. The jobs under each city show their age and sort newest first, by the same age Search uses.
