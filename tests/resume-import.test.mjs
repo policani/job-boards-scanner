@@ -72,3 +72,42 @@ test("known values and title suggestions require a complete title or repeated ev
   assert.equal(scanner.resumeAlternatives(role, [job, job]).length, 0);
   assert.deepEqual([...scanner.resumeAlternatives(role, [job, { ...job, company: "B" }])], ["Counter Clerk"]);
 });
+
+test("employer and date rows, wrapped duties, and coursework never become titles", () => {
+  const roles = scanner.parseResume([
+    "EXPERIENCE",
+    "Principal Consultant",
+    "Independent Services (Freelance), Everett, WA · February 2023 to Present",
+    "Delivered workflow automation, process documentation, copy editing,",
+    "and document formatting through consulting partners and specialist platforms.",
+    "Senior Program Manager Software Planning and Delivery",
+    "Regional Systems, Bellevue, WA · June 2024 to February 2026",
+    "• Managed software planning, project scheduling and capacity planning,",
+    "making capacity fit, deferral choices and shared-resource contention explicit.",
+    "Senior Program Manager Revenue Technology",
+    "West Coast Telecom, Redmond, WA · November 2021 to February 2024",
+    "• Led portfolio governance and investment prioritization.",
+    "Senior Program Manager Revenue Technology",
+    "Another Firm, Seattle, WA · January 2019 to May 2020",
+    "• Managed financial controls and risk management.",
+    "EDUCATION AND CREDENTIALS",
+    "Business & Administration Coursework"
+  ].join("\n"));
+  assert.deepEqual(Array.from(roles, role => role.title), ["Principal Consultant", "Senior Program Manager", "Senior Program Manager"]);
+  assert.ok(roles[0].phrases.includes("document formatting"));
+  assert.ok(roles[0].phrases.includes("workflow automation"));
+  assert.equal(roles[1].focus, "Software Planning and Delivery");
+  assert.ok(roles[1].phrases.includes("software planning"));
+  assert.ok(roles[1].related.includes("Technical Program Manager"));
+  assert.equal(roles[2].focus, "Revenue Technology");
+  assert.ok(roles[2].phrases.includes("portfolio governance"));
+  assert.ok(roles[2].phrases.includes("financial controls"));
+  assert.ok(!roles[2].phrases.includes("software planning"));
+  assert.equal(score([roles[0]], "Principal Consultant - Kubernetes", "DevOps, containers and cloud infrastructure").bucket, "suppressed");
+});
+
+test("a dated employer without a job title does not turn into a search role", () => {
+  assert.equal(scanner.parseResume("Experience\nNorthwind, Austin, TX · 2018 to 2020\nEducation and Credentials\nBusiness Administration Coursework").length, 0);
+  const roles = scanner.parseResume("Work History\nShop | Cashier | 2022 - 2024\n- Handled cash\nProject Manager | Builder | 2021 - 2022\n- Coordinated subcontractors and change orders");
+  assert.deepEqual(Array.from(roles, role => role.title), ["Cashier", "Construction Project Manager"]);
+});
