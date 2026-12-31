@@ -124,6 +124,17 @@ test("profile-only uploads reuse saved profiles and leave job history alone", ()
   assert.throws(() => page.readProfileUpload(JSON.stringify({ name: "Bad", settings: { titleStrong: [{}] } })));
 });
 
+test("an old backup's Done marks don't turn hidden jobs back into applications", () => {
+  const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", "appliedJobs", "hiddenJobs"] });
+  const done = Date.UTC(2026, 11, 5), later = Date.UTC(2026, 11, 20);
+  for (const key of ["passed", "applied later"]) page.hiddenJobs.set(key, { at: Date.now(), posted: 0 });
+  const backup = file(["First"], "file-First");
+  backup.done = { applied: { passed: { at: done }, "applied later": { at: later }, "not here": { at: done } }, hidden: {} };
+  page.importBackup(page.readBackup(JSON.stringify(backup)));
+  assert.deepEqual([...page.appliedJobs.keys()].sort(), ["applied later", "not here"]);
+  assert.deepEqual([...page.hiddenJobs.keys()], ["passed"]);
+});
+
 test("clearing a selection preserves the active search, and restoring after clear-all replaces the starter", () => {
   const exports = ["readProfileUpload", "importBackup", "backupData", "removeProfiles", "localStorage", library];
   const page = loadScanner(undefined, { globals, exports });

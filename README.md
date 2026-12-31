@@ -229,6 +229,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**December 31, 2026 (Build 2026-12-31.1: marked jobs follow your settings on the heat map).** With **Hide applied and hidden** cleared, **Fits your settings** now lists only the applied and hidden jobs that pass your job titles, employers, locations and other settings. Before, it added every job you had ever marked. Choose **All openings** to see all of them. Importing a backup from before Applied and Hidden were separate no longer turns a job you hid back into an applied one.
+
 **December 30, 2026 (Build 2026-12-30.9: importing a backup loads it).** Choosing a backup file now imports it and switches to its profile in one step. Before, you had to confirm the import and then pick the profile from **Active profile** yourself. The active profile now stays active when you close and reopen the scanner, so the separate default profile setting is gone.
 
 **December 30, 2026 (Build 2026-12-30.8: one work arrangement for every view, and one Companies table).** Remote, Hybrid and Onsite now apply everywhere, whichever view you set them in. **All openings** on the hiring heat map used to ignore them and now follows them too, as does the small map on **Search**. **Companies** is a single table in Main Candidates' columns, with each company's jobs together, newest first.

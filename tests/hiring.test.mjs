@@ -577,6 +577,33 @@ test("with the box cleared the map holds every applied and hidden job, open or c
   s.saveMarks();
 });
 
+test("under your settings the map holds only the marked jobs that pass them", () => {
+  s.hiringStart([src]);
+  s.hiringBoard(src, []);
+  const key = (title, company, location) => s.resultKey({ company, title, location });
+  // A mark from the old Done button saved only its key, and a later one saved the job's details.
+  s.appliedJobs.set(key("Delivery Driver", "Pizza Place", "Lubbock, TX, US"), { at: now });
+  s.appliedJobs.set(key("Program Manager", "Gone Co", "Remote, United States"), { at: now });
+  s.appliedJobs.set(key("Senior Program Manager", "Gone Co", "Seattle, WA"), { at: now, title: "Senior Program Manager",
+    company: "Gone Co", location: "Seattle, WA", remote: "hybrid", url: "https://example.com/1", posted: "2026-01-02" });
+  s.hiddenJobs.set(key("Program Manager", "Left Out Inc", "Seattle, WA"), { at: Date.now(), posted: now });
+  s.hiddenJobs.set(key("Program Manager", "Gone Co", "Boise, ID"), { at: Date.now(), posted: now });
+  s.hiddenJobs.set(key("Project Manager", "Gone Co", "Seattle, WA, US"), { at: Date.now(), posted: now });
+  s.saveMarks();
+  const marks = profile => {
+    const filters = { hideMarked: false, nation: "all", profile };
+    return [...s.withMarkedJobs(report(filters), filters).marks].map(row => row.title).sort();
+  };
+  const criteria = { titleStrong: ["program manager", "project manager"], employerExclude: ["left out"] };
+  assert.deepEqual(marks(profileOf({ requireSalaryRange: true, ageDays: 1, regions: ["wa"] }, criteria)),
+    ["Program Manager", "Project Manager", "Senior Program Manager"], "neither age nor unsaved pay removes a mark");
+  assert.deepEqual(marks(profileOf({ regions: ["tx"] }, { ...criteria, titleStrong: ["delivery driver"] })), ["Delivery Driver"], "new settings apply at once");
+  assert.equal(marks(null).length, 6, "All openings holds every mark");
+  s.appliedJobs.clear();
+  s.hiddenJobs.clear();
+  s.saveMarks();
+});
+
 test("the work arrangement applies to every opening too, and an unstated one stays", () => {
   s.hiringStart([src]);
   s.hiringBoard(src, ["remote", "hybrid", "onsite", "unclear"].map((remote, i) => job(700 + i, "", { remote })));
