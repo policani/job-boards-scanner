@@ -22,6 +22,10 @@ Choose **Save search profile**, check **Where & when** and start your search. Ea
 
 The **Active profile** menu marks the profile that opens next time with **(Default)**. Switching profiles moves the marker. The label is separate from the saved profile name.
 
+Use **Download profiles** to save your search profiles as JSON. **Upload profiles** accepts that file, a single profile or a scanner backup and opens the saved active profile. It keeps existing profiles, reuses identical ones and skips the job history in a full backup.
+
+**Clear profiles** lets you select individual profiles or all of them. Deleting all opens a blank search. Uploading a file before you edit that blank search replaces it with the uploaded profiles. Applied and Hidden jobs stay in this browser. To include job history in a transfer, use **Backup and recovery**.
+
 The single HTML file includes PDF.js 5.4.624 and CFB 1.2.2 for offline document reading. Their licenses are embedded with the readers.
 
 ## Screenshots

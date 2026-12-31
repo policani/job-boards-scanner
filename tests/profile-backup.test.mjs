@@ -104,3 +104,41 @@ test("missing IDs do not cause the last blank profile to override a saved search
   page.importBackup(page.readBackup(JSON.stringify(backup)));
   assert.equal(nameOf(page, page.active()), "Work");
 });
+
+test("profile-only uploads reuse saved profiles and leave job history alone", () => {
+  const page = loadScanner(undefined, {
+    globals, exports: ["readProfileUpload", "importBackup", "backupData", library]
+  });
+  const incoming = file(["First", "Second"], "file-Second");
+  incoming.done = { applied: { imported: { at: 123 } }, hidden: { hidden: { at: Date.now() } }, hide: true };
+  const before = JSON.stringify(page.backupData().done);
+  const data = page.readProfileUpload(JSON.stringify(incoming));
+  page.importBackup(data, true);
+  const count = page.library().entries.length;
+  page.importBackup(data, true);
+  assert.equal(page.library().entries.length, count);
+  assert.equal(nameOf(page, page.active()), "Second");
+  assert.equal(JSON.stringify(page.backupData().done), before);
+  assert.equal(page.readProfileUpload(JSON.stringify(incoming.entries[0])).entries[0].name, "First");
+  assert.throws(() => page.readProfileUpload(JSON.stringify({ entries: [incoming.entries[0], {}] })));
+  assert.throws(() => page.readProfileUpload(JSON.stringify({ name: "Bad", settings: { titleStrong: [{}] } })));
+});
+
+test("clearing a selection preserves the active search, and restoring after clear-all replaces the starter", () => {
+  const exports = ["readProfileUpload", "importBackup", "backupData", "removeProfiles", "localStorage", library];
+  const page = loadScanner(undefined, { globals, exports });
+  page.importBackup(page.readProfileUpload(JSON.stringify(file(["First", "Second"], "file-Second"))), true);
+  const active = page.active();
+  const first = page.library().entries.find(p => p.name === "First");
+  page.removeProfiles(new Set([first.id]));
+  assert.equal(page.active(), active);
+  const saved = page.backupData();
+  page.removeProfiles(new Set(page.library().entries.map(p => p.id)));
+  assert.equal(page.library().entries.length, 1);
+  assert.equal(page.library().entries[0].settings.titleStrong.length, 0);
+  const reopened = loadScanner(undefined, { globals: { ...globals, localStorage: page.localStorage }, exports });
+  reopened.importBackup(reopened.readProfileUpload(JSON.stringify(saved)), true);
+  assert.deepEqual(Array.from(reopened.library().entries, p => p.name), Array.from(saved.entries, p => p.name));
+  assert.equal(nameOf(reopened, reopened.active()), "Second");
+  assert.equal(reopened.active(), reopened.saved().defaultId);
+});
