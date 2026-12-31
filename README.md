@@ -16,7 +16,9 @@ On your first visit, **Configuration** offers **Upload resume**, **Paste text** 
 
 Upload a Word file (.docx or Word 97-2003 .doc), plain text (.txt), Markdown (.md) or a PDF with selectable text. Files can be up to 10 MB. For a scanned or protected document, paste the job titles and duties instead. The scanner reads the file on your device using rules. It saves only the search settings you approve in the new profile.
 
-Check the roles you want to explore. When a title covers several kinds of work, use its checkbox to select all of them or expand it to choose individual work areas. Open a role to adjust related titles, work phrases and tools. Select suggestions or use **Add your own**. If previous searches have job descriptions available, the scanner shows examples before applying location and other filters.
+Check the roles you want to explore. The importer suggests short titles such as **Program Manager** and keeps seniority and work areas separate. When a title covers several kinds of work, use its checkbox to select all of them or expand it to choose individual work areas. Open a role to adjust related titles, work phrases, tools and seniority. Select suggestions or use **Add your own**.
+
+If job descriptions from previous searches are available, the scanner checks them in the background and shows examples before applying location and other filters. It reuses those matches as you check and uncheck roles.
 
 Choose **Save search profile**, check **Where & when** and start your search. Each role is scored separately, and the best score counts. Two phrases from different roles cannot qualify an opening for description scoring. The scanner awards full evidence points for up to three phrases per role, or fewer if the role has fewer. Terms added to the shared lists after import apply across roles.
 

@@ -4,7 +4,8 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 
 const scanner = loadScanner(undefined, { exports: [
   "parseResume", "resumePlainText", "resumeKnownTerms", "resumeSettings", "resumeGroups",
-  "resumeAlternatives", "validResumeRoles", "analyzeJob", "baseJob"
+  "resumePosting", "resumePostingHits", "resumePreviewMatch", "resumeTopMatches",
+  "resumeSuggestionsFromJobs", "validResumeRoles", "analyzeJob", "baseJob"
 ] });
 
 const early = "## Work Experience\n**Cashier** | Market | 2024 - Present\n- Handled cash, helped customers and operated POS\n## Education\nTeacher training";
@@ -40,7 +41,8 @@ test("short Markdown and Notepad histories recognize the same work and omit educ
 
 test("two generic titles retain separate specialties, work phrases and tools on reload", () => {
   const roles = scanner.validResumeRoles(JSON.parse(JSON.stringify(scanner.parseResume(career))));
-  assert.deepEqual(roles.map(r => r.title), ["Software Project Manager", "Construction Project Manager"]);
+  assert.deepEqual(roles.map(r => r.title), ["Project Manager", "Project Manager"]);
+  assert.deepEqual(roles.map(r => r.specialty), ["Software", "Construction"]);
   assert.ok(roles[0].phrases.includes("release planning"));
   assert.ok(roles[1].phrases.includes("change orders"));
   assert.ok(roles[0].tools.includes("Jira"));
@@ -69,8 +71,13 @@ test("known values and title suggestions require a complete title or repeated ev
   assert.equal(scanner.resumeKnownTerms("Unknown occupation").related.length, 0);
   const role = scanner.parseResume(early)[0];
   const job = { title: "Counter Clerk", company: "A", body: "cash handling and customer service" };
-  assert.equal(scanner.resumeAlternatives(role, [job, job]).length, 0);
-  assert.deepEqual([...scanner.resumeAlternatives(role, [job, { ...job, company: "B" }])], ["Counter Clerk"]);
+  const [group] = scanner.resumeGroups(scanner.resumeSettings([role]), [role]);
+  const employers = new Map();
+  const first = scanner.resumePreviewMatch(scanner.resumePosting(job), group, employers);
+  assert.equal(scanner.resumeTopMatches([first, first]).length, 1);
+  assert.equal(scanner.resumeSuggestionsFromJobs(employers).length, 0);
+  scanner.resumePreviewMatch(scanner.resumePosting({ ...job, company: "B" }), group, employers);
+  assert.deepEqual([...scanner.resumeSuggestionsFromJobs(employers)], ["Counter Clerk"]);
 });
 
 test("employer and date rows, wrapped duties, and coursework never become titles", () => {
@@ -93,12 +100,13 @@ test("employer and date rows, wrapped duties, and coursework never become titles
     "EDUCATION AND CREDENTIALS",
     "Business & Administration Coursework"
   ].join("\n"));
-  assert.deepEqual(Array.from(roles, role => role.title), ["Principal Consultant", "Senior Program Manager", "Senior Program Manager"]);
+  assert.deepEqual(Array.from(roles, role => role.title), ["Principal Consultant", "Program Manager", "Program Manager"]);
+  assert.deepEqual([...scanner.resumeSettings(roles).seniorityTerms], ["Senior"]);
   assert.ok(roles[0].phrases.includes("document formatting"));
   assert.ok(roles[0].phrases.includes("workflow automation"));
   assert.equal(roles[1].focus, "Software Planning and Delivery");
   assert.ok(roles[1].phrases.includes("software planning"));
-  assert.ok(roles[1].related.includes("Technical Program Manager"));
+  assert.ok(roles[1].related.includes("Technical Program"));
   assert.equal(roles[2].focus, "Revenue Technology");
   assert.ok(roles[2].phrases.includes("portfolio governance"));
   assert.ok(roles[2].phrases.includes("financial controls"));
@@ -109,5 +117,30 @@ test("employer and date rows, wrapped duties, and coursework never become titles
 test("a dated employer without a job title does not turn into a search role", () => {
   assert.equal(scanner.parseResume("Experience\nNorthwind, Austin, TX · 2018 to 2020\nEducation and Credentials\nBusiness Administration Coursework").length, 0);
   const roles = scanner.parseResume("Work History\nShop | Cashier | 2022 - 2024\n- Handled cash\nProject Manager | Builder | 2021 - 2022\n- Coordinated subcontractors and change orders");
-  assert.deepEqual(Array.from(roles, role => role.title), ["Cashier", "Construction Project Manager"]);
+  assert.deepEqual(Array.from(roles, role => role.title), ["Cashier", "Project Manager"]);
+  assert.equal(roles[1].specialty, "Construction");
+});
+
+test("imported titles are short phrases, with seniority and work areas saved separately", () => {
+  const roles = scanner.parseResume([
+    "Experience", "Senior Program Manager Software Planning and Delivery", "- Software planning and risk management",
+    "Principal PMO Manager CIO Portfolio Governance", "- Portfolio governance and capacity planning",
+    "Senior Business Analyst Customer Service Operations", "- Business requirements and data analysis",
+    "Senior Technical Recruiter", "- Candidate screening and technical recruiting"
+  ].join("\n"));
+  const settings = scanner.resumeSettings(roles);
+  assert.deepEqual([...settings.titleStrong], ["Program Manager", "PMO Manager", "Business Analyst", "Technical Recruiter"]);
+  assert.deepEqual([...settings.seniorityTerms], ["Senior", "Principal"]);
+  assert.ok([...settings.titleStrong, ...settings.titleModerate].every(t => t.split(/\s+/).length <= 2));
+  const groups = scanner.resumeGroups(settings, scanner.validResumeRoles(settings.resumeRoles));
+  assert.deepEqual([...groups[0].seniorityTerms], ["Senior"]);
+  assert.deepEqual([...groups[1].seniorityTerms], ["Principal"]);
+  assert.ok(groups[0].bodyEvidence.includes("software planning"));
+  assert.ok(!groups[1].bodyEvidence.includes("software planning"));
+});
+
+test("a normalized posting preserves accents, whole words and symbol-based tools", () => {
+  const posting = scanner.resumePosting({ title: "Sr. Engineer", body: "Café operations require C++ and .NET. ASAP." });
+  assert.deepEqual([...scanner.resumePostingHits(posting, ["cafe operations", "C++", ".NET", "SAP"])],
+    ["cafe operations", "C++", ".NET"]);
 });
