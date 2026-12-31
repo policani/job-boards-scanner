@@ -5,7 +5,8 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 const scanner = loadScanner(undefined, { exports: [
   "parseResume", "resumePlainText", "resumeKnownTerms", "resumeSettings", "resumeGroups",
   "resumePosting", "resumePostingHits", "resumePreviewMatch", "resumeTopMatches",
-  "resumeSuggestionsFromJobs", "validResumeRoles", "analyzeJob", "baseJob"
+  "resumeSuggestionsFromJobs", "validResumeRoles", "analyzeJob", "baseJob",
+  "readResumeExperience", "extractResumeSkills", "resumeSuggestedTitles"
 ] });
 
 const early = "## Work Experience\n**Cashier** | Market | 2024 - Present\n- Handled cash, helped customers and operated POS\n## Education\nTeacher training";
@@ -53,7 +54,8 @@ test("two generic titles retain separate specialties, work phrases and tools on 
   assert.equal(score([roles[0]], "Construction Project Manager", "Site inspections and change orders").bucket, "suppressed");
   assert.equal(score([roles[0]], "Project Manager", "Construction, change orders and site inspections").bucket, "suppressed");
   assert.equal(score(roles, "Coordinator", "Release planning and site inspections").bucket, "suppressed");
-  assert.equal(score(roles, "Coordinator", "Release planning and software deployment").parts.title.described, true);
+  assert.equal(score(roles, "Coordinator", "Release planning and software deployment").bucket, "suppressed");
+  assert.equal(score(roles, "Coordinator", "Release planning and software deployment", { descriptionScoring: true }).parts.title.described, true);
 });
 
 test("one phrase earns full evidence credit and removing a chip removes its score", () => {
@@ -69,8 +71,8 @@ test("known values and title suggestions require a complete title or repeated ev
   assert.ok(scanner.resumeKnownTerms("Checkout Clerk").phrases.includes("cash handling"));
   assert.ok(scanner.resumeKnownTerms("Construction Project Manager").tools.includes("Procore"));
   assert.equal(scanner.resumeKnownTerms("Unknown occupation").related.length, 0);
-  const role = scanner.parseResume(early)[0];
-  const job = { title: "Counter Clerk", company: "A", body: "cash handling and customer service" };
+  const role = scanner.parseResume("Cashier\n- Handled cash and stocked shelves")[0];
+  const job = { title: "Counter Clerk", company: "A", body: "cash handling and stocking shelves" };
   const [group] = scanner.resumeGroups(scanner.resumeSettings([role]), [role]);
   const employers = new Map();
   const first = scanner.resumePreviewMatch(scanner.resumePosting(job), group, employers);
@@ -106,7 +108,8 @@ test("employer and date rows, wrapped duties, and coursework never become titles
   assert.ok(roles[0].phrases.includes("workflow automation"));
   assert.equal(roles[1].focus, "Software Planning and Delivery");
   assert.ok(roles[1].phrases.includes("software planning"));
-  assert.ok(roles[1].related.includes("Technical Program"));
+  assert.ok(roles[1].optionalRelated.includes("Technical Program"));
+  assert.ok(!roles[1].related.includes("Technical Program"));
   assert.equal(roles[2].focus, "Revenue Technology");
   assert.ok(roles[2].phrases.includes("portfolio governance"));
   assert.ok(roles[2].phrases.includes("financial controls"));
@@ -143,4 +146,88 @@ test("a normalized posting preserves accents, whole words and symbol-based tools
   const posting = scanner.resumePosting({ title: "Sr. Engineer", body: "Café operations require C++ and .NET. ASAP." });
   assert.deepEqual([...scanner.resumePostingHits(posting, ["cafe operations", "C++", ".NET", "SAP"])],
     ["cafe operations", "C++", ".NET"]);
+});
+
+test("skills, tools, seniority and concrete work go to their own fields", () => {
+  const document = scanner.readResumeExperience([
+    "## Skills",
+    "Investment scoring, benefits realization, Agile, Jira, Confluence, ServiceNow (end-user requests)",
+    "## Experience",
+    "Senior Program Manager Revenue Technology",
+    "• Led release planning and software deployment in Azure DevOps.",
+    "## Education",
+    "Teaching Assistant, 2022"
+  ].join("\n"));
+  const { roles, skills, summary } = document;
+  const extra = scanner.extractResumeSkills(skills, summary, roles);
+  const selected = items => items.filter(item => !item.optional).map(item => item.term);
+  const settings = scanner.resumeSettings(roles, { phrases: selected(extra.phrases), tools: selected(extra.tools) });
+  assert.deepEqual([...settings.titleStrong], ["Program Manager"]);
+  assert.deepEqual([...settings.seniorityTerms], ["Senior"]);
+  assert.ok(settings.toolTerms.includes("Jira"));
+  assert.ok(settings.toolTerms.includes("Confluence"));
+  assert.ok(settings.toolTerms.includes("Azure DevOps"));
+  assert.ok(!settings.toolTerms.includes("ServiceNow"));
+  assert.equal(extra.tools.find(item => item.term === "ServiceNow").optional, true);
+  for (const term of ["investment scoring", "benefits realization", "Agile", "revenue technology"]) {
+    assert.ok(settings.bodyEvidence.includes(term));
+    assert.ok(!settings.functionPhrases.includes(term));
+  }
+  assert.deepEqual([...settings.functionPhrases], ["release planning", "software deployment"]);
+  assert.ok(!settings.bodyEvidence.includes("Jira"));
+  assert.equal(score(roles, "Coordinator", "Investment scoring, benefits realization, Jira", settings).bucket, "suppressed");
+  const match = score(roles, "Coordinator", "Release planning and software deployment, Jira", { ...settings, descriptionScoring: true });
+  assert.ok(match.parts.title.described);
+  assert.equal(match.parts.tools.n, 1);
+});
+
+test("only experience duties enable description scoring, not summary language or a skills list", () => {
+  const { roles, skills, summary } = scanner.readResumeExperience(
+    "Summary\nExperienced in capacity planning and executive reporting.\nTechnical skills: Excel, Power BI\nWork Experience\nCashier\n- Operated POS and helped customers"
+  );
+  const shared = scanner.extractResumeSkills(skills, summary, roles);
+  assert.ok(shared.phrases.some(item => item.term === "capacity planning"));
+  assert.ok(shared.tools.some(item => item.term === "Power BI"));
+  assert.equal(scanner.resumeSettings(roles).descriptionScoring, false);
+  assert.equal(roles[0].functions.length, 0);
+});
+
+test("a skills-only resume offers separate tools without inventing a role", () => {
+  const { roles, skills, summary } = scanner.readResumeExperience(
+    "Skills: C#, C++, .NET, Java, customer service, inventory management\nEducation\nAssociate degree"
+  );
+  assert.equal(roles.length, 0);
+  const shared = scanner.extractResumeSkills(skills, summary, roles);
+  assert.deepEqual(Array.from(shared.tools, item => item.term), ["C#", "C++", ".NET", "Java"]);
+  assert.deepEqual(Array.from(shared.phrases, item => item.term), ["customer service", "inventory management"]);
+  assert.deepEqual([...scanner.resumeSuggestedTitles(shared.phrases.map(item => item.term))], ["Retail Associate"]);
+  assert.deepEqual([...scanner.resumeSuggestedTitles(["customer service"])], []);
+});
+
+test("a compound work area supplies one specialty and keeps the search anchored to the occupation", () => {
+  const roles = scanner.parseResume("Experience\nProject Manager Software Development and Deployment");
+  const settings = scanner.resumeSettings(roles);
+  assert.deepEqual([...settings.titleStrong], ["Project Manager"]);
+  assert.deepEqual([...settings.bodyEvidence], ["Deployment"]);
+  assert.deepEqual([...settings.titleModerate, ...settings.functionPhrases], []);
+  assert.equal(roles[0].specialty, "Software");
+  assert.equal(score(roles, "Construction Project Manager", "Deployment of crews").bucket, "suppressed");
+});
+
+test("unclassified listed terms are optional and incidental word pairs never enter a search", () => {
+  const doc = scanner.readResumeExperience("Skills: Bench mapping, Teamwork, Jira\nExperience\nCashier\n- Managed seasonal tracking and helped customers.\n- No experience with QuickBooks.");
+  const [role] = doc.roles;
+  const extra = scanner.extractResumeSkills(doc.skills, doc.summary, doc.roles);
+  assert.deepEqual([...role.phrases], ["customer service"]);
+  assert.deepEqual([...role.tools], []);
+  assert.ok(extra.phrases.find(item => item.term === "Bench mapping").uncertain);
+  assert.ok(extra.phrases.every(item => item.optional));
+  assert.ok(extra.tools.find(item => item.term === "Jira" && !item.optional));
+});
+
+test("an explicit tools section settles an unfamiliar term without a question", () => {
+  const doc = scanner.readResumeExperience("Skills: BenchSuite, batch profiling\nTools\nBenchSuite, MicaDesk\nNo experience with Jira, Confluence\nExperience\nCashier");
+  const extra = scanner.extractResumeSkills(doc.skills, doc.summary, doc.roles);
+  assert.deepEqual(Array.from(extra.tools, item => item.term), ["BenchSuite", "MicaDesk"]);
+  assert.deepEqual(Array.from(extra.phrases, item => item.term), ["batch profiling"]);
 });

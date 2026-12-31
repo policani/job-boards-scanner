@@ -16,11 +16,17 @@ On your first visit, **Configuration** offers **Upload resume**, **Paste text** 
 
 Upload a Word file (.docx or Word 97-2003 .doc), plain text (.txt), Markdown (.md) or a PDF with selectable text. Files can be up to 10 MB. For a scanned or protected document, paste the job titles and duties instead. The scanner reads the file on your device using rules. It saves only the search settings you approve in the new profile.
 
-Check the roles you want to explore. The importer suggests short titles such as **Program Manager** and keeps seniority and work areas separate. When a title covers several kinds of work, use its checkbox to select all of them or expand it to choose individual work areas. Open a role to adjust related titles, work phrases, tools and seniority. Select suggestions or use **Add your own**.
+After upload, the scanner shows the selected titles, country and work arrangements. **Save and scan** saves the profile and starts Continuous Scan. You can start with the selections as they stand. If the scanner cannot identify a title, choose one or type your own. When two or more skills match an occupation in the built-in list, that title appears earlier in the picker.
+
+Open **Adjust roles and keywords** to narrow the search or rename the profile. The importer suggests short titles such as **Program Manager** and keeps seniority and work areas separate. When a title covers several kinds of work, use its checkbox to select all of them or expand it to choose individual work areas. Open a role to adjust related titles, body evidence, function phrases, tools and seniority.
+
+Open **Skills and tools from your resume** to review shared terms from Skills, Qualifications and Summary sections. Skills such as investment scoring go to **Body evidence**. Recognized tools such as Jira go to **Tools you use**. The wizard leaves terms qualified by limited familiarity or end-user exposure unchecked for review. Only recognized duties within a role, such as release planning and software deployment, are suggested as **Function phrases**. A duty can also earn body evidence points.
+
+Clear matches need no review. For example, **Project Manager Software Development and Deployment** contributes **Project Manager** to Primary titles and **Deployment** to Body evidence. The first scan uses the selected titles and their close equivalents. Other title suggestions stay available in the editor. If a listed phrase could be a skill or a tool, you can choose its field or leave it out. The importer asks about at most three phrases, and every question is optional.
 
 If job descriptions from previous searches are available, the scanner checks them in the background and shows examples before applying location and other filters. It reuses those matches as you check and uncheck roles.
 
-Choose **Save search profile**, check **Where & when** and start your search. Each role is scored separately, and the best score counts. Two phrases from different roles cannot qualify an opening for description scoring. The scanner awards full evidence points for up to three phrases per role, or fewer if the role has fewer. Terms added to the shared lists after import apply across roles.
+Choose **Save search profile** if you want to scan later. Each role is scored separately, and the best score counts. To also consider a different title when two duties from the same role match, turn on **Allow description scoring** in Configuration. The scanner awards full evidence points for up to three phrases per role, or fewer if the role has fewer. Terms added to the shared lists after import apply across roles.
 
 The **Active profile** menu marks the profile that opens next time with **(Default)**. Switching profiles moves the marker. The label is separate from the saved profile name.
 
