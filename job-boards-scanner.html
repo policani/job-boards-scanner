@@ -24175,7 +24175,7 @@ function resumeRole(raw, duties) {
     related.unshift("Portfolio Manager", "PMO Lead");
   }
   if (/^founder and director\b/i.test(title)) related.unshift("Business Owner", "Managing Director");
-  const tools = distinctTools(hasAnyWord(evidence, resumeTools)).slice(0, 8);
+  const tools = resumeToolHits(evidence).slice(0, 8);
   const equivalents = resumeEquivalentTitles.find(group => group.some(term => titleNorm(term) === titleNorm(title))) || [];
   return {
     title: primary, focus: focus || specialty, specialty, seniority, phrases, functions, tools,
@@ -24436,7 +24436,7 @@ const resumeExtraTools = {
 const resumeTools = resumeUnique([
   ...Object.values(TEMPLATE_TOOLS).flat(), ...Object.values(resumeExtraTools).flat(),
   "SharePoint", "ServiceNow", "Microsoft Teams", "Microsoft Word", "PowerPoint", "Outlook", "Microsoft Dynamics",
-  "ChatGPT", "OpenAI Codex", "Claude", "Google Sheets", "Google Docs", "Google Workspace", "Siebel CRM",
+  "ChatGPT", "OpenAI Codex", "Codex", "Claude", "Google Sheets", "Google Docs", "Google Workspace", "Siebel CRM",
   "QuickBooks", "Workday", "Canva", "Figma", "SolidWorks", "Revit", "ArcGIS", "MATLAB", "RStudio",
   "WordPress", "Adobe Acrobat", "Epic", "Cerner", "SPSS", "SAS", "C++", "C#", ".NET"
 ]);
@@ -24845,9 +24845,13 @@ const resumeSkillToolAliases = [
   ["Microsoft Teams", /\b(?:Microsoft|MS) Teams\b/i],
   ["Power BI", /\bPower ?BI\b/i],
   ["Google Sheets", /\bGoogle Sheets\b/i],
-  ["OpenAI Codex", /\b(?:OpenAI )?Codex\b/i],
   ["Aha!", /\bAha!?(?=\s|$|[,;.)])/i]
 ];
+function resumeToolHits(text) {
+  const found = hasAnyWord(text, resumeTools).map(name => name === "Codex" ? "OpenAI Codex" : name);
+  for (const [name, pattern] of resumeSkillToolAliases) if (pattern.test(text)) found.push(name);
+  return distinctTools(resumeUnique(found));
+}
 function extractResumeSkills(skills, summary, roles) {
   const phrases = new Map(), tools = new Map();
   const record = (map, term, optional, uncertain = false) => {
@@ -24866,9 +24870,8 @@ function extractResumeSkills(skills, summary, roles) {
     const optional = limitedList || resumeLimitedExperience.test(raw) ||
       /\bliteracy\b/i.test(line) && !/\bAI literacy\b/i.test(line);
     const plain = line.replace(/\([^)]*\)/g, "").trim();
-    const foundTools = hasAnyWord(line, resumeTools);
-    for (const [name, pattern] of resumeSkillToolAliases) if (pattern.test(line)) foundTools.push(name);
-    for (const term of distinctTools(resumeUnique(foundTools))) record(tools, term, optional);
+    const foundTools = resumeToolHits(line);
+    for (const term of foundTools) record(tools, term, optional);
     const matches = resumeDuties.filter(([, pattern]) => pattern.test(plain)).map(([name]) => name);
     for (const term of matches) record(phrases, term, optional);
     if (!listed) return;
