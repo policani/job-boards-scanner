@@ -10,7 +10,7 @@ const { analyzeJob, baseJob } = loadScanner(undefined, { exports: ["analyzeJob",
 
 const stats = () => new Proxy({}, { get: () => 0, set: () => true });
 const criteria = {
-  titleStrong: ["Project Manager"], titleModerate: [], seniorityTerms: ["Senior", "Director"],
+  titleStrong: ["Project Manager"], seniorityTerms: ["Senior", "Director"],
   bodyEvidence: ["roadmap", "dependencies", "risk management"],
   titleExclude: [], bodyExclude: [], employerExclude: []
 };

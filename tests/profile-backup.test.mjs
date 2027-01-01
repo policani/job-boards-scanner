@@ -98,7 +98,7 @@ test("the exported active profile wins over an older default and survives a fres
 test("an older blank starter default yields to a configured search, including on reimport", () => {
   const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", library] });
   const backup = file(["My search", "Work"], "file-My search");
-  backup.entries[0].settings = { titleStrong: [], titleModerate: [] };
+  backup.entries[0].settings = { titleStrong: [] };
   const text = JSON.stringify(backup);
   page.importBackup(page.readBackup(text));
   const work = page.active();

@@ -46,7 +46,7 @@ test("the limit compares a reading's highest figure; no percentage counts as 0%"
 
 test("a job above the Travel limit is screened out; unstated travel always passes", () => {
   const stats = new Proxy({}, { get: () => 0, set: () => true });
-  const criteria = { titleStrong: ["Program Manager"], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [], employerExclude: [] };
+  const criteria = { titleStrong: ["Program Manager"], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [], employerExclude: [] };
   const pay = { low: 180000, high: 200000, display: "$180,000 - $200,000", currency: "USD", from: "field" };
   const settings = travelMax => ({ scoreMain: 60, scoreReview: 30, compFloor: 170000, locationCountry: "United States", locationTypes: { remote: true }, travelMax });
   const job = body => s.baseJob("acme", "Program Manager", "greenhouse", "", "Remote, US", "", body, pay, "remote", "Acme");

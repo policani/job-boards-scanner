@@ -43,11 +43,11 @@ test("longer exclusions still match inside longer words", () => {
 
 test("a Director title survives a C# exclusion and reaches Main", () => {
   const settings = { scoreMain: 60, scoreReview: 30 };
-  const criteria = { titleStrong: ["Program Director"], titleModerate: [], seniorityTerms: [], bodyEvidence: [],
+  const criteria = { titleStrong: ["Program Director"], seniorityTerms: [], bodyEvidence: [],
     titleExclude: ["C#", ".net"], bodyExclude: [], employerExclude: [] };
   const stats = new Proxy({}, { get: () => 0, set: () => true });
   const job = baseJob("acme", "Program Director, Practice Operations", "greenhouse", "", "Remote, US", "", "", null, "remote", "Acme");
   const out = analyzeJob(job, settings, criteria, stats);
   assert.doesNotMatch(out.reason, /title exclude/);
-  assert.equal(out.titleMatch, "primary");
+  assert.equal(out.titleMatch, "title");
 });

@@ -25,7 +25,7 @@ test("Sr inside a longer word is left alone", () => {
 
 test("a Senior title exclusion also excludes Sr. titles", () => {
   const settings = { scoreMain: 70, scoreReview: 40 };
-  const criteria = { titleStrong: ["Program Manager"], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: ["Senior"], bodyExclude: [], employerExclude: [] };
+  const criteria = { titleStrong: ["Program Manager"], seniorityTerms: [], bodyEvidence: [], titleExclude: ["Senior"], bodyExclude: [], employerExclude: [] };
   const stats = new Proxy({}, { get: () => 0, set: () => true });
   const job = baseJob("acme", "Sr. Program Manager", "greenhouse", "", "Remote, US", "", "", null, "remote", "Acme");
   const out = analyzeJob(job, settings, criteria, stats);

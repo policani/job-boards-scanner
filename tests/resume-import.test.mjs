@@ -25,7 +25,7 @@ function score(roles, title, body, edits = {}) {
   criteria.resumeGroups = scanner.resumeGroups(criteria, roles);
   const job = scanner.baseJob("acme", title, "greenhouse", "", "Remote, US", "", body, null, "remote", "Acme");
   const settings = { locationCountry: "United States", locationTypes: { remote: true },
-    compFloor: 0, descriptionScoring: criteria.descriptionScoring };
+    compFloor: 0 };
   return scanner.analyzeJob(job, settings, criteria, { titleMatched: 0, bodyHydrated: 0, titleRouted: 0 });
 }
 
@@ -55,7 +55,6 @@ test("two generic titles retain separate specialties, work phrases and tools on 
   assert.equal(score([roles[0]], "Project Manager", "Construction, change orders and site inspections").bucket, "suppressed");
   assert.equal(score(roles, "Coordinator", "Release planning and site inspections").bucket, "suppressed");
   assert.equal(score(roles, "Coordinator", "Release planning and software deployment").bucket, "suppressed");
-  assert.equal(score(roles, "Coordinator", "Release planning and software deployment", { descriptionScoring: true }).parts.title.described, true);
 });
 
 test("one phrase earns full evidence credit and removing a chip removes its score", () => {
@@ -134,7 +133,7 @@ test("imported titles are short phrases, with seniority and work areas saved sep
   const settings = scanner.resumeSettings(roles);
   assert.deepEqual([...settings.titleStrong], ["Program Manager", "PMO Manager", "Business Analyst", "Technical Recruiter"]);
   assert.deepEqual([...settings.seniorityTerms], ["Senior", "Principal"]);
-  assert.ok([...settings.titleStrong, ...settings.titleModerate].every(t => t.split(/\s+/).length <= 2));
+  assert.ok([...settings.titleStrong].every(t => t.split(/\s+/).length <= 2));
   const groups = scanner.resumeGroups(settings, scanner.validResumeRoles(settings.resumeRoles));
   assert.deepEqual([...groups[0].seniorityTerms], ["Senior"]);
   assert.deepEqual([...groups[1].seniorityTerms], ["Principal"]);
@@ -171,25 +170,23 @@ test("skills, tools, seniority and concrete work go to their own fields", () => 
   assert.equal(extra.tools.find(item => item.term === "ServiceNow").optional, true);
   for (const term of ["investment scoring", "benefits realization", "Agile", "revenue technology"]) {
     assert.ok(settings.bodyEvidence.includes(term));
-    assert.ok(!settings.functionPhrases.includes(term));
   }
-  assert.deepEqual([...settings.functionPhrases], ["release planning", "software deployment"]);
+  for (const term of ["release planning", "software deployment"]) assert.ok(settings.bodyEvidence.includes(term), "duties join Body evidence");
   assert.ok(!settings.bodyEvidence.includes("Jira"));
   assert.equal(score(roles, "Coordinator", "Investment scoring, benefits realization, Jira", settings).bucket, "suppressed");
-  const match = score(roles, "Coordinator", "Release planning and software deployment, Jira", { ...settings, descriptionScoring: true });
-  assert.ok(match.parts.title.described);
-  assert.equal(match.parts.tools.n, 1);
+  assert.equal(score(roles, "Coordinator", "Release planning and software deployment, Jira", settings).bucket, "suppressed");
+  assert.equal(score(roles, "Program Manager", "Release planning and software deployment, Jira", settings).parts.tools.n, 1);
 });
 
-test("only experience duties enable description scoring, not summary language or a skills list", () => {
+test("summary language and a skills list stay out of the role's own work phrases", () => {
   const { roles, skills, summary } = scanner.readResumeExperience(
     "Summary\nExperienced in capacity planning and executive reporting.\nTechnical skills: Excel, Power BI\nWork Experience\nCashier\n- Operated POS and helped customers"
   );
   const shared = scanner.extractResumeSkills(skills, summary, roles);
   assert.ok(shared.phrases.some(item => item.term === "capacity planning"));
   assert.ok(shared.tools.some(item => item.term === "Power BI"));
-  assert.equal(scanner.resumeSettings(roles).descriptionScoring, false);
-  assert.equal(roles[0].functions.length, 0);
+  assert.ok(!roles[0].phrases.includes("capacity planning"));
+  assert.equal("functions" in roles[0], false);
 });
 
 test("a skills-only resume offers separate tools without inventing a role", () => {
@@ -209,7 +206,6 @@ test("a compound work area supplies one specialty and keeps the search anchored 
   const settings = scanner.resumeSettings(roles);
   assert.deepEqual([...settings.titleStrong], ["Project Manager"]);
   assert.deepEqual([...settings.bodyEvidence], ["Deployment"]);
-  assert.deepEqual([...settings.titleModerate, ...settings.functionPhrases], []);
   assert.equal(roles[0].specialty, "Software");
   assert.equal(score(roles, "Construction Project Manager", "Deployment of crews").bucket, "suppressed");
 });
@@ -230,4 +226,28 @@ test("an explicit tools section settles an unfamiliar term without a question", 
   const extra = scanner.extractResumeSkills(doc.skills, doc.summary, doc.roles);
   assert.deepEqual(Array.from(extra.tools, item => item.term), ["BenchSuite", "MicaDesk"]);
   assert.deepEqual(Array.from(extra.phrases, item => item.term), ["batch profiling"]);
+});
+
+test("a role's job titles share one list, count the same, and the best role scores the job", () => {
+  const roles = scanner.validResumeRoles([
+    { title: "Cashier", related: ["Checkout Clerk"], phrases: ["cash handling"], tools: ["Square"] },
+    { title: "Store Manager", related: ["Checkout Clerk", "Shift Supervisor"], phrases: ["staff scheduling"], tools: [] }
+  ]);
+  const settings = scanner.resumeSettings(roles);
+  assert.deepEqual([...settings.titleStrong], ["Cashier", "Store Manager", "Checkout Clerk", "Shift Supervisor"]);
+  for (const gone of ["titleModerate", "functionPhrases", "descriptionScoring"]) assert.equal(gone in settings, false);
+  const groups = scanner.resumeGroups(settings, roles);
+  assert.deepEqual(groups.map(g => [...g.titleStrong]), [["Cashier", "Checkout Clerk"], ["Store Manager", "Checkout Clerk", "Shift Supervisor"]]);
+  assert.equal(score(roles, "Checkout Clerk", "Cash handling").score, score(roles, "Cashier", "Cash handling").score);
+  assert.equal(score(roles, "Checkout Clerk", "Staff scheduling").parts.evidence.n, 1, "the role whose work matches wins");
+  // Removing a title in Configuration removes it from every role.
+  const edited = { ...settings, titleStrong: ["Cashier", "Store Manager", "Shift Supervisor"] };
+  assert.ok(scanner.resumeGroups(edited, roles).every(g => !g.titleStrong.includes("Checkout Clerk")));
+});
+
+test("suggested extra titles are not part of a role until picked", () => {
+  const [role] = scanner.parseResume("Experience\nProgram Manager\n- Led portfolio governance and software planning");
+  assert.ok(role.optionalRelated.length > 0);
+  for (const title of role.optionalRelated) assert.ok(![role.title, ...role.related].includes(title), title);
+  assert.deepEqual([...scanner.resumeSettings([role]).titleStrong], ["Program Manager"]);
 });

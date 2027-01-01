@@ -5,8 +5,8 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 // Requirements 2027-01-01, A2: one ordered list of upgrades runs wherever saved settings enter.
 const KEY = "jobSearchEngineCriteria_v1", PROFILES = `${KEY}:profiles:v1`, BEFORE = `${KEY}:beforeUpgrade`, MARKS = `${KEY}:marks`;
 const library = "library: () => profileLibrary, active: () => activeProfileId, marksKey: MARKS_KEY";
-const LISTS = ["titleStrong", "titleModerate", "seniorityTerms", "titleExclude", "bodyEvidence", "bodyExclude",
-  "functionPhrases", "toolTerms", "employerExclude", "resumeRoles", "sourceChanges", "usStates", "compFloor", "ageDays"];
+const LISTS = ["seniorityTerms", "titleExclude", "bodyExclude",
+  "toolTerms", "employerExclude", "sourceChanges", "usStates", "compFloor", "ageDays"];
 
 const original = {
   titleStrong: "Program Manager\nDirector, PMO", titleModerate: "Chief of Staff", seniorityTerms: "Senior", titleExclude: "Intern",
@@ -21,9 +21,13 @@ const resume = {
   ...december12, aggregateDefaults: true, sourcesOff: "jobicy", resumeRoles: [
     { title: "Program Manager", related: ["Project Lead"], functions: ["run intake"], phrases: ["governance"], tools: ["Jira"], seniority: ["Senior"], specialty: "" }]
 };
-const current = { ...resume, settingsVersion: 1 };
-delete current.newHours;
-const samples = { original, december12, resume, current };
+const january1 = { ...resume, settingsVersion: 1 };
+delete january1.newHours;
+const { functionPhrases, descriptionScoring, ...kept } = january1;
+const current = { ...kept, settingsVersion: 2, titleStrong: "Program Manager\nDirector, PMO\nChief of Staff", titleModerate: "",
+  bodyEvidence: "portfolio governance\nbenefits realization\nsteering committee\nPMO",
+  resumeRoles: [{ title: "Program Manager", related: ["Project Lead"], phrases: ["governance", "run intake"], tools: ["Jira"], seniority: ["Senior"], specialty: "" }] };
+const samples = { original, december12, resume, january1, current };
 
 const storage = entries => {
   const map = new Map(Object.entries(entries));
@@ -39,8 +43,12 @@ test("every saved profile opens with no lost entries, and upgrading twice change
     const before = plain(settings), once = upgradeSettings(settings, { name });
     assert.deepEqual(settings, before, `${name}: the saved object itself is not edited`);
     for (const key of LISTS) assert.deepEqual(plain(once[key] ?? null), before[key] ?? null, `${name}: ${key}`);
-    assert.equal("newHours" in once, false);
-    assert.equal(once.settingsVersion, 1);
+    for (const gone of ["newHours", "functionPhrases", "descriptionScoring"]) assert.equal(gone in once, false, `${name}: ${gone}`);
+    assert.equal(once.titleStrong, current.titleStrong);
+    assert.equal(once.titleModerate, "");
+    assert.equal(once.bodyEvidence, name === "original" ? original.bodyEvidence : current.bodyEvidence);
+    if (before.resumeRoles) assert.deepEqual(plain(once.resumeRoles), plain(current.resumeRoles));
+    assert.equal(once.settingsVersion, 2);
     assert.equal(upgradeSettings(once, { name }), once, `${name}: a second upgrade returns the same settings`);
     // An older copy of the scanner saves without the version number, so the steps can run again.
     const { settingsVersion, ...resaved } = once;
@@ -69,7 +77,7 @@ test("page load upgrades every saved profile, keeps one copy of the old text and
   const page = open(local, ["appliedJobs", "hiddenJobs"]);
   assert.equal(page.active(), "december12");
   const saved = JSON.parse(local.map.get(PROFILES)).entries;
-  assert.deepEqual(saved.map(p => p.settings.settingsVersion), [1, 1, 1, 1]);
+  assert.deepEqual(saved.map(p => p.settings.settingsVersion), [2, 2, 2, 2, 2]);
   const kept = JSON.parse(local.map.get(BEFORE));
   assert.equal(kept.raw, raw);
   assert.equal(kept.key, PROFILES);
@@ -88,7 +96,7 @@ test("with no room for the copy, the upgraded profile still opens and the saved 
   const set = local.setItem;
   local.setItem = (k, v) => { if (k === BEFORE) throw new Error("full"); set(k, v); };
   const page = open(local);
-  assert.equal(page.library().entries[0].settings.settingsVersion, 1);
+  assert.equal(page.library().entries[0].settings.settingsVersion, 2);
   assert.equal(local.map.get(PROFILES), raw);
 });
 
@@ -127,7 +135,32 @@ test("imported files are upgraded, and unreadable profiles in a backup are count
   const text = JSON.stringify({ kind: "job-boards-scanner-backup", entries: [...entries, { name: "Bad" }] });
   const backup = page.readBackup(text);
   assert.equal(backup.unreadable, 1);
-  assert.deepEqual([...backup.entries.map(p => p.settings.settingsVersion)], [1, 1, 1, 1]);
-  assert.equal(page.readProfileUpload(JSON.stringify(entries[0])).entries[0].settings.settingsVersion, 1);
+  assert.deepEqual([...backup.entries.map(p => p.settings.settingsVersion)], [2, 2, 2, 2, 2]);
+  assert.ok(backup.entries.every(p => p.settings.titleStrong === current.titleStrong));
+  assert.equal(page.readProfileUpload(JSON.stringify(entries[0])).entries[0].settings.settingsVersion, 2);
   assert.throws(() => page.readProfileUpload(text));
+});
+
+test("merged lists keep their order, skip repeats whatever the capitals or accents, and keep C# apart from C++", () => {
+  const { upgradeSettings, DEFAULTS } = loadScanner(undefined, { exports: ["upgradeSettings", "DEFAULTS"] });
+  const text = plain(upgradeSettings({ titleStrong: "Café Manager\nC# Developer", titleModerate: "cafe manager\nC++ Developer\n\n Barista ",
+    bodyEvidence: "inventory", functionPhrases: "Inventory\ncash handling", descriptionScoring: false }));
+  assert.equal(text.titleStrong, "Café Manager\nC# Developer\nC++ Developer\nBarista");
+  assert.equal(text.bodyEvidence, "inventory\ncash handling", "phrases move even with the checkbox off");
+  const array = plain(upgradeSettings({ titleStrong: ["A"], titleModerate: ["B", "a"], bodyEvidence: [], functionPhrases: ["x"] }));
+  assert.deepEqual([array.titleStrong, array.bodyEvidence], [["A", "B"], ["x"]]);
+  const one = plain(upgradeSettings({ titleModerate: "Barista" }));
+  assert.deepEqual([one.titleStrong].flat(), [...DEFAULTS.titleStrong, "Barista"], "a profile with only the second list keeps it");
+});
+
+test("a resume role at both old limits keeps every phrase, and a new save opens in an older copy", () => {
+  const list = name => Array.from({ length: 16 }, (_, i) => `${name} ${i}`);
+  const page = open(storage({}), ["upgradeSettings", "validResumeRoles", "profileSnapshot", "readCriteriaFields"]);
+  const { resumeRoles } = page.upgradeSettings({ resumeRoles: [{ title: "Cashier", related: list("title"), phrases: list("phrase"), functions: list("duty"), tools: [] }] });
+  const [role] = page.validResumeRoles(resumeRoles);
+  assert.deepEqual(plain(role.phrases), [...list("phrase"), ...list("duty")]);
+  assert.equal(role.related.length, 16);
+  const saved = page.profileSnapshot(page.readCriteriaFields());
+  assert.equal(saved.titleModerate, "");
+  for (const gone of ["functionPhrases", "descriptionScoring"]) assert.equal(gone in saved, false);
 });

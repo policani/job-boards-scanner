@@ -9,7 +9,7 @@ const posting = "https://jobs.ashbyhq.com/obsidiansystems/5b06b8d5-32e6-4191-a0e
 const application = `${posting}/application`;
 const description = "This position is fully remote within the United States. Lead technical projects and manage stakeholder engagement.";
 const dateDaysAgo = days => new Date(Date.now() - days * 86400000).toISOString();
-const criteria = { titleStrong: [title], titleModerate: [], seniorityTerms: [], titleExclude: [], bodyEvidence: [], bodyExclude: [] };
+const criteria = { titleStrong: [title], seniorityTerms: [], titleExclude: [], bodyEvidence: [], bodyExclude: [] };
 const settings = { ageDays: 30, locationCountry: "United States", locationTypes: { remote: true }, compFloor: 0, scoreMain: 20, scoreReview: 10 };
 const ashby = { platform: "ashby", slug: "obsidiansystems" };
 const jobicy = { platform: "jobicy", slug: "remote-board" };

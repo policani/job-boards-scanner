@@ -14,7 +14,7 @@ const gh = { platform: "greenhouse", slug: "examplepharma" };
 const ashby = { platform: "ashby", slug: "examplepharma" };
 const settings = { ageDays: 30, locationCountry: "United States", locationTypes: { remote: true },
   compFloor: 0, scoreMain: 20, scoreReview: 10 };
-const criteria = { titleStrong: [title], titleModerate: [], seniorityTerms: [], titleExclude: [],
+const criteria = { titleStrong: [title], seniorityTerms: [], titleExclude: [],
   bodyEvidence: [], bodyExclude: [] };
 
 function setup(ghChanges = {}, ashbyChanges = {}) {

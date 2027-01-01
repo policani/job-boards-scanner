@@ -85,7 +85,7 @@ test("Stop ends the Get on Board searches at once, and their spacing outlasts it
     globals: { indexedDB: undefined, setTimeout: (f, ms) => { waits.push(ms); return 0; },
       fetch: async url => { sent.push(url); return new Response('{"data":[]}', { status: 200 }); } }
   });
-  const criteria = { titleStrong: ["Program Manager", "Project Manager", "Chief of Staff"], titleModerate: [] };
+  const criteria = { titleStrong: ["Program Manager", "Project Manager", "Chief of Staff"] };
   s.fetchGetOnBoard(criteria);
   await new Promise(resolve => setTimeout(resolve, 30));
   assert.equal(sent.length, 1);

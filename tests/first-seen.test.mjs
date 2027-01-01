@@ -44,13 +44,12 @@ test("a browser's first full scan is the starting point, not new matches", () =>
   assert.ok(Math.abs(st.early - 20) <= 1);
 });
 
-test("only listed Review roles count, and dates without a time are left out of How early", () => {
+test("Main and Review jobs count, and dates without a time are left out of How early", () => {
   const s = load();
   s.firstSeen.seed([job("seed", "")], []);
-  const listed = job("Program Director", minutesAgo(90), { titleMatch: "program director" });
-  const folded = job("Data Analyst", minutesAgo(10), { titleMatch: "" });
+  const listed = job("Program Director", minutesAgo(90), { titleMatch: "title" });
   const dateOnly = job("PMO Lead", "2026-12-05");
-  assert.equal(s.firstSeen.note([listed, folded], false), 1);
+  assert.equal(s.firstSeen.note([listed], false), 1);
   assert.equal(s.firstSeen.note([dateOnly], true), 1);
   const st = s.firstSeen.stats(Date.now() + 60000);
   assert.equal(st.today, 2);

@@ -14,8 +14,8 @@ function profileOf(settings = {}, criteria = {}) {
   const profile = {
     settings: { ageDays: 90, travelMax: 100, locationCountry: "United States", metroPreset: "", metroCities: [], compFloor: 0,
       locationTypes: { remote: true, hybrid: true, onsite: true }, ...settings },
-    criteria: { titleStrong: [], titleModerate: [], seniorityTerms: [], titleExclude: [], bodyExclude: [], bodyEvidence: [],
-      functionPhrases: [], toolTerms: [], ...criteria }
+    criteria: { titleStrong: [], seniorityTerms: [], titleExclude: [], bodyExclude: [], bodyEvidence: [],
+      toolTerms: [], ...criteria }
   };
   return { ...profile, scope: s.hiringScreenKey(profile.settings, profile.criteria) };
 }
@@ -77,7 +77,7 @@ test("profile titles, exclusions and industry narrow the same company and city l
     job(5, "", { title: "Program Manager Intern", industry: "Software" }),
     job(6, "", { industry: "Software" })
   ]);
-  const profile = profileOf({}, { titleStrong: ["Program Manager"], titleModerate: ["Project Director"],
+  const profile = profileOf({}, { titleStrong: ["Program Manager", "Project Director"],
     employerExclude: ["Excluded"], titleExclude: ["Intern"] });
   const r = s.hiringEmployerReport({ industry: ["sector:Technology & telecom"], profile });
   assert.equal(r.total, 2);
@@ -88,11 +88,11 @@ test("profile titles, exclusions and industry narrow the same company and city l
   assert.equal(report({ profile: profileOf() }).total, 6, "no titles means every role");
 });
 
-test("full profile uses actual board screening, including description matches and hard stops", async () => {
+test("full profile uses actual board screening, including titles and hard stops", async () => {
   const listings = ["PMO and steering committee. Own the roadmap, dependencies and risk management.",
     "PMO and steering committee. Own the roadmap, dependencies and risk management. Clearance required.",
     "Unrelated job."].map((descriptionPlain, i) => ({
-      title: "Delivery Lead", location: "Seattle, WA", workplaceType: "Remote",
+      title: i === 2 ? "Pastry Cook" : "Delivery Lead", location: "Seattle, WA", workplaceType: "Remote",
       applyUrl: job(i, "").url, descriptionPlain, publishedAt: new Date().toISOString()
     }));
   const scan = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
@@ -100,14 +100,14 @@ test("full profile uses actual board screening, including description matches an
     globals: { indexedDB: undefined, fetch: async () => ({ ok: true, json: async () => ({ jobs: listings }) }) }
   });
   const settings = { ageDays: 30, locationCountry: "United States", locationTypes: { remote:true },
-    descriptionScoring:true, scoreMain: 60, scoreReview: 30, compFloor: 0 };
-  const criteria = { titleStrong: ["Program Manager"], titleModerate: [], seniorityTerms: [],
-    functionPhrases: ["PMO", "steering committee"], bodyEvidence: ["roadmap", "dependencies", "risk management"],
+    scoreMain: 60, scoreReview: 30, compFloor: 0 };
+  const criteria = { titleStrong: ["Delivery Lead"], seniorityTerms: [],
+    bodyEvidence: ["roadmap", "dependencies", "risk management"],
     titleExclude: [], bodyExclude: ["clearance"], employerExclude: [], toolTerms: [] };
   const profile = { criteria, settings, scope: scan.hiringScreenKey(settings, criteria) };
   const live = () => scan.hiringEmployerReport({ profile });
   scan.hiringStart([src]);
-  scan.hiringBoard(src, [job(4, "", { title: "Program Manager", remote: "remote" })]);
+  scan.hiringBoard(src, [job(4, "", { title: "Delivery Lead", remote: "remote" })]);
   assert.equal(live().awaiting, 1);
   const result = await scan.processSource(src, settings, criteria);
   assert.equal(result.sourceRun.status, "ok");
@@ -115,10 +115,11 @@ test("full profile uses actual board screening, including description matches an
   assert.equal(live().total, 1);
   assert.equal(live().awaiting, 0);
   assert.equal(live().rows[0].jobs[0].body, undefined);
-  profile.scope = scan.hiringScreenKey(settings, { ...criteria, bodyExclude: [] });
+  profile.criteria = { ...criteria, bodyExclude: [], titleStrong: ["Program Manager"] };
+  profile.scope = scan.hiringScreenKey(settings, profile.criteria);
   // Changed settings fall back to the saved facts: none of these titles is on the list.
   assert.equal(live().total, 0);
-  profile.criteria = { ...criteria, bodyExclude: [], titleStrong: ["Delivery Lead"] };
+  profile.criteria = { ...criteria, bodyExclude: [], titleStrong: ["Delivery Lead", "Pastry Cook"] };
   profile.scope = scan.hiringScreenKey(settings, profile.criteria);
   assert.equal(live().total, 3);
   assert.equal(live().awaiting, 3);

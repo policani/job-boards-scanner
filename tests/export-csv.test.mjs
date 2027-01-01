@@ -7,7 +7,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 
 const load = () => loadScanner(undefined, { exports: ["exportRows", "appliedAt", "markOf", "clearedJobs", "state", "baseJob",
   "resultKey", "appliedJobs", "hiddenJobs", "saveMarks"] });
-const job = (s, title, location = "Remote, US", titleMatch = "primary") =>
+const job = (s, title, location = "Remote, US", titleMatch = "title") =>
   Object.assign(s.baseJob("acme", title, "greenhouse", "", location, "", "", null, "remote", "Acme"), { titleMatch });
 const listed = s => s.exportRows().map(({ job, list }) => `${list}: ${job.title}: ${s.markOf(job) || "open"}`);
 
@@ -29,8 +29,7 @@ test("exports applied and unmarked jobs from both lists, never hidden ones", () 
   s.saveMarks();
   assert.deepEqual([...listed(s)].sort(), [
     "Main: Chief of Staff: open", "Main: Program Manager: applied",
-    "Review: close match: Operations Lead: applied", "Review: close match: PMO Analyst: open",
-    "Review: other role: Office Planner: open"
+    "Review: Office Planner: open", "Review: Operations Lead: applied", "Review: PMO Analyst: open"
   ]);
 });
 

@@ -35,11 +35,11 @@ test("Your pace: 30 days, and nothing recorded at all", () => {
 
 test("Title matches you lost: only title matches a later check set aside, grouped, with the entries that did it", () => {
   const { lostTitleMatches } = load();
-  const q = (stop, reason, titleMatch = "primary") => ({ stop, reason, titleMatch });
+  const q = (stop, reason, titleMatch = "title") => ({ stop, reason, titleMatch });
   const lost = lostTitleMatches([
     q("place", "outside the selected states"), q("place", "work arrangement or metro mismatch"), q("place", "outside the selected states"),
     q("pay", "posted salary range is below the selected minimum"), q("pay", "salary range required"),
-    q("hard", "title exclude: intern"), q("hard", "title exclude: intern", "related"), q("hard", "title exclude: associate"),
+    q("hard", "title exclude: intern"), q("hard", "title exclude: intern"), q("hard", "title exclude: associate"),
     q("hard", "employer exclude: Acme"), q("hard", "body exclude: clearance"), q("travel", "more travel than your Travel limit"),
     q("score", "below the Review queue score"), q("place", "outside the selected states", ""),
   ]);
@@ -58,15 +58,15 @@ test("Title matches you lost: only title matches a later check set aside, groupe
 
 test("Near misses: Review jobs within 5 points of Main, closest first, with what they missed", () => {
   const { nearMisses } = load();
-  const parts = (extra = {}) => ({ main: 75, title: { got: "primary", miss: 0 }, level: { words: [], miss: 10 }, evidence: { n: 1, of: 3, miss: 10 }, pay: null, tools: null, ...extra });
+  const parts = (extra = {}) => ({ main: 75, title: { got: "title", miss: 0 }, level: { words: [], miss: 10 }, evidence: { n: 1, of: 3, miss: 10 }, pay: null, tools: null, ...extra });
   const job = (title, score, p = parts()) => ({ title, score, parts: p });
   const near = nearMisses([
     job("A", 74), job("B", 70), job("C", 69), job("D", 76),
-    job("E", 72, parts({ title: { got: "related", miss: 5 }, level: { words: ["senior"], miss: 0 }, evidence: { n: 3, of: 3, miss: 0 } })),
+    job("E", 72, parts({ title: { got: "", miss: 5 }, level: { words: ["senior"], miss: 0 }, evidence: { n: 3, of: 3, miss: 0 } })),
   ], 75);
   assert.deepEqual(plain(near.map(x => x.job.title)), ["A", "E", "B"]);
   assert.deepEqual(plain(near[0].missed), ["no seniority word", "1 of 3 evidence phrases"]);
-  assert.deepEqual(plain(near[1].missed), ["related title, not primary"]);
+  assert.deepEqual(plain(near[1].missed), ["title not in Job titles"]);
   assert.equal(near[2].short, 5);
 });
 
