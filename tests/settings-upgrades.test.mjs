@@ -27,7 +27,10 @@ const { functionPhrases, descriptionScoring, ...kept } = january1;
 const current = { ...kept, settingsVersion: 2, titleStrong: "Program Manager\nDirector, PMO\nChief of Staff", titleModerate: "",
   bodyEvidence: "portfolio governance\nbenefits realization\nsteering committee\nPMO",
   resumeRoles: [{ title: "Program Manager", related: ["Project Lead"], phrases: ["governance", "run intake"], tools: ["Jira"], seniority: ["Senior"], specialty: "" }] };
-const samples = { original, december12, resume, january1, current };
+const PIN = JSON.stringify({ x: 1, y: 2, region: "us/wa", city: "Seattle", exact: true });
+const pinned = { ...current, homePlace: PIN, homeDistance: "40" };
+const { homeDistance, ...distances } = { ...pinned, settingsVersion: 3, hybridDistance: "60", onsiteDistance: "" };
+const samples = { original, december12, resume, january1, current, pinned, distances };
 
 const storage = entries => {
   const map = new Map(Object.entries(entries));
@@ -43,12 +46,12 @@ test("every saved profile opens with no lost entries, and upgrading twice change
     const before = plain(settings), once = upgradeSettings(settings, { name });
     assert.deepEqual(settings, before, `${name}: the saved object itself is not edited`);
     for (const key of LISTS) assert.deepEqual(plain(once[key] ?? null), before[key] ?? null, `${name}: ${key}`);
-    for (const gone of ["newHours", "functionPhrases", "descriptionScoring"]) assert.equal(gone in once, false, `${name}: ${gone}`);
+    for (const gone of ["newHours", "functionPhrases", "descriptionScoring", "homeDistance"]) assert.equal(gone in once, false, `${name}: ${gone}`);
     assert.equal(once.titleStrong, current.titleStrong);
     assert.equal(once.titleModerate, "");
     assert.equal(once.bodyEvidence, name === "original" ? original.bodyEvidence : current.bodyEvidence);
     if (before.resumeRoles) assert.deepEqual(plain(once.resumeRoles), plain(current.resumeRoles));
-    assert.equal(once.settingsVersion, 2);
+    assert.equal(once.settingsVersion, 3);
     assert.equal(upgradeSettings(once, { name }), once, `${name}: a second upgrade returns the same settings`);
     // An older copy of the scanner saves without the version number, so the steps can run again.
     const { settingsVersion, ...resaved } = once;
@@ -77,7 +80,7 @@ test("page load upgrades every saved profile, keeps one copy of the old text and
   const page = open(local, ["appliedJobs", "hiddenJobs"]);
   assert.equal(page.active(), "december12");
   const saved = JSON.parse(local.map.get(PROFILES)).entries;
-  assert.deepEqual(saved.map(p => p.settings.settingsVersion), [2, 2, 2, 2, 2]);
+  assert.deepEqual(saved.map(p => p.settings.settingsVersion), entries.map(() => 3));
   const kept = JSON.parse(local.map.get(BEFORE));
   assert.equal(kept.raw, raw);
   assert.equal(kept.key, PROFILES);
@@ -96,7 +99,7 @@ test("with no room for the copy, the upgraded profile still opens and the saved 
   const set = local.setItem;
   local.setItem = (k, v) => { if (k === BEFORE) throw new Error("full"); set(k, v); };
   const page = open(local);
-  assert.equal(page.library().entries[0].settings.settingsVersion, 2);
+  assert.equal(page.library().entries[0].settings.settingsVersion, 3);
   assert.equal(local.map.get(PROFILES), raw);
 });
 
@@ -135,9 +138,9 @@ test("imported files are upgraded, and unreadable profiles in a backup are count
   const text = JSON.stringify({ kind: "job-boards-scanner-backup", entries: [...entries, { name: "Bad" }] });
   const backup = page.readBackup(text);
   assert.equal(backup.unreadable, 1);
-  assert.deepEqual([...backup.entries.map(p => p.settings.settingsVersion)], [2, 2, 2, 2, 2]);
+  assert.deepEqual([...backup.entries.map(p => p.settings.settingsVersion)], entries.map(() => 3));
   assert.ok(backup.entries.every(p => p.settings.titleStrong === current.titleStrong));
-  assert.equal(page.readProfileUpload(JSON.stringify(entries[0])).entries[0].settings.settingsVersion, 2);
+  assert.equal(page.readProfileUpload(JSON.stringify(entries[0])).entries[0].settings.settingsVersion, 3);
   assert.throws(() => page.readProfileUpload(text));
 });
 
@@ -163,4 +166,14 @@ test("a resume role at both old limits keeps every phrase, and a new save opens 
   const saved = page.profileSnapshot(page.readCriteriaFields());
   assert.equal(saved.titleModerate, "");
   for (const gone of ["functionPhrases", "descriptionScoring"]) assert.equal(gone in saved, false);
+});
+
+test("one saved distance becomes both, and a profile without a pin starts with none", () => {
+  const { upgradeSettings } = loadScanner(undefined, { exports: ["upgradeSettings"] });
+  const both = settings => { const { hybridDistance, onsiteDistance } = upgradeSettings(settings); return [hybridDistance, onsiteDistance]; };
+  assert.deepEqual(both(pinned), ["40", "40"]);
+  assert.deepEqual(both({ homePlace: PIN }), ["25", "25"], "the old default");
+  assert.deepEqual(both({ homePlace: PIN, homeDistance: "900" }), ["25", "25"]);
+  assert.deepEqual(both({ homePlace: "", homeDistance: "40" }), [undefined, undefined]);
+  assert.deepEqual(both(distances), ["60", ""], "distances set since stay as they are");
 });

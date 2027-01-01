@@ -5,7 +5,7 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "placeInReach", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked", "placeCounts", "hiringCompanyJobs"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "homeGap", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked", "placeCounts", "hiringCompanyJobs"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
@@ -482,7 +482,7 @@ test("a pin's circle is the same distance from the pin all the way round", () =>
 
 test("distance keeps remote roles and hybrid or onsite roles close enough to home", () => {
   s.hiringLocation("Everett, WA");
-  const near = miles => { s.reach.places.clear(); return { pin: s.hiringCities.get("us/wa/Everett"), km: miles * 1.609344 }; };
+  const near = miles => { s.reach.places.clear(); const km = miles * 1.609344; return { pin: s.hiringCities.get("us/wa/Everett"), hybrid: km, onsite: km, widest: km }; };
   const kept = (work, place, miles) => s.jobInReach(work, place, near(miles));
   assert.equal(kept("onsite", "Everett, WA", 1), true);
   assert.equal(kept("hybrid", "Seattle, WA", 26), false);

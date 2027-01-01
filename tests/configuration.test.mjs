@@ -18,7 +18,7 @@ test("Where & when runs Country, States, Work arrangement, Distance from home", 
 
 test("Work arrangement and Distance from home share one row", () => {
   const row = html.slice(at('id="workHome"'), at('id="timingFields"'));
-  for (const id of ["locRemote", "locHybrid", "locOnsite", "homeCity", "homeMiles", "homeCanvas"]) assert.ok(row.includes(`id="${id}"`), id);
+  for (const id of ["locRemote", "locHybrid", "locOnsite", "homeCity", "homeHybrid", "homeOnsite", "homeCanvas"]) assert.ok(row.includes(`id="${id}"`), id);
 });
 
 test("the lower minimum with extra pay sits under Advanced, closed by default", () => {

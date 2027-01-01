@@ -53,13 +53,13 @@ The single HTML file includes PDF.js 5.4.624 and CFB 1.2.2 for offline document 
 
 **Who is hiring, and where?** Open **Map** (the globe icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings. **Companies**, below the map, lists them in one table with the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Each company's jobs sit together, companies from A to Z and newest first inside each. Select a column header to sort the whole table. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
 
-![Map zoomed to the Seattle metro area, with a 25-mile circle around Seattle and sample openings by city](screenshots/city-map.png)
+![Map zoomed to the Seattle metro area, with a solid 50-mile hybrid ring and a dashed 15-mile onsite ring around Seattle, and sample openings by city](screenshots/city-map.png)
 
 The **Cities** view draws roads from [OpenStreetMap](https://www.openstreetmap.org/copyright), served free by [OpenFreeMap](https://openfreemap.org), and needs an internet connection. Without one, it shows the outline map.
 
-**Jobs within reach of home.** Set your home city and a distance, one mile at a time from 1 to 100 (kilometers for Canada and Mexico searches). Use the **Distance** button on Search, **Configuration > Where & when**, or the map. Type a city or a US ZIP code. When several cities share a name, buttons beside the box list them with their states; choose one. Zoom in on the street map, drop a pin and drag it to refine the location. It is one setting, saved with your profile. Hybrid and onsite jobs must name a city inside the circle; remote jobs ignore it. Changes apply right away, with no new scan. The circle shows on the small map on Search and on the full map, where the city and company lists cover what is inside it at any zoom. Cities outside it stay on the map, faded. Distances are straight lines, so the drive is usually longer. Choosing a city or opening a job never zooms the map out.
+**Jobs within reach of home.** Set your home once, then how far you would go for hybrid jobs and for onsite jobs, one mile at a time from 1 to 100 (kilometers for Canada and Mexico searches). You might drive 50 miles twice a week but only 15 every day. Both start at **No limit**, the right end of the slider, and you can set just one. Use the **Distance** button on Search, **Configuration > Where & when**, or the map. Type a city or a US ZIP code. When several cities share a name, buttons beside the box list them with their states; choose one. Zoom in on the street map, drop a pin and drag it to refine the location. The settings are shared everywhere and saved with your profile. Each job must name a city inside its own circle; remote jobs ignore both. A job that names both arrangements passes by either distance, and one that names none uses the larger. Changes apply right away, with no new scan. The circles show on the small map on Search and on the full map: a solid ring for hybrid, a dashed one for onsite. The city and company lists cover what is inside them at any zoom. Cities outside them stay on the map, faded. Distances are straight lines, so the drive is usually longer. Choosing a city or opening a job never zooms the map out.
 
-**One set of settings.** The map opens on the area you chose in **Configuration > Where & when**. Hybrid and onsite openings must meet your state or province selections and distance limit. Remote openings can be anywhere in your country. Titles, pay, hours, travel and hard stops apply too.
+**One set of settings.** The map opens on the area you chose in **Configuration > Where & when**. Hybrid and onsite openings must meet your state or province selections and distance limits. Remote openings can be anywhere in your country. Titles, pay, hours, travel and hard stops apply too.
 
 The buttons above the map are the same ones Search has, and they open the same panel on the right. A change there is saved to your profile and the map updates right away. Search results update on the next scan. **Advanced settings** opens the full Configuration page.
 
@@ -238,6 +238,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**January 1, 2027 (Build 2027-01-01.5: separate distances for hybrid and onsite).** **Distance from home** now has two sliders around the same pin, one for hybrid jobs and one for onsite. Each has its own ring on the map, and a slider shows only when its work arrangement is checked. Both start at **No limit**. If you already had a pin, both start at the distance you saved, so your results stay the same until you move one.
 
 **January 1, 2027 (Build 2027-01-01.4: one list of job titles).** **Role match** now has four lists instead of six.
 
