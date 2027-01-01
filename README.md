@@ -53,7 +53,7 @@ The single HTML file includes PDF.js 5.4.624 and CFB 1.2.2 for offline document 
 
 **Who is hiring, and where?** Open **Map** (the globe icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings. **Companies**, below the map, lists them in one table with the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Each company's jobs sit together, companies from A to Z and newest first inside each. Select a column header to sort the whole table. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
 
-![Map zoomed to the Seattle metro area, with a 25-mile circle around Everett and sample openings by city](screenshots/city-map.png)
+![Map zoomed to the Seattle metro area, with a 25-mile circle around Seattle and sample openings by city](screenshots/city-map.png)
 
 The **Cities** view draws roads from [OpenStreetMap](https://www.openstreetmap.org/copyright), served free by [OpenFreeMap](https://openfreemap.org), and needs an internet connection. Without one, it shows the outline map.
 
