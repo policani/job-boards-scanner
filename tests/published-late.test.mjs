@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
 const DAY = 86400000;
-const load = () => loadScanner(undefined, { exports: ["boardArrivals", "publishedLate", "newlyPublished", "jobDate", "withArrival", "resultIsFresh", "setNewWindow"] });
+const load = () => loadScanner(undefined, { exports: ["boardArrivals", "publishedLate", "newlyPublished", "jobDate", "withArrival", "resultIsFresh"] });
 
 test("a board's first check only learns its jobs; a job that appears later arrives then", () => {
   const s = load();
@@ -47,26 +47,22 @@ test("published late only when the board date is more than a day before the firs
   assert.equal(s.jobDate({ posted: fiveHoursAgo }), fiveHoursAgo);
 });
 
-test("New keeps a late job for its window after it appears, even outside Posted within", () => {
+test("Newly seen keeps a late job for 24 hours after it appears, even outside Posted within", () => {
   const s = load();
   const late = { posted: new Date(Date.now() - 40 * DAY).toISOString(), arrivedAt: new Date(Date.now() - 10 * 3600000).toISOString() };
-  s.setNewWindow(24);
   assert.equal(s.newlyPublished(late), true);
   assert.equal(s.resultIsFresh(late, 1), true);
-  s.setNewWindow(8);
+  late.arrivedAt = new Date(Date.now() - 25 * 3600000).toISOString();
   assert.equal(s.newlyPublished(late), false);
   assert.equal(s.resultIsFresh(late, 1), false);
   assert.equal(s.resultIsFresh(late, 60), true);
-  s.setNewWindow(0);
-  assert.equal(s.newlyPublished(late), false);
 });
 
 test("only the board's posting date can earn a New badge", () => {
-  const s = loadScanner(undefined, { exports: ["isNewJob", "newlyPublished", "jobAgeCell", "setNewWindow"] });
+  const s = loadScanner(undefined, { exports: ["isNewJob", "newlyPublished", "jobAgeCell"] });
   const hoursAgo = h => new Date(Date.now() - h * 3600000).toISOString();
-  s.setNewWindow(24);
-  assert.equal(s.isNewJob({ posted: hoursAgo(1) }), true);
-  assert.equal(s.isNewJob({ posted: hoursAgo(30) }), false);
+  assert.equal(s.isNewJob({ posted: hoursAgo(23) }), true);
+  assert.equal(s.isNewJob({ posted: hoursAgo(25) }), false);
   for (const days of [15, 30, 40]) {
     const job = { posted: hoursAgo(days * 24 - 1), arrivedAt: hoursAgo(3) };
     assert.equal(s.isNewJob(job), false);
@@ -79,8 +75,4 @@ test("only the board's posting date can earn a New badge", () => {
   assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1) }), false);
   assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1), postedDateBasis: "updated" }), false);
   assert.equal(s.isNewJob({ source: "greenhouse", posted: hoursAgo(1), postedDateBasis: "published" }), true);
-  s.setNewWindow(12);
-  assert.equal(s.isNewJob({ posted: hoursAgo(13) }), false);
-  s.setNewWindow(0);
-  assert.equal(s.isNewJob({ posted: hoursAgo(1) }), false);
 });

@@ -36,6 +36,18 @@ const file = (names, defaultId) => ({
 const globals = { crypto: globalThis.crypto };
 const nameOf = (page, id) => page.library().entries.find(p => p.id === id)?.name;
 
+test("old profiles and backups retain Posted within but discard the retired New setting", () => {
+  const page = loadScanner(undefined, { exports: ["readProfileLibrary", "readProfileUpload", "readBackup"] });
+  const data = file(["Mine"], "file-Mine");
+  data.entries[0].settings = { ageDays: "14", newHours: "0" };
+  const text = JSON.stringify(data);
+  for (const read of [page.readProfileLibrary, page.readProfileUpload, page.readBackup]) {
+    const { settings } = read(text).entries[0];
+    assert.equal(settings.ageDays, "14");
+    assert.equal("newHours" in settings, false);
+  }
+});
+
 test("an imported backup's profile becomes active and opens next time, keeping the profiles already here", () => {
   const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", library] });
   const before = page.library().entries.map(p => p.name);

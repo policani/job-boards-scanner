@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
-const s = loadScanner(undefined, { exports: ["withUpdate", "isUpdatedJob", "isNewJob", "setNewWindow", "greenhouseJob"] });
+const s = loadScanner(undefined, { exports: ["withUpdate", "isUpdatedJob", "isNewJob", "greenhouseJob"] });
 const ago = h => new Date(Date.now() - h * 3600000).toISOString();
 
 test("an edit more than a day after posting is kept; publishing edits are not", () => {
@@ -12,15 +12,11 @@ test("an edit more than a day after posting is kept; publishing edits are not", 
   assert.equal(s.withUpdate({ posted: ago(48) }, "").updatedAt, undefined);
 });
 
-test("Updated shows while the edit is inside the New window, never on a New job", () => {
-  s.setNewWindow(24);
-  assert.equal(s.isUpdatedJob(s.withUpdate({ posted: ago(24 * 18) }, ago(3))), true);
-  assert.equal(s.isUpdatedJob(s.withUpdate({ posted: ago(24 * 18) }, ago(30))), false);
+test("Updated shows for 24 hours after an edit, never on a New job", () => {
+  assert.equal(s.isUpdatedJob(s.withUpdate({ posted: ago(24 * 18) }, ago(23))), true);
+  assert.equal(s.isUpdatedJob(s.withUpdate({ posted: ago(24 * 18) }, ago(25))), false);
   const fresh = s.withUpdate({ posted: ago(2) }, ago(1));
   assert.equal(s.isUpdatedJob(fresh), false);
-  s.setNewWindow(0);
-  assert.equal(s.isUpdatedJob(s.withUpdate({ posted: ago(24 * 18) }, ago(3))), false);
-  s.setNewWindow(24);
 });
 
 test("Greenhouse jobs carry the board's edit date", () => {
