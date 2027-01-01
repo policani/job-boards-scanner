@@ -1066,10 +1066,15 @@
   .ds-l { left:0; }
   .ds-r { right:0; }
   .ds-r b { color:var(--green); font-size:15px; }
-  .dash-stream.narrow .ds-hud .wide { display:none; }
+  .dash-stream.narrow .ds-hud .wide, .dash-stream:not(.narrow) .ds-hud .slim { display:none; }
+  .dash-stream.narrow .ds-hud { gap:4px; }
+  .dash-stream.narrow .ds-hud .k { font-size:11px; letter-spacing:0; text-transform:none; }
+  .dash-stream.narrow .ds-hud b { font-size:13px; }
+  .dash-stream.narrow #dsMain { margin-right:5px; }
   .ds-lab { position:absolute; transform:translateX(-50%); text-align:center; font-size:12px; line-height:1.25; white-space:nowrap; color:var(--muted); font-variant-numeric:tabular-nums; }
   .ds-lab b { display:block; font-size:14px; font-weight:700; color:var(--ink); }
-  .ds-lab.rev b { color:var(--amber); }
+  .ds-r #dsReview { color:var(--amber); }
+  .ds-r #dsMain { margin-right:10px; }
   .dash-stream.inl .ds-lab b { display:inline; margin-right:5px; }
   .dash-stream.tight .ds-lab span { display:none; }
   .dash-stream.tight .ds-lab b { font-size:12px; }
@@ -2751,7 +2756,7 @@
         <div class="dash-stream" id="dStream">
           <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
           <div class="ds-hud ds-l"><span class="k">Postings read</span><b id="dsRead" translate="no">0</b><span class="wide" id="dsNow" hidden><span class="sep">&middot;</span> <span class="k">Checking now</span> <b id="dsNowName" translate="no"></b></span></div>
-          <div class="ds-hud ds-r"><span class="k">Main candidates</span><b id="dsMain" translate="no">–</b></div>
+          <div class="ds-hud ds-r"><span class="k wide">Main candidates</span><span class="k slim">Main</span><b id="dsMain" translate="no">–</b><span class="k">Review</span><b id="dsReview" translate="no">–</b></div>
           <div id="dStreamSrc"></div>
           <div id="dStreamLabs"></div>
         </div>
@@ -2994,7 +2999,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -4934,6 +4939,26 @@ function paceChart(now = Date.now()) {
   box.innerHTML = paceChartHtml(series);
   box.setAttribute("aria-label", `Last ${paceDays} days: ${series.made.toLocaleString()} new matches, ${series.done.toLocaleString()} applied or hidden.`);
   for (const b of document.querySelectorAll(".an-range button")) b.setAttribute("aria-pressed", String(Number(b.dataset.days) === paceDays));
+}
+// Heights of the scan animation's stream: at the mouth, after each of the six checks, and last the
+// Main lane alone. They show order, not exact scale: the printed counts are exact. Each check takes
+// a nearly even share of the stream, blended with a little of its own count, so every narrowing
+// shows even when a check set nothing aside (even taper, Marco, 2027-01-01). The last 12 pixels are
+// the Main and Review lanes, 4 each plus 4 shared by their counts.
+// counts: postings each pool set aside, then Review. order: the pools left to right.
+function streamHeights(counts, main, order, height) {
+  const TAPER = 0.94, COUNT_SHARE = 0.06, LANES = 12;
+  const root = n => (n > 0 ? Math.sqrt(n) : 0);
+  const steps = order.map((k, i) => TAPER ** i), stepSum = steps.reduce((a, b) => a + b, 0);
+  const sum = order.reduce((a, k) => a + root(counts[k]), 0), found = root(main) + root(counts[6]);
+  const H = new Array(8);
+  H[7] = 4 + 4 * (found ? root(main) / found : 0.5);
+  H[6] = LANES;
+  for (let i = 5; i >= 0; i--) {
+    const even = steps[i] / stepSum, own = sum ? root(counts[order[i]]) / sum : even;
+    H[i] = H[i + 1] + (height - LANES) * ((1 - COUNT_SHARE) * even + COUNT_SHARE * own);
+  }
+  return H;
 }
 const USER_TILES = ["uWait", "uFresh", "uNew", "uDone", "uKeep", "uAct"];
 // Search > your own work (2026-12-09): the dashboard tiles under the scan animation follow what you
@@ -14998,10 +15023,9 @@ const scanDash = (() => {
   // Sorting stream.
   // Postings stream in from the platforms this scan is checking, cross a scan line, and each check
   // peels its share of the stream down into a pool. The six filter pools sit largest first, left to
-  // right, and slide to a new place when their counts change order (Marco, 2026-12-19); Review stays
-  // last. Each band's thickness follows its own count on one compressed scale (square root, every
-  // band at least a thin visible step), so the largest pool always takes the widest pour and the
-  // checks after the first two still read as narrowing. One
+  // right, and slide to a new place when their counts change order (Marco, 2026-12-19). The stream
+  // starts wide, narrows evenly at every check, and ends in two level lanes side by side: green for
+  // Main candidates and amber for Review, which is a result and not a filter (Marco, 2027-01-01). One
   // point per posting: a board's burst has one point per posting it returned, and each
   // point joins a pool as it reaches the stream, drawn from that pool's new count, so over a scan
   // every pool gets its own number of points; green points are the Main candidates found.
@@ -15038,7 +15062,7 @@ const scanDash = (() => {
       const data = new Float32Array(N * F), uP = {};
       const VS_P = `
 attribute vec4 aA; attribute vec4 aB;
-uniform float uTime, uX0, uMx, uEnd, uPy, uBx, uV, uDpr, uSlotH, uMainY;
+uniform float uTime, uX0, uMx, uEnd, uPy, uBx, uV, uDpr, uSlotH, uMainY, uForkX, uForkW, uDrop;
 uniform vec2 uRes;
 uniform float uNodeY[16]; uniform float uLaneY[16]; uniform float uGateX[8]; uniform float uBandTp[8]; uniform float uBandTh[8];
 uniform vec3 uDot, uFall, uAcc, uAmber, uGreen;
@@ -15058,7 +15082,7 @@ void main() {
     else {
       float t1 = t - ft, x = uMx + v * t1, y = mix(ly, yb, 1.0 - exp(-5.0 * t1));
       c = t1 < 0.08 ? uAcc : type > 1.5 ? uGreen : type > 0.5 ? uAmber : uFall;
-      if (type > 1.5) { if (x < uEnd) p = vec2(x, y); }
+      if (type > 0.5) { if (x < uEnd) p = vec2(x, y + (type > 1.5 ? 0.0 : uDrop * smoothstep(0.0, 1.0, (x - uForkX) / uForkW))); }
       else {
         float gx = uGateX[k];
         if (x < gx) p = vec2(x, y);
@@ -15090,7 +15114,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
           gl = cvs.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
           if (!gl) throw new Error("no WebGL");
           pP = program(VS_P, FS_P);
-          locs(pP, uP, ["uTime", "uX0", "uMx", "uEnd", "uPy", "uBx", "uV", "uDpr", "uSlotH", "uMainY", "uRes", "uNodeY", "uLaneY", "uGateX", "uBandTp", "uBandTh", "uDot", "uFall", "uAcc", "uAmber", "uGreen"]);
+          locs(pP, uP, ["uTime", "uX0", "uMx", "uEnd", "uPy", "uBx", "uV", "uDpr", "uSlotH", "uMainY", "uForkX", "uForkW", "uDrop", "uRes", "uNodeY", "uLaneY", "uGateX", "uBandTp", "uBandTh", "uDot", "uFall", "uAcc", "uAmber", "uGreen"]);
           bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
           cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; cvs.remove(); });
           under.after(cvs);
@@ -15127,7 +15151,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
         gl.enableVertexAttribArray(aA); gl.vertexAttribPointer(aA, 4, gl.FLOAT, false, F * 4, 0);
         gl.enableVertexAttribArray(aB); gl.vertexAttribPointer(aB, 4, gl.FLOAT, false, F * 4, 16);
         const f1 = (n, v) => gl.uniform1f(uP[n], v);
-        f1("uTime", U.time); f1("uX0", U.x0); f1("uMx", U.mx); f1("uEnd", U.end); f1("uPy", U.py); f1("uBx", U.bx); f1("uV", U.v); f1("uDpr", U.dpr); f1("uSlotH", U.slotH); f1("uMainY", U.mainY);
+        f1("uTime", U.time); f1("uX0", U.x0); f1("uMx", U.mx); f1("uEnd", U.end); f1("uPy", U.py); f1("uBx", U.bx); f1("uV", U.v); f1("uDpr", U.dpr); f1("uSlotH", U.slotH); f1("uMainY", U.mainY); f1("uForkX", U.forkX); f1("uForkW", U.forkW); f1("uDrop", U.drop);
         gl.uniform2f(uP.uRes, U.w, U.h);
         gl.uniform1fv(uP.uNodeY, U.nodeY); gl.uniform1fv(uP.uLaneY, U.laneY); gl.uniform1fv(uP.uGateX, U.gateX); gl.uniform1fv(uP.uBandTp, U.bandTp); gl.uniform1fv(uP.uBandTh, U.bandTh);
         gl.uniform3fv(uP.uDot, v3(U.dot)); gl.uniform3fv(uP.uFall, v3(U.fall)); gl.uniform3fv(uP.uAcc, v3(U.acc)); gl.uniform3fv(uP.uAmber, v3(U.amber)); gl.uniform3fv(uP.uGreen, v3(U.green));
@@ -15153,6 +15177,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       const spd = type === 2 ? 1.25 : 0.9 + Math.random() * 0.2, ft = L.lane * (0.95 + Math.random() * 0.1), t0 = clock + delay;
       const v = L.v * spd, frac = Math.random();
       if (type === 2) { pend[7].push(t0 + ft + (L.end - L.mx) / v); }
+      else if (k === 6) pend[6].push(t0 + ft + (L.end - L.mx) / v);
       else {
         const g = gates[k], yb = g.tp + frac * Math.max(0.8, g.th);
         pend[k].push(t0 + ft + (g.tx - L.mx) / v + (L.py - yb + L.bx) / (v * 0.9));
@@ -15208,13 +15233,14 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       gpu.resize(w, h, dpr);
       const pad = 4;
       const l = { w, h, dpr, narrow };
-      l.top = Math.max(26, Math.round(h * 0.22)); l.Tm = h * (narrow ? 0.34 : 0.38);
       l.tagW = narrow ? 0 : Math.round(Math.max(118, Math.min(150, w * 0.14)));
       l.x0 = narrow ? pad + 3 : l.tagW + 8; l.mx = l.x0 + Math.max(narrow ? 50 : 44, w * 0.06); l.sx = l.mx; // the scan line marks the mouth, where the funnel begins (Marco, 2026-12-19)
       l.lane = (l.mx - l.x0) / (Math.max(110, Math.min(300, w / 4)) * 0.75) + 0.2;
       l.g0 = l.sx + Math.max(18, w * 0.035) + Math.max(24, w * 0.045); l.g1 = w - pad - (narrow ? 34 : Math.max(70, w * 0.075));
       l.bx = Math.max(10, w * 0.018); l.end = w - pad - 6;
       l.sp = (l.g1 - l.g0) / 6;
+      // Past the last check the stream splits into the Main and Review lanes.
+      l.fork = l.g0 + l.sp * 5; l.forkW = Math.max(14, l.sp * 0.4); l.drop = narrow ? 9 : 13;
       // Labels: full names when there's room, then one-word names, then counts alone (short form),
       // staggered into two rows on the narrowest screens.
       l.mode = l.sp >= 172 ? "full" : l.sp >= 66 ? "short" : "count";
@@ -15223,6 +15249,8 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       l.py = h - (l.inline ? 24 : l.stagger ? 44 : 42);
       l.v = Math.max(110, Math.min(300, w / 4));
       l.poolR = Math.min(28, h * 0.14);
+      // The stream starts under the totals and uses the height down to the pools, just clear of them.
+      l.top = 24; l.Tm = Math.max(40, l.py - l.top - 7);
       L = l;
       place(true);
       box.classList.toggle("narrow", narrow);
@@ -15250,22 +15278,15 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       if (!L) return;
       [...order, 6].forEach((k, slot) => {
         const g = gates[k];
-        g.slot = slot; g.tx = L.g0 + (L.g1 - L.g0) * slot / 6;
+        g.slot = slot; g.tx = k === 6 ? L.fork : L.g0 + L.sp * slot;
         if (snap || !g.x) g.x = g.tx;
         g.px = g.x + L.bx;
       });
     }
-    // Band thickness from each pool's own count, square root for all of them, scaled so
-    // the bands fill the channel; a pool with postings keeps at least a thin step. Top edge level.
     function bands() {
       const v = values(), mainN = Math.max(0, counts.main || 0), total = v.reduce((a, b) => a + b, 0) + mainN;
-      const seq = [...order, 6], root = n => (n > 0 ? Math.sqrt(n) : 0);
-      const sum = seq.reduce((a, k) => a + root(v[k]), 0) + root(mainN);
-      const th = k => (!total ? (k === seq[0] ? L.Tm - 1.2 : 0) : v[k] > 0 ? Math.max(1.4, L.Tm * root(v[k]) / sum) : 0);
-      const H = new Array(8);
-      H[7] = mainN > 0 ? Math.max(1.4, L.Tm * root(mainN) / sum) : 1.2;
-      for (let i = 6; i >= 0; i--) H[i] = H[i + 1] + th(seq[i]);
-      seq.forEach((k, i) => {
+      const H = streamHeights(v, mainN, order, L.Tm);
+      [...order, 6].forEach((k, i) => {
         const g = gates[k];
         g.v = v[k]; g.bot = L.top + H[i]; g.tp = L.top + H[i + 1]; g.th = g.bot - g.tp; g.mid = (g.tp + g.bot) / 2;
       });
@@ -15331,13 +15352,12 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       nodes.forEach(n => { const ly = laneEnd(n).y; g.globalAlpha = 0.28; g.beginPath(); g.moveTo(L.x0, n.y); g.bezierCurveTo(m, n.y, m, ly, L.mx, ly); g.stroke(); });
       g.globalAlpha = 1;
       // The stream, stepping thinner at each check.
-      // Eight steps from the mouth to the end, one per stretch between checks, each fainter than the
-      // one before: fully opaque at the mouth, 30% at the end (Marco, 2026-12-19).
-      const seq = [...order, 6].map(k => gates[k]);
-      const xs = [L.mx, ...seq.map(b => b.x), L.end], bots = [seq[0].bot, ...seq.map(b => b.tp)];
-      bots[bots.length - 1] = L.mBot;
+      // One step per stretch between checks, each fainter than the one before: fully opaque at the
+      // mouth, 30% before the two lanes (Marco, 2026-12-19).
+      const seq = order.map(k => gates[k]), rev = gates[6];
+      const xs = [L.mx, ...seq.map(b => b.x)], bots = [seq[0].bot, ...seq.map(b => b.tp)];
       for (let i = 0; i < xs.length - 1; i++) {
-        const fade = 1 - 0.7 * i / (xs.length - 2), wd = xs[i + 1] - xs[i], ht = bots[i] - L.mTop;
+        const fade = 1 - 0.7 * i / (xs.length - 1), wd = xs[i + 1] - xs[i], ht = bots[i] - L.mTop;
         if (wd <= 0 || ht <= 0) continue;
         g.globalAlpha = fade; g.fillStyle = C.band; g.fillRect(xs[i], L.mTop, wd, ht);
         g.globalAlpha = fade * (dark ? 0.1 : 0.08); g.fillStyle = C.accent; g.fillRect(xs[i], L.mTop, wd, ht);
@@ -15345,26 +15365,38 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       // The stream's stepped lower edge, so each narrowing reads even where the stream is thin.
       g.beginPath(); g.moveTo(L.mx, seq[0].bot);
       seq.forEach(b => { g.lineTo(b.x, b.bot); g.lineTo(b.x, b.tp); });
-      g.lineTo(L.end, L.mBot);
       g.globalAlpha = dark ? 0.5 : 0.6; g.strokeStyle = C.accent; g.lineWidth = 1; g.stroke();
       g.globalAlpha = 1;
-      g.fillStyle = C.accent; g.globalAlpha = 0.55; g.fillRect(L.sx, L.mTop - 0.5, L.end - L.sx, 1);
+      const last = seq[seq.length - 1];
+      g.fillStyle = C.accent; g.globalAlpha = 0.55; g.fillRect(L.sx, L.mTop - 0.5, last.x - L.sx, 1);
+      // Two level lanes to the end: Main on the stream's own line, Review beside it.
+      const lane = (color, y, th, drop) => {
+        g.strokeStyle = color; g.lineWidth = th; g.lineCap = "butt"; g.globalAlpha = dark ? 0.5 : 0.6;
+        g.beginPath(); g.moveTo(L.fork, y);
+        for (let x = L.fork; x < L.end - 4; x += 2) g.lineTo(x, y + drop * forkEase(x));
+        g.lineTo(L.end - 4, y + drop); g.stroke();
+      };
+      lane(C.green, L.mTop + L.mth / 2, L.mth, 0);
+      lane(C.amber, rev.mid, rev.th, L.drop);
       // Branches peeling down into pools, a tick at each check.
-      gates.forEach((b, k) => {
+      seq.forEach(b => {
         if (b.th > 0 && L.total) {
-          g.strokeStyle = k < 6 ? C.pile : C.amber; g.globalAlpha = k < 6 ? (dark ? 0.09 : 0.14) : 0.22; g.lineWidth = b.th; g.lineCap = "butt";
+          g.strokeStyle = C.pile; g.globalAlpha = dark ? 0.09 : 0.14; g.lineWidth = b.th; g.lineCap = "butt";
           g.beginPath(); g.moveTo(b.x, b.mid); g.bezierCurveTo(b.x + L.bx * 0.9, b.mid, b.px, b.mid + (L.py - b.mid) * 0.25, b.px, L.py); g.stroke();
         }
         g.globalAlpha = 0.7; g.fillStyle = C.gate; g.fillRect(b.x - 0.5, L.mTop - 5, 1, Math.max(b.bot, L.mBot) - L.mTop + 9);
-        g.globalAlpha = k < 6 ? 0.55 : 0.75; g.strokeStyle = k < 6 ? C.pile : C.amber; g.lineWidth = 1;
+        g.globalAlpha = 0.55; g.strokeStyle = C.pile; g.lineWidth = 1;
         g.beginPath(); g.ellipse(b.px, L.py, Math.max(3, b.th * 0.55), 2, 0, 0, 7); g.stroke();
       });
       g.globalAlpha = 1;
       nodes.forEach(n => { g.fillStyle = C.paper; g.strokeStyle = C.gate; g.lineWidth = 1; g.beginPath(); g.arc(L.x0, n.y, 2.6, 0, 7); g.fill(); g.stroke(); });
-      g.strokeStyle = C.green; g.lineWidth = 1.5; g.beginPath(); g.arc(L.end, L.mTop + L.mth / 2, 4, 0, 7); g.stroke();
+      g.lineWidth = 1.5;
+      for (const [color, y] of [[C.green, L.mTop + L.mth / 2], [C.amber, rev.mid + L.drop]]) { g.strokeStyle = color; g.beginPath(); g.arc(L.end, y, 4, 0, 7); g.stroke(); }
     }
+    // How far the Review lane has moved off the stream at x: 0 at the fork, 1 once it runs level.
+    function forkEase(x) { const t = Math.min(1, Math.max(0, (x - L.fork) / L.forkW)); return t * t * (3 - 2 * t); }
     function labels() {
-      const html = gates.map((g, k) => `<div class="ds-lab${k === 6 ? " rev" : ""}" id="dsLab${k}"><b translate="no" id="dsVal${k}">0</b><span>${uiText(L.mode === "full" ? FULL[k] : SHORT[k])}</span></div>`).join("");
+      const html = gates.slice(0, 6).map((g, k) => `<div class="ds-lab" id="dsLab${k}"><b translate="no" id="dsVal${k}">0</b><span>${uiText(L.mode === "full" ? FULL[k] : SHORT[k])}</span></div>`).join("");
       $("dStreamLabs").innerHTML = html;
       placeLabels();
     }
@@ -15393,6 +15425,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       });
       put("dsRead", fmt(counts.read || 0));
       put("dsMain", foundJobsReady ? fmt(state.tables?.mainResults?.count || 0) : "–");
+      put("dsReview", foundJobsReady ? fmt(state.tables?.reviewResults?.count || 0) : "–");
       const last = run && !run.endedAt && run.lastPlatform;
       const now = $("dsNow");
       if (now && now.hidden !== !last) now.hidden = !last;
@@ -15461,10 +15494,11 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
           p.x += p.v * dt;
           p.y += (p.yb - p.y) * Math.min(1, dt * 5);
           if (!p.sc && p.x >= L.sx) p.sc = clock;
-          if (p.k < 7 && p.x >= gates[p.k].x) {
+          if (p.k < 6 && p.x >= gates[p.k].x) {
             const b = gates[p.k];
             p.ph = 2; p.f = 0; p.ax = b.x; p.ay = p.y; p.ex = b.px + (b.mid - p.y) * 0.8; p.dur = (L.py - p.y + L.bx) / (p.v * 0.9); b.gp = 1;
           } else if (p.k === 7 && p.x >= L.end) { parts.splice(i, 1); inflight = Math.max(0, inflight - 1); mainPulse = 1; }
+          else if (p.k === 6 && p.x >= L.end) { parts.splice(i, 1); gates[6].pulse = 1; }
           continue;
         }
         p.f += dt / p.dur;
@@ -15504,12 +15538,12 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       x.drawImage(bgc, 0, 0, w, h);
       x.globalCompositeOperation = dark ? "lighter" : "source-over";
       // Pools, sized by what each check set aside.
-      const big = Math.max(1, ...gates.map(g => g.v));
-      gates.forEach((b, k) => {
+      const pools = gates.slice(0, 6), big = Math.max(1, ...pools.map(g => g.v));
+      pools.forEach(b => {
         if (!b.v) return;
         const R = 3 + L.poolR * Math.sqrt(b.v / big) + b.pulse * 3;
-        x.globalAlpha = (k < 6 ? (dark ? 0.32 : 0.45) : 0.6) + b.pulse * 0.25;
-        x.drawImage(k < 6 ? S.pile : S.amber, b.px - R * 1.7, L.py - R * 0.6, R * 3.4, R * 1.2);
+        x.globalAlpha = (dark ? 0.32 : 0.45) + b.pulse * 0.25;
+        x.drawImage(S.pile, b.px - R * 1.7, L.py - R * 0.6, R * 3.4, R * 1.2);
       });
       // Lanes light while a platform's postings travel them.
       const m = (L.x0 + L.mx) / 2;
@@ -15534,7 +15568,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
         const age = clock - p.sc;
         if (age < 0.07) { x.globalAlpha = 0.9; x.fillStyle = C.accent; x.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); continue; }
         if (p.k < 6) { x.globalAlpha = (dark ? 0.6 : 0.7) * (p.ph === 2 ? 1 - p.f * 0.6 : 1); x.fillStyle = C.fall; x.fillRect(p.x - 1.25, p.y - 1.25, 2.5, 2.5); }
-        else { x.globalAlpha = 0.45; x.drawImage(S.amber, p.x - 8, p.y - 8, 16, 16); x.globalAlpha = 1; x.fillStyle = C.amber; x.beginPath(); x.arc(p.x, p.y, 2, 0, 7); x.fill(); }
+        else { const y = p.y + L.drop * forkEase(p.x); x.globalAlpha = 0.45; x.drawImage(S.amber, p.x - 8, y - 8, 16, 16); x.globalAlpha = 1; x.fillStyle = C.amber; x.beginPath(); x.arc(p.x, y, 2, 0, 7); x.fill(); }
       }
       // A check flashes as it sets postings aside.
       gates.forEach(b => { if (b.gp > 0) { x.globalAlpha = b.gp * 0.45; x.fillStyle = C.accent; x.fillRect(b.x - 0.5, L.mTop - 5, 1, Math.max(b.bot, L.mBot) - L.mTop + 9); } });
@@ -15543,9 +15577,11 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       x.globalAlpha = live ? 0.3 : 0.15; x.drawImage(S.accent, L.sx - 10, s0 - 6, 20, s1 - s0 + 12);
       x.globalAlpha = live ? 0.85 : 0.45; x.fillStyle = C.accent; x.fillRect(L.sx - 0.5, s0, 1, s1 - s0);
       if (live && !reduced.matches) { const sy = s0 + (Math.sin(clock * 3.2) * 0.5 + 0.5) * (s1 - s0); x.globalAlpha = 0.9; x.drawImage(S.white, L.sx - 9, sy - 9, 18, 18); }
-      // Main candidates: the end of the stream.
-      const mr = 6 + mainPulse * 12, my = L.mTop + L.mth / 2;
-      x.globalAlpha = 0.4 + mainPulse * 0.5; x.drawImage(S.green, L.end - mr, my - mr, mr * 2, mr * 2);
+      // Main candidates and Review: the ends of the two lanes.
+      for (const [color, y, pulse] of [[S.green, L.mTop + L.mth / 2, mainPulse], [S.amber, gates[6].mid + L.drop, gates[6].pulse]]) {
+        const r = 6 + pulse * 12;
+        x.globalAlpha = 0.4 + pulse * 0.5; x.drawImage(color, L.end - r, y - r, r * 2, r * 2);
+      }
       // Platform nodes light with traffic and ring each time one of their boards answers.
       for (const n of nodes) if (n.led > 0.05) { x.globalAlpha = n.led * 0.5; x.drawImage(S.dot, L.x0 - 7, n.y - 7, 14, 14); }
       x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.lineWidth = 1; x.strokeStyle = C.accent;
@@ -15561,7 +15597,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       gates.forEach((g, k) => { gx[k] = g.x; tp[k] = g.tp; th[k] = g.th; });
       gpu.render({
         w:L.w, h:L.h, dpr:L.dpr, time:clock, x0:L.x0, mx:L.mx, end:L.end, py:L.py, bx:L.bx, v:L.v,
-        slotH:nodes.length ? Math.max(1, gates[order[0]].bot - L.mTop) / nodes.length : 1, mainY:L.mTop + L.mth / 2,
+        slotH:nodes.length ? Math.max(1, gates[order[0]].bot - L.mTop) / nodes.length : 1, mainY:L.mTop + L.mth / 2, forkX:L.fork, forkW:L.forkW, drop:L.drop,
         nodeY, laneY, gateX:gx, bandTp:tp, bandTh:th,
         dot:RGB.dot, fall:RGB.fall, acc:RGB.acc, amber:RGB.amber, green:RGB.green
       });
@@ -18016,7 +18052,8 @@ function renderTable(found, title, target, emptyText) {
   const list = clearName ? notCleared(clearName, found) : found;
   const clearedCount = found.length - list.length;
   state.tables[target].count = list.length;
-  if (target === "mainResults") $("dsMain").textContent = foundJobsReady ? list.length.toLocaleString() : "–";
+  const total = { mainResults: "dsMain", reviewResults: "dsReview" }[target];
+  if (total) $(total).textContent = foundJobsReady ? list.length.toLocaleString() : "–";
   fillAppliedDetails(list);
   const isDone = isMarkedJob;
   const appliedCount = list.filter(r => markOf(r) === "applied").length;
