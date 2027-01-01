@@ -47,7 +47,7 @@ test("Title matches you lost: only title matches a later check set aside, groupe
   assert.equal(lost[0].label, "Title exclusion");
   assert.deepEqual(plain(by["Title exclusion"].terms), [["intern", 2], ["associate", 1]]);
   assert.equal(by["Location outside your area"].n, 2, "postings without a title match are left out");
-  assert.equal(by["Work arrangement or metro"].n, 1);
+  assert.equal(by["Work arrangement or location"].n, 1);
   assert.equal(by["Salary below your minimum"].n, 1);
   assert.equal(by["No salary range posted"].n, 1);
   assert.deepEqual(plain(by["Employer exclusion"].terms), [["Acme", 1]]);
