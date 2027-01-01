@@ -110,3 +110,15 @@ test("the two rings differ in lightness and stand out from the map in every them
 test("both sliders have their own name, in Configuration and on the map", () => {
   for (const id of ["home", "hiringPin"]) for (const name of ["Hybrid", "Onsite"]) assert.match(html, new RegExp(`id="${id}${name}"[^>]*aria-label="${name} distance"`));
 });
+
+test("onsite is a solid ring and hybrid a dashed one drawn over it, as beside their sliders", () => {
+  const drawing = html.slice(html.indexOf("function paintHiringMap("));
+  const loop = drawing.match(/for \(const \{ key, path \} of (\[\.\.\.circles\]\.sort\(.*\))\) \{\n([\s\S]*?)\n {2}\}/);
+  for (const circles of [["hybrid", "onsite"], ["onsite", "hybrid"]]) {
+    const drawn = [], ctx = { setLineDash(dash) { this.dash = dash; }, stroke(key) { drawn.push([key, this.dash.length > 0]); } };
+    new Function("circles", "ctx", "m", loop[0])(circles.map(key => ({ key, path: key })), ctx, { palette: {}, mini: false });
+    assert.deepEqual(drawn, [["onsite", false], ["hybrid", true]], "the solid ring would hide the dashed one when both are equal");
+  }
+  assert.match(html, /\.pin-miles\[data-work="hybrid"\] \.pin-ring \{ border-style:dashed; \}/);
+  assert.doesNotMatch(html, /\.pin-miles\[data-work="onsite"\] \.pin-ring/);
+});
