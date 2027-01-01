@@ -47,7 +47,7 @@ test("published late only when the board date is more than a day before the firs
   assert.equal(s.jobDate({ posted: fiveHoursAgo }), fiveHoursAgo);
 });
 
-test("Newly seen keeps a late job for 24 hours after it appears, even outside Posted within", () => {
+test("Updated keeps a late job for 24 hours after it appears, even outside Posted within", () => {
   const s = load();
   const late = { posted: new Date(Date.now() - 40 * DAY).toISOString(), arrivedAt: new Date(Date.now() - 10 * 3600000).toISOString() };
   assert.equal(s.newlyPublished(late), true);
@@ -67,7 +67,7 @@ test("only the board's posting date can earn a New badge", () => {
     const job = { posted: hoursAgo(days * 24 - 1), arrivedAt: hoursAgo(3) };
     assert.equal(s.isNewJob(job), false);
     assert.equal(s.newlyPublished(job), true);
-    assert.match(s.jobAgeCell(job), new RegExp(`${days}d.*Newly seen`));
+    assert.match(s.jobAgeCell(job), new RegExp(`${days}d.*Updated`));
     assert.doesNotMatch(s.jobAgeCell(job), /tag-new\b/);
   }
   assert.equal(s.isNewJob({ posted: hoursAgo(-1) }), false);

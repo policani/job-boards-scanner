@@ -41,7 +41,7 @@ test("old profiles and backups retain Posted within but discard the retired New 
   const data = file(["Mine"], "file-Mine");
   data.entries[0].settings = { ageDays: "14", newHours: "0" };
   const text = JSON.stringify(data);
-  for (const read of [page.readProfileLibrary, page.readProfileUpload, page.readBackup]) {
+  for (const read of [raw => page.readProfileLibrary(raw).library, page.readProfileUpload, page.readBackup]) {
     const { settings } = read(text).entries[0];
     assert.equal(settings.ageDays, "14");
     assert.equal("newHours" in settings, false);
