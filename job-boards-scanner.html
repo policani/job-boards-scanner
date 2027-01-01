@@ -1876,7 +1876,8 @@
   #filterDialog[data-filter="Where"] #timingFields,
   #filterDialog[data-filter="Where"] #homeField,
   #filterDialog[data-filter="Near"] #secWhere,
-  #filterDialog[data-filter="Near"] section[aria-labelledby="secWhere"] > :not(#homeField),
+  #filterDialog[data-filter="Near"] section[aria-labelledby="secWhere"] > :not(#workHome),
+  #filterDialog[data-filter="Near"] #workHome > :not(#homeField),
   #filterDialog[data-filter="When"] #secWhere,
   #filterDialog[data-filter="When"] section[aria-labelledby="secWhere"] > :not(#timingFields),
   #filterDialog[data-filter="When"] #timingFields > h4 { display:none; }
@@ -2044,7 +2045,8 @@
   .cfg-place-off { grid-column:1 / -1; margin:12px 0 0; }
   .config-view fieldset.cfg-subfield { margin-top:14px; }
   .config-view .cfg-label { display:block; margin:0 0 6px; padding:0; font-size:.8125rem; font-weight:600; line-height:1.35; color:var(--ink); }
-  .config-view .cfg-label.cfg-label-next { margin-top:18px; }
+  .cfg-more-body { padding-top:10px; }
+  .config-view details.cfg-more { margin-top:16px; }
   .config-view .cfg-label .count { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
   .cfg-help { margin-top:4px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
   .cfg-lead { margin:0 0 8px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
@@ -2058,6 +2060,8 @@
     .cfg-cols-2, .cfg-cols-4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width:900px) {
+    /* Work arrangement beside Distance from home, which gets the wider column for its map. */
+    .cfg-work-home { grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); }
     .cfg-cols-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   }
   @media (min-width:1280px) {
@@ -2071,7 +2075,6 @@
   .cfg-check-row { justify-content:flex-start; min-height:2.6rem; }
   .config-view .cfg-check-row .cfg-check { display:flex; align-items:center; gap:8px; margin:0; line-height:1.35; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
-  .cfg-scan-hours select { width:auto; min-width:7.5em; }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; white-space:nowrap; }
@@ -2184,7 +2187,7 @@
     <div class="tb-group tb-scan">
     <label class="sr-only" for="ageDaysTop">Posted within</label>
     <span class="age-field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select></span>
-    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Stopped. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
+    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Stopped. Click to scan now and keep scanning until you click Stop."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
@@ -2221,7 +2224,7 @@
       </select>
     </div>
   </div>
-  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="continuousStatus" role="status"></p>
@@ -2316,7 +2319,6 @@
     <a href="#secWhere">Where &amp; when<span id="summarysecWhere"></span></a>
     <a href="#secSalary">Salary<span id="summarysecSalary"></span></a>
     <a href="#secSources">Sources<span id="summarysecSources"></span></a>
-    <a href="#secScanning">Scanning<span id="summarysecScanning"></span></a>
     <a href="#profileTitle">Profiles &amp; backup</a>
   </nav>
   <div class="cfg-stack" id="cfgStack">
@@ -2483,18 +2485,6 @@
           <input type="hidden" id="postingLanguages">
         </fieldset>
       </div>
-      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
-        <fieldset class="cfg-field">
-          <legend class="cfg-label">Work arrangement</legend>
-          <p class="cfg-lead" id="arrangement-help">Select one or more.</p>
-          <div class="cfg-toggles">
-            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
-          </div>
-          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
-        </fieldset>
-      </div>
       <div class="cfg-cols cfg-cols-plain cfg-places" id="placeFields">
         <p class="cfg-alert cfg-alert-note cfg-place-off" id="placeOffNote" hidden>States and provinces only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.</p>
         <div class="cfg-field" id="regionField">
@@ -2513,28 +2503,40 @@
           <input type="hidden" id="mxStates">
         </div>
       </div>
-      <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
-        <span class="cfg-label" id="homeTitle">Distance from home</span>
-        <p class="cfg-lead" id="home-help">Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.</p>
-        <div class="pin-tools">
-          <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
-          <datalist id="homeCities"></datalist>
-          <span class="pin-miles" id="homeMilesField" hidden><input type="range" id="homeMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="homeMilesOut" for="homeMiles"></output></span>
-          <button type="button" aria-pressed="false" class="secondary cfg-small-btn" id="homeDrop">Drop a pin</button>
-          <span class="pin-note" id="homeNote" role="status"></span>
-        </div>
-        <div class="hiring-map-surface home-map">
-          <canvas id="homeCanvas" tabindex="0" aria-label="Distance from home" aria-describedby="homeMapHint"></canvas>
-          <p class="sr-only" id="homeMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.</p>
-          <div class="hiring-zoom">
-            <button type="button" id="homeIn" aria-label="Zoom in">+</button>
-            <button type="button" id="homeOut" aria-label="Zoom out">−</button>
+      <div class="cfg-cols cfg-cols-plain cfg-work-home" id="workHome">
+        <fieldset class="cfg-field">
+          <legend class="cfg-label">Work arrangement</legend>
+          <p class="cfg-lead" id="arrangement-help">Select one or more.</p>
+          <div class="cfg-toggles">
+            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
           </div>
-          <button type="button" id="homeReset">Reset view</button>
+          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
+        </fieldset>
+        <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
+          <span class="cfg-label" id="homeTitle">Distance from home</span>
+          <p class="cfg-lead" id="home-help">Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.</p>
+          <div class="pin-tools">
+            <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
+            <datalist id="homeCities"></datalist>
+            <span class="pin-miles" id="homeMilesField" hidden><input type="range" id="homeMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="homeMilesOut" for="homeMiles"></output></span>
+            <button type="button" aria-pressed="false" class="secondary cfg-small-btn" id="homeDrop">Drop a pin</button>
+            <span class="pin-note" id="homeNote" role="status"></span>
+          </div>
+          <div class="hiring-map-surface home-map">
+            <canvas id="homeCanvas" tabindex="0" aria-label="Distance from home" aria-describedby="homeMapHint"></canvas>
+            <p class="sr-only" id="homeMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.</p>
+            <div class="hiring-zoom">
+              <button type="button" id="homeIn" aria-label="Zoom in">+</button>
+              <button type="button" id="homeOut" aria-label="Zoom out">−</button>
+            </div>
+            <button type="button" id="homeReset">Reset view</button>
+          </div>
+          <p class="cfg-alert cfg-alert-note" id="homeOffNote" hidden>Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location &amp; work to use it on Search.</p>
+          <input type="hidden" id="homePlace">
+          <input type="hidden" id="homeDistance" value="25">
         </div>
-        <p class="cfg-alert cfg-alert-note" id="homeOffNote" hidden>Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location &amp; work to use it on Search.</p>
-        <input type="hidden" id="homePlace">
-        <input type="hidden" id="homeDistance" value="25">
       </div>
       <div id="timingFields">
       <h4 class="cfg-subhead">When</h4>
@@ -2603,12 +2605,17 @@
         <div class="cfg-field">
           <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
           <p class="cfg-help cfg-check-help" id="requireSalaryRange-help">Use this if you need to know the pay before applying.</p>
-          <label class="cfg-label cfg-label-next" for="compFloorExtra" id="compFloorExtraLabel">Lower minimum with extra pay</label>
-          <p class="cfg-lead" id="compFloorExtra-help">Accept less base pay for equity or a bonus. Choose a lower amount and at least one type of extra pay.</p>
-          <select id="compFloorExtra" aria-describedby="compFloorExtra-help extraPayNote"></select>
-          <p class="cfg-help" id="extraPayNote" role="status"></p>
-          <label class="cfg-check"><input type="checkbox" id="extraEquity" aria-describedby="compFloorExtra-help"> Equity, such as stock options or RSUs</label>
-          <label class="cfg-check"><input type="checkbox" id="extraBonus" aria-describedby="compFloorExtra-help"> Bonus, such as an annual or performance bonus</label>
+          <details class="cfg-how cfg-more" id="payAdvanced">
+            <summary>Advanced</summary>
+            <div class="cfg-more-body">
+              <label class="cfg-label" for="compFloorExtra" id="compFloorExtraLabel">Lower minimum with extra pay</label>
+              <p class="cfg-lead" id="compFloorExtra-help">Accept less base pay for equity or a bonus. Choose a lower amount and at least one type of extra pay.</p>
+              <select id="compFloorExtra" aria-describedby="compFloorExtra-help extraPayNote"></select>
+              <p class="cfg-help" id="extraPayNote" role="status"></p>
+              <label class="cfg-check"><input type="checkbox" id="extraEquity" aria-describedby="compFloorExtra-help"> Equity, such as stock options or RSUs</label>
+              <label class="cfg-check"><input type="checkbox" id="extraBonus" aria-describedby="compFloorExtra-help"> Bonus, such as an annual or performance bonus</label>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -2646,24 +2653,6 @@
         <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
         <div class="cfg-editor-foot">
           <button type="button" class="cfg-link-btn" id="restoreSourcesBtn">Restore default list</button>
-        </div>
-      </div>
-    </section>
-    <section class="cfg-section cfg-sources" aria-labelledby="secScanning">
-      <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secScanning">Scanning</h3>
-      </div>
-      <p class="cfg-section-line">Choose when to repeat scans and how many boards to check at once.</p>
-      <div class="cfg-cols cfg-cols-2">
-        <div class="cfg-field cfg-connections">
-          <label class="cfg-label" for="connections">Maximum parallel connections</label>
-          <p class="cfg-lead" id="connections-help">The scanner adjusts its speed up to this limit. Lower it if your browser slows down.</p>
-          <div class="cfg-pct"><input type="number" id="connections" min="1" max="32" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
-        </div>
-        <div class="cfg-field cfg-scan-hours">
-          <label class="cfg-label" for="scanFrom">Continuous Scan hours</label>
-          <p class="cfg-lead" id="scanHours-help">The first scan starts right away. Later scans start during these hours, using your computer’s clock. Choose the same time twice for all-day scanning.</p>
-          <div class="cfg-pct"><select id="scanFrom" aria-describedby="scanHours-help"></select> to <select id="scanUntil" aria-label="Continuous Scan hours, end time" aria-describedby="scanHours-help"></select></div>
         </div>
       </div>
     </section>
@@ -2999,7 +2988,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3222,7 +3211,7 @@ const UI_STRINGS = [
   ["Searching…", "Recherche…", "Buscando…"],
   ["Stopping…", "Arrêt…", "Deteniendo…"],
   ["Continuous Scan", "Analyse continue", "Escaneo continuo"],
-  ["Stopped. Click to scan now and keep scanning during your scan hours.", "À l'arrêt. Cliquez pour analyser maintenant et continuer pendant vos heures d'analyse.", "Detenido. Haz clic para escanear ahora y seguir escaneando en tu horario de escaneo."],
+  ["Stopped. Click to scan now and keep scanning until you click Stop.", "À l'arrêt. Cliquez pour analyser maintenant et continuer jusqu'à ce que vous cliquiez sur Arrêter.", "Detenido. Haz clic para escanear ahora y seguir escaneando hasta que hagas clic en Detener."],
   ["On, waiting for the next scan. Click Stop to stop.", "En marche, en attente de la prochaine analyse. Cliquez sur Arrêter pour l'arrêter.", "Activo, a la espera del próximo escaneo. Haz clic en Detener para detenerlo."],
   ["Scanning. Click Stop to stop.", "Analyse en cours. Cliquez sur Arrêter pour l'arrêter.", "Escaneando. Haz clic en Detener para detenerlo."],
   ["Continuous Scan is starting…", "L'analyse continue démarre…", "El escaneo continuo está iniciando…"],
@@ -3258,9 +3247,9 @@ const UI_STRINGS = [
   ["Rose & Cocoa", "Rose et cacao", "Rosa y cacao"],
   ["Linen & Taupe", "Lin et taupe", "Lino y topo"],
   ["Espresso & Cream", "Expresso et crème", "Espresso y crema"],
-  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.",
-   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie de nouveau toute votre date de publication, pour trouver aussi une offre mise en ligne tard sous une date de publication antérieure. Les sites qui ont déjà donné des résultats sont lus en premier. Le bouton Arrêter la désactive ; tant que vous ne cliquez pas dessus, elle démarre d'elle-même à la prochaine ouverture de cette page.",
-   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición vuelve a revisar toda tu fecha de publicación, para encontrar también una oferta publicada tarde con una fecha de publicación anterior. Los portales que ya te dieron resultados se leen primero. El botón Detener lo desactiva; mientras no lo pulses, empieza por sí solo la próxima vez que abras esta página."],
+  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.",
+   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie de nouveau toute votre date de publication, pour trouver aussi une offre mise en ligne tard sous une date de publication antérieure. Les sites qui ont déjà donné des résultats sont lus en premier. Le bouton Arrêter la désactive ; tant que vous ne cliquez pas dessus, elle démarre d'elle-même à la prochaine ouverture de cette page.",
+   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), mientras esta pestaña esté abierta y activa. Cada repetición vuelve a revisar toda tu fecha de publicación, para encontrar también una oferta publicada tarde con una fecha de publicación anterior. Los portales que ya te dieron resultados se leen primero. El botón Detener lo desactiva; mientras no lo pulses, empieza por sí solo la próxima vez que abras esta página."],
   ["On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.",
    "Activées par défaut. Les nouveaux candidats principaux déclenchent un carillon dans tous les modes de recherche ; la file à revoir, non. Activer les alertes joue un carillon d'essai.",
    "Activadas por defecto. Los nuevos candidatos principales suenan en cualquier modo de búsqueda; la cola de revisión no. Al activar las alertas suena un tono de prueba."],
@@ -3371,12 +3360,10 @@ const UI_STRINGS = [
   ["Check the time zones whose hours you can work. Jobs with flexible or unstated hours stay in.", "Cochez les fuseaux dont les horaires vous conviennent. Les offres aux horaires flexibles ou non précisés restent visibles.", "Marca las zonas horarias en las que puedes trabajar. Se mantienen los puestos con horario flexible o sin horario indicado."],
   ["Set the most travel you can accept. A range counts at its upper end. Jobs without a travel percentage stay in.", "Fixez le maximum de déplacements acceptable. Une fourchette compte à sa valeur haute. Les offres sans pourcentage restent visibles.", "Fija el máximo de viajes que aceptarías. Se usa el extremo superior de un rango. Se mantienen los puestos sin porcentaje."],
   ["A posted range must reach your minimum. Jobs without a range stay in unless you require one.", "La fourchette affichée doit atteindre votre minimum. Les offres sans fourchette restent visibles sauf si vous l’exigez.", "El rango publicado debe alcanzar tu mínimo. Las ofertas sin rango se mantienen salvo que lo exijas."],
+  ["A range of $40,000–$50,000 meets a $45,000 minimum.", "Une fourchette de 40 000 à 50 000 $ atteint un minimum de 45 000 $.", "Un rango de $40,000 a $50,000 cumple un mínimo de $45,000."],
   ["A range of $40,000–$50,000 meets a $45,000 minimum. A job without a range skips these points.", "Une fourchette de 40 000 à 50 000 $ atteint un minimum de 45 000 $. Sans fourchette, ces points sont ignorés.", "Un rango de $40,000 a $50,000 alcanza un mínimo de $45,000. Sin rango, se omiten estos puntos."],
   ["Use this if you need to know the pay before applying.", "Cochez cette case si vous devez connaître le salaire avant de postuler.", "Marca esta opción si necesitas conocer el sueldo antes de postularte."],
   ["Accept less base pay for equity or a bonus. Choose a lower amount and at least one type of extra pay.", "Acceptez un salaire de base inférieur avec des actions ou une prime. Choisissez un montant inférieur et au moins un supplément.", "Acepta un sueldo base menor a cambio de acciones o una bonificación. Elige una cantidad inferior y al menos un extra."],
-  ["Choose when to repeat scans and how many boards to check at once.", "Choisissez quand répéter les analyses et combien de sites vérifier en même temps.", "Elige cuándo repetir el escaneo y cuántas bolsas revisar a la vez."],
-  ["The scanner adjusts its speed up to this limit. Lower it if your browser slows down.", "L’analyse ajuste sa vitesse jusqu’à cette limite. Réduisez-la si le navigateur ralentit.", "El escáner ajusta su velocidad hasta este límite. Bájalo si el navegador se vuelve lento."],
-  ["The first scan starts right away. Later scans start during these hours, using your computer’s clock. Choose the same time twice for all-day scanning.", "La première analyse commence tout de suite. Les suivantes démarrent à ces heures selon l’horloge de votre ordinateur. Choisissez deux heures identiques pour une analyse continue.", "El primer escaneo empieza de inmediato. Los siguientes empiezan durante este horario según el reloj de tu equipo. Elige la misma hora dos veces para escanear todo el día."],
   ["with extra pay", "avec supplément", "con pago adicional"],
   ["Edit search", "Modifier la recherche", "Editar búsqueda"],
   ["Employer job board", "Offres de cet employeur", "Ofertas de este empleador"],
@@ -3384,6 +3371,7 @@ const UI_STRINGS = [
   ["Search filters", "Filtres de recherche", "Filtros de búsqueda"],
   ["Filters", "Filtres", "Filtros"],
   ["Advanced settings", "Réglages avancés", "Ajustes avanzados"],
+  ["Advanced", "Avancé", "Avanzado"],
   ["Hours & travel", "Horaires et déplacements", "Horario y viajes"],
   ["Changes save to your profile. The map updates now. Search results update on the next scan.", "Les modifications sont enregistrées dans votre profil. La carte se met à jour aussitôt. Les résultats de recherche changent à la prochaine analyse.", "Los cambios se guardan en tu perfil. El mapa se actualiza al instante. Los resultados de búsqueda cambian en el próximo escaneo."],
   ["Location & work", "Lieu et mode de travail", "Lugar y modalidad"],
@@ -3567,13 +3555,8 @@ const UI_STRINGS = [
   ["Comments", "Commentaires", "Comentarios"],
   ["Lines starting with <code>#</code> are ignored.", "Les lignes commençant par <code>#</code> sont ignorées.", "Las líneas que empiezan con <code>#</code> se ignoran."],
   ["Restore default list", "Rétablir la liste par défaut", "Restablecer la lista predeterminada"],
-  ["Scanning", "Analyse", "Escaneo"],
   ["How it runs", "Fonctionnement", "Cómo funciona"],
-  ["Maximum parallel connections", "Connexions parallèles maximales", "Conexiones paralelas máximas"],
-  ["Continuous Scan hours", "Heures de l'analyse continue", "Horario del escaneo continuo"],
-  ["Continuous Scan hours, end time", "Heures de l'analyse continue, heure de fin", "Horario del escaneo continuo, hora de fin"],
   ["to", "à", "a"],
-  ["around the clock", "24 h sur 24", "todo el día"],
   ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
   // Help popovers: a bold lead, then the explanation
   ["Start here.", "Commencez ici.", "Empieza aquí."],
@@ -3722,7 +3705,6 @@ UI_STRINGS.push(
   ["None planned: the scanner is stopped.", "Aucune prévue : l'analyse est à l'arrêt.", "Ninguno previsto: el escáner está detenido."],
   ["None planned. Turn on Continuous Scan to scan back to back, {0}.", "Aucune prévue. Activez l'analyse continue pour enchaîner les analyses, {0}.", "Ninguno previsto. Activa el escaneo continuo para escanear seguido, {0}."],
   ["Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).", "Commence 30 secondes après la fin de celle-ci, et au moins 15 minutes après son début (analyse continue).", "Empieza 30 segundos después de que termine este, y al menos 15 minutos después de que empezó (escaneo continuo)."],
-  ["Scan hours end at {0}, so the next one starts at {1}.", "Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El horario de escaneo termina a las {0}, así que el siguiente empieza a las {1}."],
   ["In {0}, at {1}. Each repeat checks your whole Posted within window.", "Dans {0}, à {1}. Chaque reprise vérifie toute votre date de publication.", "En {0}, a las {1}. Cada repetición revisa toda tu fecha de publicación."],
   ["Today", "Aujourd'hui", "Hoy"],
   ["{#0} scan · {#1} boards ·", "{0} analyse · {1} sites ·", "{0} escaneo · {1} portales ·"],
@@ -3994,7 +3976,7 @@ UI_STRINGS.push(
   ["Timed out", "Délai dépassé", "Tiempo agotado"],
   ["Other source error", "Autre erreur de source", "Otro error de fuente"],
   ["How often boards are checked", "Fréquence de vérification des sites", "Frecuencia de revisión de los portales"],
-  ["A full pass checks every board on a platform once. It can carry over to the next scan, and a pass still going when Continuous Scan hours end finishes the next day. Longest unchecked is the board that has waited longest since its last check; this browser keeps check times for 48 hours.", "Un passage complet vérifie une fois chaque site d'une plateforme. Il peut se poursuivre à l'analyse suivante, et un passage encore en cours à la fin des heures d'analyse continue se termine le lendemain. Plus longue attente : le site qui attend depuis le plus longtemps sa dernière vérification ; ce navigateur garde les heures de vérification 48 heures.", "Una pasada completa revisa una vez cada portal de una plataforma. Puede continuar en el siguiente escaneo, y una pasada que sigue en curso al terminar el horario del escaneo continuo termina al día siguiente. Mayor espera: el portal que lleva más tiempo sin revisarse; este navegador guarda las horas de revisión durante 48 horas."],
+  ["A full pass checks every board on a platform once. It can carry over to the next scan, and a pass still going when you click Stop finishes the next time you scan. Longest unchecked is the board that has waited longest since its last check; this browser keeps check times for 48 hours.", "Un passage complet vérifie une fois chaque site d'une plateforme. Il peut se poursuivre à l'analyse suivante, et un passage encore en cours quand vous cliquez sur Arrêter se termine à votre prochaine analyse. Plus longue attente : le site qui attend depuis le plus longtemps sa dernière vérification ; ce navigateur garde les heures de vérification 48 heures.", "Una pasada completa revisa una vez cada portal de una plataforma. Puede continuar en el siguiente escaneo, y una pasada que sigue en curso cuando haces clic en Detener termina la próxima vez que escanees. Mayor espera: el portal que lleva más tiempo sin revisarse; este navegador guarda las horas de revisión durante 48 horas."],
   ["Boards", "Sites", "Portales"],
   ["Last full pass", "Dernier passage complet", "Última pasada completa"],
   ["Checked in last 2 h", "Vérifiés ces 2 dernières h", "Revisados en las últimas 2 h"],
@@ -4198,9 +4180,8 @@ UI_STRINGS.push(
   ["Reading 1 board first, because it has matched you before.", "Lecture d'un site en premier, car il a déjà donné des résultats.", "Se lee primero un portal, porque ya te dio resultados."],
   ["Reading {#0} boards first, because they have matched you before.", "Lecture de {0} sites en premier, car ils ont déjà donné des résultats.", "Se leen primero {0} portales, porque ya te dieron resultados."],
   ["Stopped.", "À l'arrêt.", "Detenido."],
-  ["Continuous Scan is on ({0}). The next scan starts when this one finishes. Keep this tab open and awake.", "L'analyse continue est activée ({0}). La prochaine analyse commence à la fin de celle-ci. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). El próximo escaneo empieza cuando termine este. Mantén esta pestaña abierta y activa."],
-  ["Continuous Scan is on. Scan hours end at {0}, so the next scan starts at {1}.", "L'analyse continue est activée. Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El escaneo continuo está activado. El horario termina a las {0}, así que el próximo escaneo empieza a las {1}."],
-  ["Continuous Scan is on ({0}). Next scan at {1}. Keep this tab open and awake.", "L'analyse continue est activée ({0}). Prochaine analyse à {1}. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). Próximo escaneo a las {1}. Mantén esta pestaña abierta y activa."],
+  ["Continuous Scan is on. The next scan starts when this one finishes. Keep this tab open and awake.", "L'analyse continue est activée. La prochaine analyse commence à la fin de celle-ci. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado. El próximo escaneo empieza cuando termine este. Mantén esta pestaña abierta y activa."],
+  ["Continuous Scan is on. Next scan at {0}. Keep this tab open and awake.", "L'analyse continue est activée. Prochaine analyse à {0}. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado. Próximo escaneo a las {0}. Mantén esta pestaña abierta y activa."],
   ["Continuous Scan stopped. Check titles and sources in Configuration.", "Analyse continue arrêtée. Vérifiez les titres et les sources dans Configuration.", "Escaneo continuo detenido. Revisa los títulos y las fuentes en Configuración."],
   ["Reset the current search settings to the scanner defaults? This replaces the current keywords, filters, and source list.", "Rétablir les réglages de recherche par défaut ? Cela remplace les mots-clés, filtres et liste de sources actuels.", "¿Restablecer la configuración de búsqueda predeterminada? Esto reemplaza las palabras clave, los filtros y la lista de fuentes actuales."],
   ["Settings reset to defaults.", "Réglages rétablis par défaut.", "Configuración restablecida a los valores predeterminados."],
@@ -4268,7 +4249,7 @@ UI_STRINGS.push(
   ["Paused after {#0} of {#1} sources", "En pause après {0} sources sur {1}", "En pausa tras {0} de {1} fuentes"],
   ["Stopped after {#0} of {#1} sources: {2}", "Arrêtée après {0} sources sur {1} : {2}", "Detenido tras {0} de {1} fuentes: {2}"],
   ["Stopped after {#0} of {#1} sources", "Arrêtée après {0} sources sur {1}", "Detenido tras {0} de {1} fuentes"],
-  ["{#0} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.", "{0} sites ont expiré ou ont été limités en débit. Si cela se répète, baissez Connexions parallèles maximales dans Configuration > Sources.", "{0} portales agotaron el tiempo o limitaron las solicitudes. Si se repite, baja Conexiones paralelas máximas en Configuración > Fuentes."],
+  ["{#0} boards timed out or were rate limited. The next scan checks them again.", "{0} sites ont expiré ou ont été limités en débit. La prochaine analyse les vérifiera de nouveau.", "{0} portales agotaron el tiempo o limitaron las solicitudes. El próximo escaneo los revisará de nuevo."],
   ["{0}: fetched {#1}, analyzed {#2}, title hits {#3}, role-lane routed {#4}, main {#5}, review {#6}", "{0} : {1} récupérées, {2} analysées, {3} titres correspondants, {4} orientées par poste, {5} principales, {6} à revoir", "{0}: {1} obtenidas, {2} analizadas, {3} coincidencias de título, {4} dirigidas por puesto, {5} principales, {6} en revisión"],
   ["{0}: Missing or renamed board ({1})", "{0} : site absent ou renommé ({1})", "{0}: portal inexistente o renombrado ({1})"],
   ["HTTP 429 (skipped: the platform kept refusing requests)", "HTTP 429 (ignoré : la plateforme a continué de refuser les requêtes)", "HTTP 429 (omitido: la plataforma siguió rechazando solicitudes)"],
@@ -4650,10 +4631,9 @@ const LEGACY_STORAGE_KEYS = [];
 const PROFILES_KEY = `${STORAGE_KEY}:profiles:v1`;
 const BEFORE_UPGRADE_KEY = `${STORAGE_KEY}:beforeUpgrade`; // the saved settings before their last upgrade
 const PERSONAL_PROFILE_NAME = "";
-// Default for the Maximum parallel connections setting. Every request leaves the visitor's own
-// browser, and the scanner tunes the actual number in real time (see platformQueue).
-const SOURCE_CONCURRENCY = 16;
-const MAX_CONNECTIONS = 32;
+// The most boards checked at once. Every request leaves the visitor's own browser, and the scanner
+// tunes the actual number in real time (see platformQueue). Fixed since 2027-01-01, no longer a setting.
+const SOURCE_CONCURRENCY = 32;
 // No job-board platform gets more than this many connections, or half the maximum if lower.
 const PLATFORM_MAX_CONNECTIONS = 8;
 // Platforms with a known request limit start already paced to stay under it, instead of finding it
@@ -4734,9 +4714,9 @@ function rememberedRate(platform) {
   return l && l.rate > 0 && Date.now() - (l.at || 0) <= PACE_MEMORY_MS ? l.rate : Infinity;
 }
 const HOUR_MS = 60 * 60 * 1000;
-// Continuous Scan: the next scan starts 30 seconds after the previous one ends, but only inside
-// the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
-// the hours end finishes; the next one waits for the next start time.
+// Continuous Scan: the next scan starts 30 seconds after the previous one ends, never
+// sooner than CONTINUOUS_MIN_CYCLE_MS after it started. It repeats for as long as the scanner is on:
+// daily scan hours were removed on 2027-01-01, because they stopped scans people expected to run.
 const CONTINUOUS_GAP_MS = 30 * 1000;
 // A scan never starts sooner than 15 minutes after the previous one started, so a short source
 // list does not ask the same boards for their jobs every minute.
@@ -5531,7 +5511,7 @@ function updateScanButton() {
     : settingsPause ? "Paused while you change settings. Click to resume now."
     : scanPhase === "running" ? "Scanning. Click Stop to stop."
     : continuousSearch ? "On, waiting for the next scan. Click Stop to stop."
-    : "Stopped. Click to scan now and keep scanning during your scan hours.";
+    : "Stopped. Click to scan now and keep scanning until you click Stop.";
   if (scan.title !== title && scan.title !== uiText(title)) scan.title = title;
 }
 function setRunButtons(running, phase = "") {
@@ -5586,7 +5566,7 @@ function resumeScan() {
   settingsPause = null;
   $("pauseNote").hidden = true;
   const changed = state.searchScope !== searchFingerprint(searchSettings(), currentCriteria([]));
-  if (resumeNow || (changed && inScanHours(Date.now()))) {
+  if (resumeNow || changed) {
     announce("Scan resumed.");
     startSearch("resume");
   } else scheduleContinuousSearch();
@@ -11156,9 +11136,6 @@ const RUN_DEFAULTS = {
   compFloorExtra: "0",
   extraEquity: true,
   extraBonus: true,
-  connections: String(SOURCE_CONCURRENCY),
-  scanFrom: "7",
-  scanUntil: "17",
   // Platforms switched off in Configuration > Sources, comma-separated. Their lines stay in the
   // source list and are skipped at scan time. Aggregate boards start off.
   sourcesOff: AGGREGATE_PLATFORMS.join(","),
@@ -15872,10 +15849,10 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     const hour = perHour(now);
     if (hour.n) parts.push(hour.projected ? `about ${fmt(hour.n)} boards an hour so far` : `${fmt(hour.n)} boards in the last hour`);
     // Next scan: under Continuous Scan the next one follows this one (never sooner than
-    // CONTINUOUS_MIN_CYCLE_MS after this one started) inside scan hours.
+    // CONTINUOUS_MIN_CYCLE_MS after this one started).
     const next = nextScanAt();
     let wait = NaN;
-    if (live && continuousSearch && Number.isFinite(eta)) wait = nextInScanHours(Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS)) - now;
+    if (live && continuousSearch && Number.isFinite(eta)) wait = Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS) - now;
     else if (!live && next) wait = Math.max(0, next - now);
     if (Number.isFinite(wait)) parts.push(`next scan in ${clock(wait)}`);
     else if (!continuousSearch) parts.push("Stopped");
@@ -16406,7 +16383,7 @@ async function runScout(criteria, interactive) {
   const stopSignal = runController.signal;
   setRunButtons(true, "starting");
   let completed = 0;
-  const workerCount = Math.min(currentConnections(), sources.length);
+  const workerCount = Math.min(SOURCE_CONCURRENCY, sources.length);
   const queue = platformQueue(sources, workerCount, stopSignal, () => continuousSearch);
   // A board's look-back is the full Posted within window on every scan (see runScout). Kept as a
   // function so a build can stretch it for platforms that date jobs by the day.
@@ -16546,10 +16523,10 @@ async function runScout(criteria, interactive) {
     updateProgress(completed, sources.length, `${ended} after ${completed} of ${sources.length} sources`);
   } else {
     log(`Done: ${summary}${rolled.length ? `; ${rolled.reduce((n, r) => n + r.count, 0).toLocaleString()} boards continue in the next scan` : ""}`);
-    // Many timeouts or rate limits even after tuning: a lower maximum may suit this connection.
+    // Many timeouts or rate limits even after tuning.
     const pushedBack = state.sourceRuns.filter(r => /^(?:Rate limited|Timed out)$/.test(classifySourceRun(r))).length;
     if (workerCount > 1 && pushedBack >= 10 && pushedBack / Math.max(1, completed) >= 0.05)
-      log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.`);
+      log(`${pushedBack} boards timed out or were rate limited. The next scan checks them again.`);
     updateProgress(rolled.length ? completed : sources.length, sources.length, rolled.length ? "Run complete; the rest continue in the next scan" : "Run complete");
   }
   clearTimeout(renderTimer);
@@ -18180,7 +18157,7 @@ function anBars(rows, tone, scale) {
 }
 // Full passes (2026-12-06). A pass is one check of every board on a platform. It can span scans: a
 // platform still working when the others finish continues in the next scan, and a pass that runs
-// past Continuous Scan hours resumes the next day. Kept with the board check times: per platform,
+// past Stop resumes the next time the scanner is on. Kept with the board check times: per platform,
 // when the current pass began (start), and when the last one ended and how long it took. A pass
 // begun before this record existed has no known start (partial), so its length is not shown.
 function notePassStarts(sources, continuingPlatforms) {
@@ -22054,8 +22031,7 @@ function updateConfigSummary() {
     Stops: stops.join(" · "),
     Where: location.filter(Boolean).join(" · "),
     Salary: pay.join(" · "),
-    Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`,
-    Scanning: scanHoursLabel()
+    Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`
   };
   const quick = {
     Role: titleCount === 1 ? titles[0] : titleCount ? String(titleCount) : "",
@@ -22380,19 +22356,14 @@ function wireChipField(id) {
   });
 }
 
-function scoreInput(id, fallback) {
-  const raw = $(id)?.value;
-  const n = Number(raw);
-  return raw === "" || raw == null || !Number.isFinite(n) ? fallback : n;
-}
 // Each platform's boards are handed out in list order, with every platform kept at the same share
 // of its boards, and the number of connections tunes itself while the scan runs. Each job-board
 // platform has its own limit, because each is a separate service with its own tolerance: it
 // starts at 2, doubles while that platform answers quickly, then grows by about one connection
 // per round of answers. A refusal (HTTP 429), an overload error or a timeout halves it (to no
 // fewer than 2) and puts that platform on cruise control (see PACE_CRUISE). No platform goes past PLATFORM_MAX_CONNECTIONS
-// or half the maximum, except the last one or two platforms. The total stays under the user's
-// maximum and eases off while this page truly lags.
+// or half the maximum, except the last one or two platforms. The total stays under
+// SOURCE_CONCURRENCY and eases off while this page truly lags.
 function platformQueue(sources, connections, signal, canRoll = () => false) {
   const cap = Math.max(1, Math.min(PLATFORM_MAX_CONNECTIONS, Math.ceil(connections / 2)));
   const lists = new Map(), tune = new Map();
@@ -22709,10 +22680,6 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   }
   return { cap, wake, take, release, success, retry, softFail, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled, resumeAt };
 }
-function currentConnections() {
-  const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
-  return Math.max(1, Math.min(MAX_CONNECTIONS, n));
-}
 // BEGIN scoring settings
 function currentScoring() {
   return { points: DEFAULT_POINTS, ...SCORE_DEFAULTS, descriptionScoring: $("descriptionScoring").checked };
@@ -22771,49 +22738,6 @@ function validateRunInputs(interactive) {
   announce(problems.map(p => p.message).join(" "));
   return null;
 }
-// Continuous Scan hours: whole hours, 0-23, by this computer's clock. The same start and end
-// time means around the clock; an end before the start runs overnight.
-const hourLabel = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
-function populateScanHourOptions() {
-  for (const id of ["scanFrom", "scanUntil"]) {
-    $(id).innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hourLabel(h)}</option>`).join("");
-  }
-}
-function scanHours() {
-  const hour = id => {
-    const n = parseInt($(id)?.value, 10);
-    return n >= 0 && n <= 23 ? n : Number(RUN_DEFAULTS[id]);
-  };
-  return { from: hour("scanFrom"), until: hour("scanUntil") };
-}
-function scanHoursLabel() {
-  const { from, until } = scanHours();
-  return from === until ? "around the clock" : `${hourLabel(from)} to ${hourLabel(until)}`;
-}
-function inScanHours(ms) {
-  const { from, until } = scanHours();
-  if (from === until) return true;
-  const d = new Date(ms);
-  const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
-  return from < until ? h >= from && h < until : h >= from || h < until;
-}
-// The first moment at or after ms inside scan hours.
-function nextInScanHours(ms) {
-  if (inScanHours(ms)) return ms;
-  const d = new Date(ms);
-  d.setHours(scanHours().from, 0, 0, 0);
-  if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
-  return d.getTime();
-}
-// When the current scan hours end (0 around the clock).
-function scanHoursEnd(ms) {
-  const { from, until } = scanHours();
-  if (from === until) return 0;
-  const d = new Date(ms);
-  d.setHours(until, 0, 0, 0);
-  if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
-  return d.getTime();
-}
 // "3:05 PM", or "7:00 AM tomorrow" / "7:00 AM Mon" when it is not today.
 function whenLabel(ms) {
   const d = new Date(ms), today = new Date();
@@ -22826,7 +22750,7 @@ function whenLabel(ms) {
 // When the next Continuous Scan starts, or 0 when none is planned (off, or a scan is running).
 function nextScanAt() {
   if (!continuousSearch || runController) return 0;
-  return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS, lastSearchStartedAt + CONTINUOUS_MIN_CYCLE_MS));
+  return Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS, lastSearchStartedAt + CONTINUOUS_MIN_CYCLE_MS);
 }
 // The scanner remembers whether it was on or stopped. Left on, it starts by itself the next time it
 // opens; a first visit waits for a click. While it is on, the tab notes the time every 30 seconds, so
@@ -22895,17 +22819,12 @@ function scheduleContinuousSearch() {
     return;
   }
   if (runController) {
-    say(inScanHours(Date.now() + CONTINUOUS_GAP_MS)
-      ? `Continuous Scan is on (${scanHoursLabel()}). The next scan starts when this one finishes. Keep this tab open and awake.`
-      : `Continuous Scan is on. Scan hours end at ${whenLabel(scanHoursEnd(Date.now()))}, so the next scan starts at ${whenLabel(nextInScanHours(Date.now() + CONTINUOUS_GAP_MS))}.`);
+    say("Continuous Scan is on. The next scan starts when this one finishes. Keep this tab open and awake.");
     return;
   }
   const next = nextScanAt();
-  say(`Continuous Scan is on (${scanHoursLabel()}). Next scan at ${whenLabel(next)}. Keep this tab open and awake.`);
-  // Long waits are rechecked every hour, so a changed clock, scan hours or a sleeping laptop
-  // cannot leave a stale timer behind.
-  const delay = Math.max(0, next - Date.now());
-  continuousTimer = setTimeout(() => (delay > HOUR_MS ? scheduleContinuousSearch() : startSearch("scheduled")), Math.min(delay, HOUR_MS));
+  say(`Continuous Scan is on. Next scan at ${whenLabel(next)}. Keep this tab open and awake.`);
+  continuousTimer = setTimeout(() => startSearch("scheduled"), Math.max(0, next - Date.now()));
 }
 // On or stopped, nothing in between (2026-12-23). Clicking the magnifying glass during a scan used to
 // turn Continuous Scan off while the scan kept running, so a scanner that looked on was on its last scan.
@@ -23011,7 +22930,7 @@ let profileNameMode = null;
 function profileStatus(message) {
   $("profileStatus").textContent = message;
 }
-// An example keeps the active profile's location, salary, Posted within, scan hours and sources,
+// An example keeps the active profile's location, salary, Posted within and sources,
 // so trying another role does not reset where and how you search. It adds its French and Spanish
 // terms for the posting languages checked (TEMPLATE_LANGUAGE_TERMS).
 function exampleSettings(template) {
@@ -23723,7 +23642,6 @@ function feedbackRunDetails() {
     `Sources: ${parseSources($("sourceList").value).length}`,
     `Location: ${locationSummary(currentLocationSettings())}`,
     `Posted within: ${ageLabel(Number($("ageDays").value))}`,
-    `Maximum parallel connections: ${currentConnections()}`,
     `Last run: ${s.sourcesAttempted || 0} boards checked, ${s.sourcesSucceeded || 0} answered, ${sourceIssueCount()} source issues, ${state.errors.length} run errors`,
     ...state.errors.slice(0, 5).map(e => `Run error: ${e}`)
   ].join("\n");
@@ -23791,19 +23709,14 @@ function applyLinkChoices() {
 }
 function init() {
   populateCompFloorOptions();
-  populateScanHourOptions();
   const settings = loadSearchSettings();
   const newProfile = !activeProfileId && !legacyNeedsProfile && !settingsStorageProblem;
   applyCriteria(settings);
   Object.keys(DEFAULTS).forEach(id => $(id).addEventListener("change", () => saveCriteria()));
   Object.keys(RUN_DEFAULTS).forEach(id => $(id).addEventListener("change", () => {
-    if (id === "connections") {
-      $(id).value = String(currentConnections());
-    }
     syncLocationUi(id);
     saveCriteria();
     render();
-    if (id === "scanFrom" || id === "scanUntil") scheduleContinuousSearch();
   }));
   // A pick in the toolbar menu is made on the Configuration menu, so it saves and applies the same way.
   $("ageDaysTop").addEventListener("change", e => {
