@@ -1,6 +1,8 @@
 # Job Boards Scanner
 
-Job Boards Scanner turns a scattered job search into a ranked shortlist. It checks more than 38,000 hiring sources across 12 platforms, from employer career boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and ADP to Get on Board, with three optional aggregate boards, covering close to half a million open roles, and scores each role against what you're looking for.
+Job Boards Scanner works like a reverse image search, but for jobs. It searches more than 900,000 openings worldwide, straight from employers. Upload your resume to see which ones match your experience, then refine the search as you work through them.
+
+The openings come from more than 38,000 hiring sources across 12 platforms, including Greenhouse, Lever, Ashby, SmartRecruiters, Workable, ADP and Get on Board, with three optional aggregate boards. Each opening is scored against what you're looking for.
 
 The scanner reads public employer boards and open job feeds. When it verifies a feed listing on the employer's board, it uses the employer's application link. Continuous Scan keeps checking while the tab is open and awake, until you click Stop. From any result, choose **Read** beside **Apply** to review the job in place or copy a brief. You can also export the full shortlist as CSV.
 
@@ -8,7 +10,7 @@ It runs in your browser: no account, no backend, no API key, and no hosted datab
 
 [![Job Boards Scanner with sample results: one column of providers feeds a stream that narrows at each filter and ends in Main Candidates and Review, above the ranked matches](screenshots/scan-dashboard.png)](https://policani.net/job-boards-scanner.html)
 
-Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html), or download `job-boards-scanner.html` and open it locally.
+Run it in your browser at [policani.net/job-boards-scanner.html](https://policani.net/job-boards-scanner.html).
 
 ## Start a search from your resume
 
