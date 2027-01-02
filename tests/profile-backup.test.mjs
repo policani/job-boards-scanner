@@ -125,9 +125,9 @@ test("profile-only uploads reuse saved profiles and leave job history alone", ()
   incoming.done = { applied: { imported: { at: 123 } }, hidden: { hidden: { at: Date.now() } }, hide: true };
   const before = JSON.stringify(page.backupData().done);
   const data = page.readProfileUpload(JSON.stringify(incoming));
-  page.importBackup(data, true);
+  page.importBackup(data);
   const count = page.library().entries.length;
-  page.importBackup(data, true);
+  page.importBackup(data);
   assert.equal(page.library().entries.length, count);
   assert.equal(nameOf(page, page.active()), "Second");
   assert.equal(JSON.stringify(page.backupData().done), before);
@@ -147,10 +147,10 @@ test("an old backup's Done marks don't turn hidden jobs back into applications",
   assert.deepEqual([...page.hiddenJobs.keys()], ["passed"]);
 });
 
-test("clearing a selection preserves the active search, and restoring after clear-all replaces the starter", () => {
+test("deleting a profile keeps the active search, and importing after deleting them all replaces the blank one", () => {
   const exports = ["readProfileUpload", "importBackup", "backupData", "removeProfiles", "localStorage", library];
   const page = loadScanner(undefined, { globals, exports });
-  page.importBackup(page.readProfileUpload(JSON.stringify(file(["First", "Second"], "file-Second"))), true);
+  page.importBackup(page.readProfileUpload(JSON.stringify(file(["First", "Second"], "file-Second"))));
   const active = page.active();
   const first = page.library().entries.find(p => p.name === "First");
   page.removeProfiles(new Set([first.id]));
@@ -160,8 +160,33 @@ test("clearing a selection preserves the active search, and restoring after clea
   assert.equal(page.library().entries.length, 1);
   assert.equal(page.library().entries[0].settings.titleStrong.length, 0);
   const reopened = loadScanner(undefined, { globals: { ...globals, localStorage: page.localStorage }, exports });
-  reopened.importBackup(reopened.readProfileUpload(JSON.stringify(saved)), true);
+  reopened.importBackup(reopened.readProfileUpload(JSON.stringify(saved)));
   assert.deepEqual(Array.from(reopened.library().entries, p => p.name), Array.from(saved.entries, p => p.name));
   assert.equal(nameOf(reopened, reopened.active()), "Second");
   assert.equal(reopened.active(), reopened.saved().defaultId);
+});
+
+// Marco, 2027-01-02: one list of profiles, opened by Edit profiles and shown under Profiles & backup.
+test("any profile can be renamed in place, and the name must be unique", () => {
+  const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", "renameProfile", library] });
+  page.importBackup(page.readBackup(JSON.stringify(file(["First", "Second"], "file-Second"))));
+  const active = page.active(), first = page.library().entries.find(p => p.name === "First").id;
+  page.renameProfile(first, "  Operations ");
+  assert.equal(nameOf(page, first), "Operations");
+  assert.equal(page.active(), active, "renaming another profile does not switch to it");
+  for (const name of ["second", "   "]) page.renameProfile(first, name);
+  assert.equal(nameOf(page, first), "Operations");
+  assert.deepEqual(page.saved().entries.map(p => p.name), page.library().entries.map(p => p.name));
+});
+
+test("deleting the active profile opens another one, and deleting the last leaves a blank search", async () => {
+  const page = loadScanner(undefined, { globals, exports: ["readBackup", "importBackup", "deleteProfile", library] });
+  page.importBackup(page.readBackup(JSON.stringify(file(["First", "Second"], "file-Second"))));
+  const count = page.library().entries.length;
+  await page.deleteProfile(page.active());
+  assert.equal(page.library().entries.length, count - 1);
+  assert.ok(nameOf(page, page.active()));
+  for (let i = page.library().entries.length; i > 0; i--) await page.deleteProfile(page.library().entries[0].id);
+  assert.equal(page.library().entries.length, 1);
+  assert.equal(page.library().entries[0].settings.titleStrong.length, 0);
 });

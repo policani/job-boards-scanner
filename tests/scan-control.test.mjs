@@ -134,6 +134,6 @@ test("distance from home does not interrupt a scan", () => {
   const s = pausable();
   s.setOn(true);
   s.setRun(new AbortController());
-  s.settingsTouched({ target: { closest: selector => selector === "#homeField" } });
+  s.settingsTouched({ target: { closest: selector => selector.includes("#homeField") } });
   assert.equal(s.paused(), false);
 });
