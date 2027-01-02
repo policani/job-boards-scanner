@@ -1013,6 +1013,7 @@
   .feedback-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr); gap:0 12px; }
   .feedback-card .fb-optional { font-weight:400; color:var(--muted); }
   .feedback-card .fb-check { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:12px; color:var(--muted); }
+  .feedback-card .fb-check[hidden] { display:none; }
   .feedback-card .fb-check input { width:auto; margin:2px 0 0; padding:0; flex:none; accent-color:var(--accent); }
   .feedback-card textarea { min-height:110px; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
   .fb-actions { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; }
@@ -2199,7 +2200,7 @@
     <button type="button" role="tab" id="tabApplied" class="tab-icon" aria-selected="false" aria-controls="appliedView" tabindex="-1" title="Applied jobs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.8h6v3H9z"/><path d="M9 5.3H6.5A1.5 1.5 0 0 0 5 6.8v12.7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6.8a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="m8.6 13.6 2.3 2.3 4.5-4.7"/></g></svg><span class="sr-only">Applied jobs</span></button>
     <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span class="sr-only">Analytics</span></button>
     <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
-    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
+    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Contact"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Contact</span></button>
   </div>
   </div>
   <div class="toolbar">
@@ -2896,7 +2897,7 @@
 </section>
 
 <section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
-  <div class="view-head"><h2 class="view-title">Feedback</h2><p class="view-intro">Report a bug, suggest a feature, or ask a question about the scanner.</p></div>
+  <div class="view-head"><h2 class="view-title">Contact</h2><p class="view-intro">Get help with the scanner, or send a media, investor or licensing inquiry.</p></div>
   <div class="card feedback-card" id="feedbackBox">
     <p class="hint" id="feedbackEnglish" hidden>Please write in English; messages are read in English only.</p>
     <form id="feedbackForm" novalidate>
@@ -2907,6 +2908,9 @@
             <option value="Bug report">Bug report</option>
             <option value="Feature request">Feature request</option>
             <option value="Question">Question</option>
+            <option value="Media inquiry">Media inquiry</option>
+            <option value="Investor inquiry">Investor inquiry</option>
+            <option value="Commercial license">Commercial license</option>
           </select>
         </div>
         <div>
@@ -2914,16 +2918,20 @@
           <input id="fbName" type="text" autocomplete="name" maxlength="100">
         </div>
         <div>
-          <label for="fbEmail">Your email <span class="fb-optional">(optional, for a reply)</span></label>
+          <label for="fbEmail">Your email <span class="fb-optional" id="fbEmailNote">(optional, for a reply)</span></label>
           <input id="fbEmail" type="email" autocomplete="email" maxlength="200">
         </div>
       </div>
+      <div id="fbCompanyBox" hidden>
+        <label for="fbCompany">Company or publication <span class="fb-optional">(optional)</span></label>
+        <input id="fbCompany" type="text" autocomplete="organization" maxlength="150">
+      </div>
       <label for="fbMessage">Message</label>
       <textarea id="fbMessage" rows="5" maxlength="5000" aria-describedby="fbStatus" placeholder="What happened and what you expected, or what you'd like the scanner to do."></textarea>
-      <label class="fb-check"><input type="checkbox" id="fbDetails"> Include run details: browser, the number of sources, location, posting age, connection maximum and the last run's totals. Your keywords and job results are never sent.</label>
+      <label class="fb-check" id="fbDetailsBox"><input type="checkbox" id="fbDetails"> Include run details: browser, the number of sources, location, posting age, connection maximum and the last run's totals. Your keywords and job results are never sent.</label>
       <input type="checkbox" id="fbBotcheck" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
       <div class="fb-actions">
-        <button type="submit" id="fbSend">Send feedback</button>
+        <button type="submit" id="fbSend">Send message</button>
         <p id="fbStatus" role="status"></p>
       </div>
       <p class="hint">Messages are relayed to Marco Policani, who maintains the scanner. No email address is published on this page.</p>
@@ -3002,7 +3010,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3224,7 +3232,7 @@ const UI_STRINGS = [
   ["No employer listings received yet.", "Aucune offre reçue pour le moment.", "Aún no se han recibido vacantes."],
   ["Start a scan to see which companies are hiring.", "Lancez une analyse pour voir quelles entreprises recrutent.", "Inicia un análisis para ver qué empresas están contratando."],
   ["Configuration", "Configuration", "Configuración"],
-  ["Feedback", "Commentaires", "Comentarios"],
+  ["Contact", "Contact", "Contacto"],
   ["View", "Vue", "Vista"],
   ["Posted within", "Date de publication", "Fecha de publicación"],
   ["Same setting as Posted within in Configuration", "Même réglage que Date de publication dans Configuration", "El mismo ajuste que Fecha de publicación en Configuración"],
@@ -4281,9 +4289,18 @@ UI_STRINGS.push(
   ["{0} kept refusing requests for about three minutes, so its remaining {1} boards are skipped this scan. The next scan tries them again.", "{0} a refusé les requêtes pendant environ trois minutes : ses {1} sites restants sont ignorés dans cette analyse. La prochaine analyse les réessaie.", "{0} siguió rechazando solicitudes durante unos tres minutos, así que sus {1} portales restantes se omiten en este escaneo. El próximo escaneo los intenta de nuevo."],
   ["{0} was still working when other platforms had finished, so its other {1} boards continue in the next scan, starting at {2}, and the finished platforms start over without waiting. Each looks back to its own last check.", "{0} travaillait encore quand les autres plateformes avaient fini : ses {1} autres sites continuent à la prochaine analyse, à partir de {2}, et les plateformes terminées recommencent sans attendre. Chacune remonte à sa propre dernière vérification.", "{0} seguía trabajando cuando las otras plataformas terminaron, así que sus otros {1} portales siguen en el próximo escaneo, empezando por {2}, y las plataformas terminadas empiezan de nuevo sin esperar. Cada una revisa desde su propia última revisión."],
 
-  // Feedback
-  ["Send feedback", "Envoyer un commentaire", "Enviar comentarios"],
-  ["Report a bug, suggest a feature, or ask a question about the scanner.", "Signalez un bogue, proposez une fonction ou posez une question sur l'outil.", "Informa un error, sugiere una función o haz una pregunta sobre el escáner."],
+  // Contact
+  ["Send message", "Envoyer le message", "Enviar mensaje"],
+  ["Get help with the scanner, or send a media, investor or licensing inquiry.", "Obtenez de l'aide ou envoyez une demande média, d'investisseur ou de licence.", "Obtén ayuda con el escáner o envía una consulta de prensa, de inversión o de licencia."],
+  ["Media inquiry", "Demande média", "Consulta de prensa"],
+  ["Investor inquiry", "Demande d'investisseur", "Consulta de inversión"],
+  ["Commercial license", "Licence commerciale", "Licencia comercial"],
+  ["Company or publication", "Entreprise ou média", "Empresa o medio"],
+  ["(needed for a reply)", "(nécessaire pour une réponse)", "(necesario para responderte)"],
+  ["Your outlet, the story you're working on and your deadline.", "Votre média, le sujet que vous préparez et votre date limite.", "Tu medio, la nota que preparas y tu fecha límite."],
+  ["Your firm, what interests you about the scanner and how you'd like to talk.", "Votre société, ce qui vous intéresse dans l'outil et comment vous souhaitez échanger.", "Tu firma, qué te interesa del escáner y cómo prefieres conversar."],
+  ["Your business, how you'd use the scanner and how many people would use it.", "Votre entreprise, l'usage que vous feriez de l'outil et le nombre d'utilisateurs.", "Tu empresa, cómo usarías el escáner y cuántas personas lo usarían."],
+  ["Please add your email so Marco can reply.", "Ajoutez votre courriel pour que Marco puisse vous répondre.", "Agrega tu correo para que Marco pueda responderte."],
   ["Please write in English; messages are read in English only.", "Merci d'écrire en anglais : les messages sont lus en anglais uniquement.", "Por favor, escribe en inglés: los mensajes solo se leen en inglés."],
   ["Type", "Type", "Tipo"],
   ["Bug report", "Signalement de bogue", "Informe de error"],
@@ -4301,8 +4318,8 @@ UI_STRINGS.push(
   ["Sending…", "Envoi…", "Enviando…"],
   ["Please write a message first.", "Écrivez d'abord un message.", "Escribe un mensaje primero."],
   ["That email address doesn't look right. Fix it or leave it blank.", "Cette adresse courriel ne semble pas valide. Corrigez-la ou laissez le champ vide.", "Ese correo no parece correcto. Corrígelo o déjalo en blanco."],
-  ["Thanks, your feedback was sent.", "Merci, votre commentaire a été envoyé.", "Gracias, tus comentarios se enviaron."],
-  ["Your feedback could not be sent ({0}). Please try again in a few minutes.", "Votre commentaire n'a pas pu être envoyé ({0}). Réessayez dans quelques minutes.", "No se pudieron enviar tus comentarios ({0}). Inténtalo de nuevo en unos minutos."],
+  ["Thanks, your message was sent.", "Merci, votre message a été envoyé.", "Gracias, tu mensaje se envió."],
+  ["Your message could not be sent ({0}). Please try again in a few minutes.", "Votre message n'a pas pu être envoyé ({0}). Réessayez dans quelques minutes.", "No se pudo enviar tu mensaje ({0}). Inténtalo de nuevo en unos minutos."],
 
   // Example search profiles and their groups
   ["Product, program and project management", "Gestion de produit, de programme et de projet", "Gestión de producto, programas y proyectos"],
@@ -23865,7 +23882,7 @@ function initConfigWidgets() {
   });
   refreshConfigWidgets();
 }
-// Feedback goes through the same form relay policani.net uses, so no address is on the page.
+// Contact messages go through the same form relay policani.net uses, so no address is on the page.
 // It sends only what the visitor typed, plus run details when they tick the box.
 const FEEDBACK_ENDPOINT = "https://api.web3forms.com/submit";
 const FEEDBACK_ACCESS_KEY = "e9767b39-789c-4e43-be8e-ad835c423f60";
@@ -23881,6 +23898,23 @@ function feedbackRunDetails() {
     ...state.errors.slice(0, 5).map(e => `Run error: ${e}`)
   ].join("\n");
 }
+// Media, investor and license inquiries need a reply, so they ask for an email and a company.
+// Each has a short name for links, such as ?contact=media.
+const BUSINESS_INQUIRIES = {
+  "Media inquiry": { link: "media", prompt: "Your outlet, the story you're working on and your deadline." },
+  "Investor inquiry": { link: "investor", prompt: "Your firm, what interests you about the scanner and how you'd like to talk." },
+  "Commercial license": { link: "license", prompt: "Your business, how you'd use the scanner and how many people would use it." }
+};
+const CONTACT_PROMPT = "What happened and what you expected, or what you'd like the scanner to do.";
+function syncContactType() {
+  const business = BUSINESS_INQUIRIES[$("fbType").value];
+  $("fbCompanyBox").hidden = !business;
+  $("fbDetailsBox").hidden = Boolean(business);
+  $("fbEmail").required = Boolean(business);
+  $("fbEmailNote").textContent = uiText(business ? "(needed for a reply)" : "(optional, for a reply)");
+  $("fbMessage").placeholder = uiText(business ? business.prompt : CONTACT_PROMPT);
+  $("fbStatus").textContent = "";
+}
 async function sendFeedback(event) {
   event.preventDefault();
   const status = $("fbStatus"), button = $("fbSend");
@@ -23889,20 +23923,23 @@ async function sendFeedback(event) {
   const name = $("fbName").value.trim().replace(/\s+/g, " ");
   const say = (text, kind) => { status.textContent = text; status.className = kind || ""; };
   if (message.length < 5) { say("Please write a message first.", "err"); $("fbMessage").focus(); return; }
+  const type = $("fbType").value, business = BUSINESS_INQUIRIES[type];
+  if (business && !email) { say("Please add your email so Marco can reply.", "err"); $("fbEmail").focus(); return; }
   if (email && !$("fbEmail").checkValidity()) { say("That email address doesn't look right. Fix it or leave it blank.", "err"); $("fbEmail").focus(); return; }
-  if ($("fbBotcheck").checked) { say("Thanks, your feedback was sent.", "ok"); return; }
-  const type = $("fbType").value;
+  if ($("fbBotcheck").checked) { say("Thanks, your message was sent.", "ok"); return; }
+  const company = $("fbCompany").value.trim().replace(/\s+/g, " ");
   const payload = {
     access_key: FEEDBACK_ACCESS_KEY,
     subject: `Job Boards Scanner: ${type}${name ? ` from ${name}` : ""}`,
-    from_name: name ? `${name} via Job Boards Scanner` : "Job Boards Scanner feedback",
+    from_name: name ? `${name} via Job Boards Scanner` : "Job Boards Scanner contact form",
     type,
     message,
     botcheck: false
   };
   if (name) payload.name = name;
   if (email) payload.email = email;
-  if ($("fbDetails").checked) payload.run_details = feedbackRunDetails();
+  if (business && company) payload.company = company;
+  if (!business && $("fbDetails").checked) payload.run_details = feedbackRunDetails();
   button.disabled = true;
   say("Sending…");
   try {
@@ -23915,9 +23952,9 @@ async function sendFeedback(event) {
     const data = await r.json().catch(() => ({}));
     if (!r.ok || data.success === false) throw new Error(data.message || `HTTP ${r.status}`);
     $("fbMessage").value = "";
-    say("Thanks, your feedback was sent.", "ok");
+    say("Thanks, your message was sent.", "ok");
   } catch (e) {
-    say(`Your feedback could not be sent (${e?.message || e}). Please try again in a few minutes.`, "err");
+    say(`Your message could not be sent (${e?.message || e}). Please try again in a few minutes.`, "err");
   } finally {
     button.disabled = false;
   }
@@ -23926,7 +23963,8 @@ function hasRoleTitles() {
   return lines("titleStrong").length > 0;
 }
 // A shared link can choose the Country (?country=us, ca, mx or other), saved as if the switch were
-// clicked; ?lang= was read with the page language. Both then leave the address bar, so a reload or
+// clicked; ?lang= was read with the page language. ?contact=media, investor, license or help opens
+// Contact on that type. All then leave the address bar, so a reload or
 // a bookmark doesn't undo a later choice.
 function applyLinkChoices() {
   const params = new URLSearchParams(location.search);
@@ -23936,11 +23974,19 @@ function applyLinkChoices() {
     radio.checked = true;
     radio.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  if (!params.has("country") && !params.has("lang")) return;
+  const inquiry = Object.keys(BUSINESS_INQUIRIES).find(type => BUSINESS_INQUIRIES[type].link === params.get("contact"));
+  if (params.has("contact")) {
+    if (inquiry) $("fbType").value = inquiry;
+    syncContactType();
+  }
+  const contact = params.has("contact");
+  if (!["country", "lang", "contact"].some(name => params.has(name))) return contact;
+  params.delete("contact");
   params.delete("country");
   params.delete("lang");
   const query = params.toString();
   history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : "") + location.hash);
+  return contact;
 }
 function init() {
   populateCompFloorOptions();
@@ -24044,6 +24090,7 @@ function init() {
   $("csvBtn").addEventListener("click", exportCsv);
   initJobBrief();
   $("feedbackForm").addEventListener("submit", sendFeedback);
+  $("fbType").addEventListener("change", syncContactType);
   $("tabSearch").addEventListener("click", () => setView("search"));
   initSearchFilters();
   for (const id of ["editSearch", "hiringAdvanced"]) $(id).addEventListener("click", () => {
@@ -24085,13 +24132,13 @@ function init() {
   initThemePicker();
   initFocusTips();
   scanDash.init();
-  applyLinkChoices();
+  const contactLink = applyLinkChoices();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
-  // when there are no titles to search for.
+  // when there are no titles to search for. A link to Contact opens there.
   const configured = hasRoleTitles();
   initResumeImport(newProfile && !configured);
   $("cfgStart").hidden = true;
-  setView(configured ? "search" : "config");
+  setView(contactLink ? "feedback" : configured ? "search" : "config");
   render();
   // Jobs found before the page closed come back once the saved records load; a search waits for them.
   foundJobsRestored = boardChecks.restorable.then(() => {

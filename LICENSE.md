@@ -16,7 +16,7 @@ This additional permission does not cover selling the software, or using it to p
 
 ## Commercial Licenses
 
-To use the software in a business, including career coaching, recruiting or staffing, or as part of a product or service, ask for a commercial license at https://policani.net/contact.html.
+To use the software in a business, including career coaching, recruiting or staffing, or as part of a product or service, ask for a commercial license at https://policani.net/job-boards-scanner.html?contact=license.
 
 ## Earlier Versions
 

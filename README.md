@@ -1,5 +1,7 @@
 # Job Boards Scanner
 
+**The reverse resume search.**
+
 Job Boards Scanner works like a reverse image search, but for jobs. It searches more than 900,000 openings worldwide, straight from employers. Upload your resume to see which ones match your experience, then refine the search as you work through them.
 
 The openings come from more than 38,000 hiring sources across 12 platforms, including Greenhouse, Lever, Ashby, SmartRecruiters, Workable, ADP and Get on Board, with three optional aggregate boards. Each opening is scored against what you're looking for.
@@ -240,6 +242,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**January 2, 2027 (Build 2027-01-02.2: a Contact tab).** **Feedback** is now **Contact** (the envelope icon). Along with bug reports, feature requests and questions, it takes media, investor and commercial license inquiries. Those three ask for an email so you can get a reply, and have a box for your company or publication. A link can open the tab on one type, such as `?contact=media`.
 
 **January 2, 2027 (Build 2027-01-02.1: employment types, and a magnifying glass for Search).** **Hard stops** has a new choice, **Employment type**: permanent, contract on payroll, independent contractor or corp to corp. It reads the board's own field, the title and the description, in English, French and Spanish, and knows terms such as W-2, 1099 and C2C in the United States, T4, T4A and *travailleur autonome* in Canada, and *nómina*, *honorarios* and *persona moral* in Mexico. Point to a type to see its terms. All four start checked, so nothing changes until you uncheck one. The **Search** tab is now a magnifying glass, and the button that starts a scan is a play symbol.
 
@@ -572,7 +576,7 @@ The app has no backend and no account system. Settings are saved in browser loca
 
 The **Cities** view of the map, and the small map on **Search** that follows it, load the map software from jsDelivr and map tiles from OpenFreeMap. OpenFreeMap can see your IP address and which area you view, never your settings or jobs.
 
-The **Feedback** tab sends only what you type (plus your email if you add one for a reply) through the Web3Forms form relay. Ticking **Include run details** adds your browser, source count, location, posting age, connection maximum and the last run's totals; your keywords and job results are never sent.
+The **Contact** tab sends only what you type, including your name, email and company if you add them, through the Web3Forms form relay. Ticking **Include run details** adds your browser, source count, location, posting age, connection maximum and the last run's totals; your keywords and job results are never sent.
 
 Do not paste private resumes, credentials, application drafts, or personal candidate data into public source lists or GitHub issues.
 
@@ -587,7 +591,9 @@ Do not paste private resumes, credentials, application drafts, or personal candi
 
 Job Boards Scanner is free for noncommercial use and for your own job search, including a search for contract work. The code is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) with an added permission for job seekers.
 
-Career coaches, recruiters, staffing firms and other businesses need a commercial license. [Ask for one here](https://policani.net/contact.html).
+Career coaches, recruiters, staffing firms and other businesses need a commercial license. [Ask for one here](https://policani.net/job-boards-scanner.html?contact=license).
+
+For [media](https://policani.net/job-boards-scanner.html?contact=media) and [investor](https://policani.net/job-boards-scanner.html?contact=investor) inquiries, use the scanner's Contact tab.
 
 Documentation and examples are licensed under CC BY 4.0 with attribution to Marco Policani. Versions released before this change stay under the MIT License. See [LICENSE.md](LICENSE.md).
 
