@@ -174,7 +174,7 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
      - **Hard stops**: excluded titles, phrases and employers.
    - The scanner uses fixed weights and match thresholds for all profiles. Main Candidates start at 75% and Review starts at 65%.
    - Where and how to scan:
-     - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count, grouped by what applying takes: no sign-in, a one-time code, or an account, with job feeds on their own. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
+     - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count, in one row per kind: no sign-in to apply, a one-time code, an account, or an aggregate board. Point at an aggregate board to read what it covers. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
 
    Type a keyword and press Enter to add it, or paste several lines at once. Settings save automatically in your browser.
    - On **Search**, choose **Job titles & keywords**, **Location & work**, **Salary**, **Hours & travel**, **Distance** or **Hard stops** to open the corresponding controls. Switch groups in the panel or choose **Done** to return to the results. The panel saves changes to your active profile. **Next scan** indicates that your settings differ from the last scan. **Advanced settings** opens the full Configuration page.
@@ -242,6 +242,8 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**January 2, 2027 (Build 2027-01-02.4: clearer source groups).** In Configuration > Sources, each group is now one labeled row with its platforms in even columns. The paragraphs about aggregate boards are short tooltips, and the line that repeated which platforms were off is gone. Your switches are unchanged.
 
 **January 2, 2027 (Build 2027-01-02.3: Employment type moves to Location & work).** **Employment type** is now under **Work arrangement**, because both are lists of what you accept, while **Hard stops** holds only what you rule out. That section, **Where & when**, is now called **Location & work**, the same name as its button on Search. Jobs set aside for their employment type count with location in the scan flow. The same jobs are kept, and your choices carry over.
 

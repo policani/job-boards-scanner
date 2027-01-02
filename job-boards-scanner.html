@@ -2036,15 +2036,13 @@
   }
   .config-view .cfg-platforms { border:0; margin:12px 0 0; padding:0; min-width:0; }
   .config-view .cfg-platforms legend { padding:0; }
-  .config-view .cfg-platform-list { display:grid; gap:10px; margin:6px 0 0; }
-  .config-view .cfg-platform-group { display:grid; gap:4px; }
-  .config-view .cfg-platform-group-label { font-size:.75rem; font-weight:600; color:var(--muted); }
-  .config-view .cfg-platform-row { display:flex; flex-wrap:wrap; gap:6px 20px; }
-  .config-view .cfg-platform { display:inline-flex; align-items:center; gap:7px; min-height:24px; font-size:.8125rem; color:var(--ink); cursor:pointer; }
+  .config-view .cfg-platform-list { display:grid; margin:6px 0 0; }
+  .config-view .cfg-platform-group { display:grid; grid-template-columns:9rem minmax(0, 1fr); gap:4px 16px; padding:10px 0; border-top:1px solid var(--line); }
+  .config-view .cfg-platform-group-label { font-size:.8125rem; line-height:24px; color:var(--muted); }
+  .config-view .cfg-platform-row { display:grid; grid-template-columns:repeat(auto-fill, minmax(11.5rem, 1fr)); gap:10px 16px; }
+  .config-view .cfg-platform { display:inline-flex; align-items:center; gap:7px; min-height:24px; margin:0; font-size:.8125rem; color:var(--ink); cursor:pointer; }
   .config-view .cfg-platform span { color:var(--muted); font-variant-numeric:tabular-nums; }
-  .config-view .cfg-aggregate { display:grid; grid-template-columns:8rem minmax(0, 1fr); gap:0 12px; align-items:center; }
-  .config-view .cfg-aggregate .cfg-help, .config-view #aggregateHelp { margin:0; }
-  @media (max-width:640px) { .config-view .cfg-aggregate { grid-template-columns:minmax(0, 1fr); } .config-view .cfg-aggregate .cfg-help { padding-left:20px; } }
+  @media (max-width:640px) { .config-view .cfg-platform-group { grid-template-columns:minmax(0, 1fr); } .config-view .cfg-platform-row { grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); } }
   .cfg-section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-section-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; font-size:1rem; font-weight:600; line-height:1.3; color:var(--ink); }
   .cfg-section-line { margin-top:4px !important; font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:80ch; }
@@ -2132,7 +2130,6 @@
   .cfg-count { font-weight:600; font-variant-numeric:tabular-nums; }
   .cfg-pill { display:inline-flex; padding:1px 8px; border:1px solid var(--line); border-radius:999px; background:var(--paper); font-size:.75rem; color:var(--ink); }
   .cfg-pill.is-custom { background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent-strong); }
-  .cfg-breakdown { flex-basis:100%; font-size:.75rem; color:var(--muted); font-variant-numeric:tabular-nums; }
   .config-view .cfg-small-btn { display:inline-flex; align-items:center; min-height:24px; padding:6px 10px; font-size:.8125rem; }
   .cfg-editor { margin-top:12px; }
   .cfg-region-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:0 14px; max-height:280px; overflow:auto; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--paper); }
@@ -2644,14 +2641,12 @@
         <div class="cfg-source-summary">
           <span class="cfg-count" id="sourceSummaryCount"></span>
           <span class="cfg-pill" id="sourceSummaryState"></span>
-          <span class="cfg-breakdown" id="sourceSummaryBreakdown"></span>
         </div>
         <button type="button" class="secondary cfg-small-btn" id="sourceEditBtn" aria-expanded="false" aria-controls="sourceEditor">Edit list<span class="sr-only">, sources</span></button>
       </div>
       <fieldset class="cfg-platforms">
-        <legend class="cfg-label">Platforms to check</legend>
-        <p class="cfg-help" id="sourcePlatforms-help">Grouped by what applying takes. Switch a platform off to skip its boards without removing them from the list.</p>
-        <div class="cfg-platform-list" id="sourcePlatforms" aria-describedby="sourcePlatforms-help"></div>
+        <legend class="cfg-label">Platforms, by what you need to apply</legend>
+        <div class="cfg-platform-list" id="sourcePlatforms"></div>
         <input type="hidden" id="sourcesOff">
       </fieldset>
       <div class="cfg-alert cfg-alert-error" id="sourcesRequired" hidden></div>
@@ -3014,7 +3009,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3573,15 +3568,11 @@ const UI_STRINGS = [
   ["1 source", "1 source", "1 fuente"],
   ["Default list", "Liste par défaut", "Lista predeterminada"],
   ["Custom list (+{0}, −{1}) · {2} defaults", "Liste personnalisée (+{0}, −{1}) · {2} par défaut", "Lista personalizada (+{0}, −{1}) · {2} predeterminadas"],
-  ["{#0} platform off: {1}", "{0} plateforme désactivée : {1}", "{0} plataforma desactivada: {1}"],
-  ["{#0} platforms off: {1}", "{0} plateformes désactivées : {1}", "{0} plataformas desactivadas: {1}"],
-  ["Platforms to check", "Plateformes à vérifier", "Plataformas que revisar"],
-  ["Grouped by what applying takes. Switch a platform off to skip its boards without removing them from the list.", "Regroupées selon ce que demande la candidature. Désactivez une plateforme pour sauter ses sites sans les retirer de la liste.", "Agrupadas según lo que pide postularse. Desactiva una plataforma para omitir sus portales sin quitarlos de la lista."],
-  ["No sign-in to apply", "Candidature sans connexion", "Postularse sin iniciar sesión"],
-  ["One-time code to apply", "Code à usage unique pour postuler", "Código de un solo uso para postularse"],
-  ["Account needed to apply", "Compte requis pour postuler", "Se necesita cuenta para postularse"],
-  ["Aggregate boards (off by default)", "Agrégateurs d'offres (désactivés par défaut)", "Agregadores de empleo (desactivados de forma predeterminada)"],
-  ["Off by default because these sites relist other employers' jobs. They often repeat jobs the scanner already finds on employers' own boards, sometimes with a newer date, and Apply opens their page first, which can mean a sign-up and a human check before the employer's application. Turn one on to search more widely. The scanner hides copies it can match to an employer board you scan.", "Désactivés par défaut, car ces sites republient les offres d'autres employeurs. Ils répètent souvent des offres déjà trouvées sur les sites des employeurs, parfois avec une date plus récente, et Postuler ouvre d'abord leur page, ce qui peut imposer une inscription et une vérification humaine avant la candidature de l'employeur. Activez-en un pour élargir la recherche. L'outil masque les copies qu'il peut relier au site d'un employeur que vous analysez.", "Desactivados de forma predeterminada porque estos sitios vuelven a publicar ofertas de otros empleadores. A menudo repiten ofertas que ya se encuentran en los portales de los empleadores, a veces con una fecha más reciente, y Postularse abre primero su página, lo que puede exigir registrarse y pasar una verificación humana antes de la postulación del empleador. Activa uno para ampliar la búsqueda. La herramienta oculta las copias que puede vincular con el portal de un empleador que escaneas."],
+  ["Platforms, by what you need to apply", "Plateformes, selon ce qu'il faut pour postuler", "Plataformas, según lo que necesitas para postularte"],
+  ["No sign-in", "Sans connexion", "Sin iniciar sesión"],
+  ["One-time code", "Code à usage unique", "Código de un solo uso"],
+  ["Account", "Compte", "Cuenta"],
+  ["These sites relist other employers' jobs, so they start off. Expect repeats, and often a sign-up before you can apply.", "Ces sites republient les offres d'autres employeurs ; ils sont donc désactivés au départ. Attendez-vous à des doublons et, souvent, à une inscription avant de postuler.", "Estos sitios vuelven a publicar ofertas de otros empleadores, así que empiezan desactivados. Habrá repetidas y, a menudo, tendrás que registrarte antes de postularte."],
   ["Jobs across Europe, many in Germany.", "Offres dans toute l'Europe, dont beaucoup en Allemagne.", "Ofertas en toda Europa, muchas en Alemania."],
   ["Remote jobs worldwide. Asks you to sign up before it opens the employer's application.", "Offres en télétravail dans le monde entier. Demande de s'inscrire avant d'ouvrir la candidature de l'employeur.", "Empleos remotos en todo el mundo. Pide registrarse antes de abrir la postulación del empleador."],
   ["Remote jobs worldwide. Lists each job 24 hours after posting.", "Offres en télétravail dans le monde entier. Affiche chaque offre 24 heures après sa publication.", "Empleos remotos en todo el mundo. Muestra cada oferta 24 horas después de su publicación."],
@@ -4691,13 +4682,13 @@ const PLATFORM_CONNECTION_CAP = { workable: 4, rippling: 3, adp: 4 };
 // so these are off by default (Marco, 2026-12-23); see withAggregatesOff.
 const PLATFORM_APPLY = { adp: "code", himalayas: "feed", remotive: "feed", arbeitnow: "feed", jobicy: "feed", getonbrd: "account" };
 const APPLY_GROUPS = [
-  ["none", "No sign-in to apply"],
-  ["code", "One-time code to apply"],
-  ["account", "Account needed to apply"],
-  ["feed", "Aggregate boards (off by default)"]
+  ["none", "No sign-in"],
+  ["code", "One-time code"],
+  ["account", "Account"],
+  ["feed", "Aggregate boards"]
 ];
 const AGGREGATE_PLATFORMS = Object.keys(PLATFORM_APPLY).filter(platform => PLATFORM_APPLY[platform] === "feed").sort();
-const AGGREGATE_HELP = "Off by default because these sites relist other employers' jobs. They often repeat jobs the scanner already finds on employers' own boards, sometimes with a newer date, and Apply opens their page first, which can mean a sign-up and a human check before the employer's application. Turn one on to search more widely. The scanner hides copies it can match to an employer board you scan.";
+const AGGREGATE_HELP = "These sites relist other employers' jobs, so they start off. Expect repeats, and often a sign-up before you can apply.";
 const AGGREGATE_ABOUT = {
   arbeitnow: "Jobs across Europe, many in Germany.",
   himalayas: "Remote jobs worldwide. Asks you to sign up before it opens the employer's application.",
@@ -21882,8 +21873,8 @@ function initFocusTips() {
     tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
     tip.style.top = `${r.bottom + 6}px`;
   };
-  // Employment type lists its terms the same way.
-  for (const area of [header, document.querySelector(".cfg-hire")]) {
+  // Employment type and Sources explain their choices the same way.
+  for (const area of [header, document.querySelector(".cfg-hire"), $("sourcePlatforms")]) {
     area.addEventListener("focusin", e => {
       const el = e.target.closest("[title]");
       if (el && area.contains(el) && el.matches(":focus-visible")) show(el); else hide();
@@ -22476,16 +22467,18 @@ function refreshSourceSummary() {
   const byPlatform = new Map();
   sources.forEach(src => byPlatform.set(src.platform, (byPlatform.get(src.platform) || 0) + 1));
   const off = platformsOff();
-  const offCount = [...byPlatform.keys()].filter(p => off.has(p)).length;
-  $("sourceSummaryBreakdown").textContent = offCount ? `${offCount} platform${offCount === 1 ? "" : "s"} off: ${[...byPlatform.keys()].filter(p => off.has(p)).map(p => PLATFORM_NAMES[p] || p).join(", ")}` : "";
   const box = $("sourcePlatforms");
   const list = [...byPlatform.entries()].sort((a, b) => b[1] - a[1]);
-  const switchHtml = ([platform, n]) => `<label class="cfg-platform"><input type="checkbox" data-platform="${esc(platform)}"${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)} <span>${n.toLocaleString()}</span></label>`;
-  const aggregateHtml = ([platform]) => `<div class="cfg-aggregate"><label class="cfg-platform"><input type="checkbox" data-platform="${esc(platform)}" aria-describedby="aggregateHelp about-${esc(platform)}"${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)}</label><p class="cfg-help" id="about-${esc(platform)}">${esc(AGGREGATE_ABOUT[platform] || "")}</p></div>`;
+  // One line of switches per group. A single-line source (a feed or a whole-site search) shows no
+  // count, since "1" says nothing about how many jobs it covers. Descriptions are tooltips.
+  const switchHtml = ([platform, n]) => {
+    const about = AGGREGATE_ABOUT[platform] || "";
+    return `<label class="cfg-platform"${about ? ` title="${esc(about)}"` : ""}><input type="checkbox" data-platform="${esc(platform)}"${about ? ` title="${esc(about)}"` : ""}${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)}${n > 1 ? ` <span>${n.toLocaleString()}</span>` : ""}</label>`;
+  };
   const html = APPLY_GROUPS.map(([group, label]) => {
     const members = list.filter(([platform]) => (PLATFORM_APPLY[platform] || "none") === group);
-    if (group === "feed" && members.length) return `<div class="cfg-platform-group" role="group" aria-label="${esc(label)}"><span class="cfg-platform-group-label" aria-hidden="true">${esc(label)}</span><p class="cfg-help" id="aggregateHelp">${esc(AGGREGATE_HELP)}</p>${members.map(aggregateHtml).join("")}</div>`;
-    return members.length ? `<div class="cfg-platform-group" role="group" aria-label="${esc(label)}"><span class="cfg-platform-group-label" aria-hidden="true">${esc(label)}</span><div class="cfg-platform-row">${members.map(switchHtml).join("")}</div></div>` : "";
+    const help = group === "feed" ? AGGREGATE_HELP : "";
+    return members.length ? `<div class="cfg-platform-group" role="group" aria-label="${esc(label)}"${help ? ` title="${esc(help)}"` : ""}><span class="cfg-platform-group-label" aria-hidden="true">${esc(label)}</span><div class="cfg-platform-row">${members.map(switchHtml).join("")}</div></div>` : "";
   }).join("");
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
