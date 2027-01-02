@@ -55,7 +55,7 @@ The single HTML file includes PDF.js 5.4.624 and CFB 1.2.2 for offline document 
 **Search where you live, in your language.** Configuration walks through setup in order: what you're looking for, what to rule out, then where and how to scan. *Location & work* picks the United States, Canada or Mexico, the languages a posting may be written in, work arrangement, employment type, states or provinces, distance from home, posting age and working hours. The whole interface also runs in French and Spanish.
 
 
-**Who is hiring, and where?** Open **Map** (the globe icon) during or after a scan. It maps the openings on employer boards that fit your Configuration settings. **Companies**, below the map, lists them in one table with the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Each company's jobs sit together, companies from A to Z and newest first inside each. Select a column header to sort the whole table. An opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
+**Who is hiring, and where?** Open **Map** (the globe icon) during or after a scan. It maps the jobs in Main Candidates and the Review Queue. **Companies**, below the map, lists them in one table with the same columns as Main Candidates: match, age, company, role, salary, location, travel, **Read**, **Apply** and your marks. Each company's jobs sit together, companies from A to Z and newest first inside each. Select a column header to sort the whole table. Under **All openings**, an opening that isn't in Main Candidates or the Review Queue shows a dash for its match.
 
 ![Map zoomed to the Seattle metro area, with a dashed 50-mile hybrid ring and a solid 15-mile onsite ring around Seattle, and sample openings by city](screenshots/city-map.png)
 
@@ -65,19 +65,16 @@ The **Cities** view draws roads from [OpenStreetMap](https://www.openstreetmap.o
 
 **One set of settings.** Every map opens on the city street view. With a home saved, it shows your whole larger circle. Without one, it shows the states you chose in **Configuration > Location & work**, or the whole country. **Regions** and **World** are still there. Hybrid and onsite openings must meet your state or province selections and distance limits. Remote openings can be anywhere in your country. Titles, pay, hours, travel and hard stops apply too.
 
-The buttons above the map are the same ones Search has, and they open the same panel on the right. A change there is saved to your profile and the map updates right away. Search results update on the next scan. **Advanced settings** opens the full Configuration page.
-
-Openings that the current settings have not been scanned with are matched on the facts already saved, such as title, location and posted pay. **About this map**, below the companies, counts them. The next scan reads their descriptions and settles them.
+The buttons above the map are the same ones Search has, and they open the same panel on the right. A change there is saved to your profile. Posting age, travel and distance apply right away, to the map and to Search alike. The rest apply on the next scan. **Advanced settings** opens the full Configuration page.
 
 Use **Show** to choose what the map counts:
 
-- **Fits your settings** is the default.
-- **Main Candidates and Review Queue** shows the ones you have yet to handle, with close Review matches.
+- **Main Candidates and Review Queue** is the default. The map shows the same jobs Search lists, except any that name no place it can draw.
 - **All openings** turns off every setting except **Work arrangement**, so jobs of any title, pay, age or place appear. With Onsite off, onsite jobs stay out here too. A second menu then switches between the world and North America.
 
 ![World view under All openings, with sample openings ranked by country](screenshots/hiring-heat-map.png)
 
-Your browser saves opening summaries locally and restores them when you reopen the scanner. The boards on your map load first, so the last map is back within a few seconds and never counts up from 0. Each scan then updates it in place: totals move only by the openings a board added or closed. Choosing a region, a city or an industry counts the saved openings right away. The map stays up and usable while it updates, and a list under your pointer holds still until you move away, for up to 10 seconds. Open a city in the list beside the map to see each job title with its employer below it. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. Aggregate feeds are excluded. Openings whose board doesn't state a work arrangement stay on the map, labeled **Location unclear**.
+Your browser saves opening summaries locally and restores them when you reopen the scanner. Each scan then updates it in place: totals move only by the openings a board added or closed. Choosing a region, a city or an industry counts the saved openings right away. The map stays up and usable while it updates, and a list under your pointer holds still until you move away, for up to 10 seconds. Open a city in the list beside the map to see each job title with its employer below it. Each successful full board response replaces that board's previous listings. A failed check keeps the last snapshot. **All openings** leaves out aggregate feeds. Openings whose board doesn't state a work arrangement stay on the map, labeled **Location unclear**.
 
 **Applied and hidden jobs leave the map too.** Mark a job **I applied** or **Hide** and it drops out of the city list, the dots, the counts and the companies, with the same **Undo** as Search. Clear **Hide applied and hidden** beside the count to bring marked jobs back into view, listed last and labeled. The map's box is separate from the ones on Search.
 
@@ -169,9 +166,9 @@ The December 1 Rippling addition adds 1,564 Rippling boards, each checked that d
    - **Active profile** lists your saved profiles. Settings save to the profile you select, and it stays active when you close and reopen the scanner. **Manage profiles** lets you create a blank profile, or duplicate, rename or delete the active one. A blank profile starts with empty titles, keywords and exclusions and keeps your current scan settings. Use **Browse examples** to select a role family and click **Use example**. The first use saves an editable copy with your location, salary, Posted within and sources. Later uses open that copy. Examples also add French or Spanish role terms when you enable those posting languages.
    - **Role match** starts with Job titles. Type a job you want and press Enter, and add every title you would take. They all earn the same points. A job appears only when its title matches one of them. You can also add Seniority words, Body evidence and Tools you use. Seniority earns points once. Body evidence gives points for up to three phrases, and even a single entry adds all three to the possible total. **Tools you use** lists the software you know, such as Jira, Salesforce or Excel. Each tool a job description names, matched as a whole word (SAP doesn't match ASAP), adds bonus points, 5 by default, for up to four tools. Tools are a bonus: they count only for a job whose title matches, they never raise the points a job could earn, so a job that names none of them loses nothing, and a score stops at 100%. The Match % hover lists the tools found. Every example profile comes with example tools for its role.
    - The sections that screen jobs out, most-used first:
-     - **Location & work**. *Where*: **Country** and **Posting languages**, then **States** (or provinces), then **Work arrangement** and **Employment type** beside **Distance from home**. States and distance only limit hybrid and onsite roles, and the map stays available for setting your pin when only Remote is checked. Check every employment type you accept: permanent, contract on payroll, independent contractor or corp to corp. Point to a type to see the terms it covers in your country. A job that states no type stays in, and one that says only "contract" stays if you accept any kind of contract. *When*: **Posted within** and **Required working hours**.
-     - **Salary**: the salary minimum, which both screens and scores, and the option to require a posted range. **Advanced** holds a lower minimum for jobs that also offer equity or a bonus.
-     - **Hard stops**: excluded titles, phrases and employers.
+     - **Location & work**. *Where*: **Country** and **Posting languages**, then **States** (or provinces), then **Work arrangement** and **Employment type** beside **Distance from home**. States and distance only limit hybrid and onsite roles, and the map stays available for setting your pin when only Remote is checked. Check every employment type you accept: permanent, contract on payroll, independent contractor, corp to corp, or volunteer or unpaid. Volunteer or unpaid starts unchecked. Point to a type to see the terms it covers in your country. A job that states no type stays in, and one that says only "contract" stays if you accept any kind of contract. *When*: **Posted within** and **Required working hours**.
+     - **Salary**: the salary minimum, which both screens and scores, and the option to require a posted range. Posted pay that meets the minimum earns 30 points, so with a listed title it is enough for Main Candidates. A job that posts no pay loses nothing. **Advanced** holds a lower minimum for jobs that also offer equity or a bonus.
+     - **Hard stops**: excluded titles, phrases and employers. A job title you list wins over a shorter excluded title inside it: list Program Analyst and exclude Analyst, and only Program Analyst stays.
    - The scanner uses fixed weights and match thresholds for all profiles. Main Candidates start at 75% and Review starts at 65%.
    - Where and how to scan:
      - **Sources**: a summary of the source list, with a switch for each platform (Greenhouse, Lever, Workable and so on) and its board count, in one row per kind: no sign-in to apply, a one-time code, an account, or an aggregate board. Point at an aggregate board to read what it covers. Switch a platform off to skip its boards without removing them from the list; the switches save with your profile. Use **Edit list** to change the list itself.
@@ -242,6 +239,14 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**January 2, 2027 (Build 2027-01-02.5: one list for Search and the map, and pay counts more).**
+
+- The map now shows the jobs in Main Candidates and the Review Queue, and nothing else. It used to screen saved openings itself, so the two could disagree. **Fits your settings** is gone from **Show**; **All openings** is unchanged.
+- Posted pay that meets your minimum now earns 30 points instead of 10. With a listed title, that is enough for Main Candidates. Jobs without posted pay score as before. Jobs with equal scores list the higher pay first.
+- **Employment type** has a fifth choice, **Volunteer or unpaid**. It starts unchecked, so those jobs now leave your results unless you check it.
+- A job title you list wins over a shorter hard stop inside it.
+- Jobs saved before December 28 without their employer's board get it back, so a scan can tell when they close. Those whose board is not in your sources leave the list.
 
 **January 2, 2027 (Build 2027-01-02.4: clearer source groups).** In Configuration > Sources, each group is now one labeled row with its platforms in even columns. The paragraphs about aggregate boards are short tooltips, and the line that repeated which platforms were off is gone. Your switches are unchanged.
 

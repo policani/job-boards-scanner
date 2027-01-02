@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
-const { analyzeJob, baseJob } = loadScanner(undefined, { exports: ["analyzeJob", "baseJob"] });
+const { analyzeJob, baseJob, sortRows } = loadScanner(undefined, { exports: ["analyzeJob", "baseJob", "sortRows"] });
 
 const stats = () => new Proxy({}, { get: () => 0, set: () => true });
 const criteria = {
@@ -58,4 +58,22 @@ test("with no seniority words, nothing about level is added", () => {
   const out = analyzeJob(job("Project Manager", pay(180000, 210000)), settings(), { ...criteria, seniorityTerms: [] }, stats());
   assert.equal(out.parts.level, null);
   assert.ok(!out.signals.includes("seniority implied by posted pay"));
+});
+
+test("a listed title with pay that meets the minimum reaches Main on those two alone, and unposted pay costs nothing", () => {
+  const run = (title, comp, text = "A short description.") => analyzeJob({ ...job(title, comp), body: text }, { ...settings(), scoreReview: 65 }, criteria, stats());
+  const paid = run("Project Manager", pay(160000, 175000));
+  assert.equal(`${paid.score} ${paid.bucket}`, "75 main");
+  const unposted = run("Senior Project Manager", null);
+  assert.equal(`${unposted.score} ${unposted.bucket}`, "67 review");
+  assert.equal(run("Senior Project Manager", null, body).score, 100);
+  assert.equal(run("Office Manager", pay(300000, 400000), body).bucket, "suppressed", "pay never stands in for a title");
+});
+
+test("jobs with equal scores list the higher pay first, and an explicit sort still decides first", () => {
+  const rows = [["a", 75, 170000], ["b", 75, 0], ["c", 90, 0], ["d", 75, 210000]].map(([title, score, high]) => ({ title, score, comp: high ? { high } : null }));
+  const order = (key, dir) => [...sortRows(rows, key, dir)].map(row => row.title).join("");
+  assert.equal(order("match", "desc"), "cdab");
+  assert.equal(order("role", "asc"), "abcd");
+  assert.equal(order("salary", "desc"), "dacb");
 });

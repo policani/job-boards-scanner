@@ -2521,6 +2521,7 @@
               <label class="cfg-toggle"><input type="checkbox" id="hireContract" checked aria-describedby="hireWarning"> <span>Contract on payroll</span> <span class="hire-term" translate="no">W-2</span></label>
               <label class="cfg-toggle"><input type="checkbox" id="hireIndependent" checked aria-describedby="hireWarning"> <span>Independent contractor</span> <span class="hire-term" translate="no">1099</span></label>
               <label class="cfg-toggle"><input type="checkbox" id="hireCorp" checked aria-describedby="hireWarning"> <span>Corp to corp</span> <span class="hire-term" translate="no">C2C</span></label>
+              <label class="cfg-toggle"><input type="checkbox" id="hireVolunteer" aria-describedby="hireWarning"> <span>Volunteer or unpaid</span> <span class="hire-term" translate="no"></span></label>
             </div>
             <div class="cfg-alert cfg-alert-warning" id="hireWarning" hidden></div>
           </fieldset>
@@ -2802,7 +2803,7 @@
     <div id="hiringMap">
       <div class="hiring-map-tools">
         <label><span class="sr-only">Show</span><select id="hiringScope">
-          <option value="fit" selected>Fits your settings</option><option value="waiting">Main Candidates and Review Queue</option><option value="all">All openings (only work arrangement applies)</option>
+          <option value="fit" selected>Main Candidates and Review Queue</option><option value="all">All openings (only work arrangement applies)</option>
         </select></label>
         <label id="hiringAreaField" hidden><span class="sr-only">Map</span><select id="hiringNation">
           <option value="world">World</option><option value="all">North America</option><option value="us">United States</option>
@@ -3009,7 +3010,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.5</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3126,10 +3127,8 @@ const UI_STRINGS = [
   ["Contract", "Contrat", "Por contrato"],
   ["Temporary", "Temporaire", "Temporal"],
   ["Internship", "Stage", "Prácticas"],
-  ["Fits your settings", "Conformes à vos réglages", "Cumplen tus ajustes"],
   ["Main Candidates and Review Queue", "Candidats principaux et file à revoir", "Candidatos principales y Cola de revisión"],
   ["All openings (only work arrangement applies)", "Toutes les offres (seul le mode de travail compte)", "Todas las vacantes (solo cuenta la modalidad de trabajo)"],
-  ["Waiting for a scan with these settings", "En attente d'une analyse avec ces réglages", "Pendientes de un escaneo con estos ajustes"],
   ["No openings fit your settings yet.", "Aucune offre ne correspond encore à vos réglages.", "Aún no hay vacantes que cumplan tus ajustes."],
   ["Updating openings…", "Mise à jour des offres…", "Actualizando vacantes…"],
   ["Companies", "Entreprises", "Empresas"],
@@ -4110,12 +4109,14 @@ UI_STRINGS.push(
   ["Contract on payroll", "Contrat salarié", "Contrato en nómina"],
   ["Independent contractor", "Travailleur autonome", "Contratista independiente"],
   ["Corp to corp", "Entre entreprises", "Entre empresas"],
+  ["Volunteer or unpaid", "Bénévole ou non rémunéré", "Voluntario o no remunerado"],
   ["Select at least one employment type. With none selected, every job that states its type is screened out.", "Sélectionnez au moins un type d'emploi. Sans sélection, toute offre qui indique son type est écartée.", "Selecciona al menos un tipo de empleo. Sin ninguno, se descarta toda oferta que indique su tipo."],
   ["{#0} of {#1} employment types", "{0} types d'emploi sur {1}", "{0} de {1} tipos de empleo"],
   ["employment type: permanent", "type d'emploi : permanent", "tipo de empleo: permanente"],
   ["employment type: contract", "type d'emploi : contrat", "tipo de empleo: contrato"],
   ["employment type: contract on payroll", "type d'emploi : contrat salarié", "tipo de empleo: contrato en nómina"],
   ["employment type: independent contractor", "type d'emploi : travailleur autonome", "tipo de empleo: contratista independiente"],
+  ["employment type: volunteer or unpaid", "type d'emploi : bénévole ou non rémunéré", "tipo de empleo: voluntario o no remunerado"],
   ["employment type: corp to corp", "type d'emploi : entre entreprises", "tipo de empleo: entre empresas"],
   ["employment type: permanent or contract on payroll", "type d'emploi : permanent ou contrat salarié", "tipo de empleo: permanente o contrato en nómina"],
   ["employment type: independent contractor or corp to corp", "type d'emploi : travailleur autonome ou entre entreprises", "tipo de empleo: contratista independiente o entre empresas"],
@@ -11164,11 +11165,12 @@ const RUN_DEFAULTS = {
   postingLanguages: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
-  // Employment types you accept (2027-01-02). All four checked screens nothing.
+  // Employment types you accept (2027-01-02). Every paid type starts checked, and unpaid work doesn't.
   hireEmployee: true,
   hireContract: true,
   hireIndependent: true,
   hireCorp: true,
+  hireVolunteer: false,
   // Lower minimum with extra pay (2026-12-12): "0" is off. Checked kinds of extra pay, found in the
   // description, let a job whose posted range reaches this lower amount pass the salary check.
   compFloorExtra: "0",
@@ -11219,7 +11221,8 @@ const POINT_FIELDS = [
   { key: "title", list: "titleStrong", def: 50 },
   { key: "seniority", list: "seniorityTerms", def: 10 },
   { key: "evidence", list: "bodyEvidence", def: 10 },
-  { key: "salary", list: null, def: 10 },
+  // Posted pay that meets the minimum: with a listed title it is enough for Main Candidates.
+  { key: "salary", list: null, def: 30 },
   // Tools you use: bonus points, outside the available points (see TOOLS_MAX).
   { key: "tools", list: "toolTerms", def: 5 }
 ];
@@ -12340,6 +12343,21 @@ function titleExcludeHits(title, terms) {
   const t = titleNorm(raw);
   return (terms || []).filter(term => term && preparedHit(prepareTerm(term, true), t, raw, WHOLE_TITLE_WORDS));
 }
+// A title you list wins over a shorter hard stop inside it (2027-01-02): with "Program Analyst" in Job
+// titles, a hard stop on "Analyst" still removes every other analyst.
+function titleStops(title, { titleExclude, titleStrong = [] }) {
+  const hits = titleExcludeHits(title, titleExclude);
+  if (!hits.length) return hits;
+  const stops = hits.map(term => prepareTerm(term, true)).filter(p => p.q);
+  let rest = ` ${titleNorm(title)} `;
+  for (const term of titleStrong) {
+    const { q } = prepareTerm(term, true);
+    if (q && stops.some(p => p.q !== q && ` ${q} `.includes(p.q))) rest = rest.replaceAll(` ${q} `, " | ");
+  }
+  return hits.filter(term => { const p = prepareTerm(term, true); return !p.q || preparedHit(p, rest, title, WHOLE_TITLE_WORDS); });
+}
+// Hard stops that step aside when the posted pay meets your minimum. None here; a build with its own rules names them.
+function payLiftsStop(stop) { return false; }
 // Job titles shorten Senior to "Sr" or "Sr.", so titles and title terms read it as the word:
 // "Senior" matches "Sr. Program Manager" and "Sr Manager" matches "Senior Manager".
 function titleNorm(s) {
@@ -12892,8 +12910,9 @@ function sortRows(list, key, dir) {
     if (bBad) return -1;
     return dir === "asc" ? va - vb : vb - va;
   };
-  // Ties (such as jobs posted the same day) list the best match first.
-  return list.slice().sort((a, b) => compare(a, b) || (key === "match" ? 0 : SORT_ACCESSORS.match(b) - SORT_ACCESSORS.match(a)));
+  // Ties (such as jobs posted the same day) list the best match first, then the highest pay.
+  return list.slice().sort((a, b) => compare(a, b) || (key === "match" ? 0 : SORT_ACCESSORS.match(b) - SORT_ACCESSORS.match(a)) ||
+    (key === "salary" ? 0 : SORT_ACCESSORS.salary(b) - SORT_ACCESSORS.salary(a)));
 }
 function sortTable(target, key) {
   state.tableSort = state.tableSort || {};
@@ -13849,7 +13868,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     (job.companyName ? employerExcludeHit(job.companyName, criteria.employerExclude) : "");
   if (employerHit) return finish("suppressed", "employer exclude: " + employerHit);
 
-  const excludeHits = titleExcludeHits(title, criteria.titleExclude);
+  const excludeHits = titleStops(title, criteria).filter(term => !(gates.salary && payLiftsStop(term)));
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
   if (hardTitleExclude || titleHardRegex(title)) return finish("suppressed", hardTitleExclude || "title/function hard stop");
   if (excludeHits.length) risks.push("title risk: " + excludeHits[0]);
@@ -13968,33 +13987,36 @@ function travelOf(text) {
   for (const q of said) if (TRAVEL_ASKED.test(q)) return reading("yes", q);
   return reading("unknown");
 }
-// Employment type (2027-01-02): permanent employee, contract on payroll, independent contractor or
-// corp to corp, read from the board's own field, the title and the description, in the wording used in
+// Employment type (2027-01-02): permanent employee, contract on payroll, independent contractor,
+// corp to corp, or volunteer and other unpaid work, read from the board's own field, the title and the description, in the wording used in
 // the United States, Canada and Mexico (English, French and Spanish; accents are ignored).
 // "Contract" alone doesn't say which of the last three it is, so it counts as any of them, and a bare
 // "W-2" counts as permanent or contract. A posting that says nothing is unknown.
 // Checked against 7,498 live postings from 529 Greenhouse, Lever and Ashby boards.
-const HIRE_TYPES = [["employee", "hireEmployee"], ["payroll", "hireContract"], ["independent", "hireIndependent"], ["corp", "hireCorp"]];
-const HIRE_NAMES = { employee: "permanent", payroll: "contract on payroll", independent: "independent contractor", corp: "corp to corp" };
+const HIRE_TYPES = [["employee", "hireEmployee"], ["payroll", "hireContract"], ["independent", "hireIndependent"], ["corp", "hireCorp"], ["volunteer", "hireVolunteer"]];
+const HIRE_NAMES = { employee: "permanent", payroll: "contract on payroll", independent: "independent contractor", corp: "corp to corp", volunteer: "volunteer or unpaid" };
 // Each type's short name and the terms its tooltip lists, by country.
 const HIRE_TERMS = {
   us: {
     employee: ["W-2", "W-2, permanent position, regular full-time position, direct hire, full-time employee"],
     payroll: ["W-2", "W-2 contract, W-2 only, contract-to-hire, C2H, temp-to-perm, 6-month contract, fixed-term position, temporary role, interim role, seasonal job, contingent position"],
     independent: ["1099", "1099, independent contractor position, freelance role, self-employed contractor, sole proprietor"],
-    corp: ["C2C", "C2C, corp-to-corp, corp 2 corp, B2B contract, your own corporation"]
+    corp: ["C2C", "C2C, corp-to-corp, corp 2 corp, B2B contract, your own corporation"],
+    volunteer: ["", "volunteer position, volunteer opportunity, unpaid role, unpaid internship"]
   },
   ca: {
     employee: ["T4", "T4 employee, permanent position, direct hire, poste permanent, durée indéterminée, contrat CDI"],
     payroll: ["T4", "T4 contract, term position, fixed-term position, contract-to-hire, maternity leave replacement, durée déterminée, contrat CDD, poste contractuel, mandat temporaire"],
     independent: ["T4A", "T4A, independent contractor position, freelance role, sole proprietor, travailleur autonome, pigiste, à la pige"],
-    corp: ["Inc.", "Incorporated contractor, sole proprietor or incorporated, corp-to-corp, personal services business, consultant incorporé"]
+    corp: ["Inc.", "Incorporated contractor, sole proprietor or incorporated, corp-to-corp, personal services business, consultant incorporé"],
+    volunteer: ["", "volunteer position, unpaid role, unpaid internship, poste bénévole, stage non rémunéré"]
   },
   mx: {
     employee: ["Nómina", "Pago por nómina, puesto de planta, tiempo indeterminado, contratación directa, permanent position"],
     payroll: ["Determinado", "Tiempo determinado, obra determinada, contrato temporal, contrato eventual, contrato por proyecto, fixed-term position"],
     independent: ["Honorarios", "Pago por honorarios, asimilados a salarios, contrato de servicios profesionales, freelance role"],
-    corp: ["Persona moral", "Contrato como persona moral, facturación como persona moral, corp-to-corp"]
+    corp: ["Persona moral", "Contrato como persona moral, facturación como persona moral, corp-to-corp"],
+    volunteer: ["", "puesto voluntario, trabajo voluntario, prácticas no remuneradas, volunteer position, unpaid internship"]
   }
 };
 const HIRE_CUE = /contract|contrat|\bw-?2\b|\b1099\b|\bc2[ch]\b|corp(?:oration)?[- ]?(?:to|2)[- ]|\btemp\b|tempora|\bterm[- ]|maternity|parental|interim|seasonal|contingent|\bregular\b|freelanc|honorario|indetermin|determinad|duree determin|full[- ]time employee|proprietor|self-employed|incorpor|own corp|personal services|\bb2b\b|business[- ]to|\bcd[di]\b|pigiste|\bpige\b|autonome|\bt4a?\b|permanent|direct[- ]hire|planta|nomina|asimilad|persona moral|eventual|mandat/i;
@@ -14033,6 +14055,17 @@ const HIRE_RULES = [
 // A title names its own terms: "Program Manager (Contract)", "Analyst - 6 month contract", "Interim CFO".
 // "Contract Manager" and "Contracts Specialist" are jobs about contracts.
 const HIRE_TITLE = /(?:^|[(\[,|/:;-])\s*(?:[\w+.-]+ ){0,3}(?:contract|contractor|temp|temporary|fixed[- ]term(?: contract)?|freelancer?|interim|seasonal|contractuel(?:le)?|temporaire|temporal|eventual|cdd|c2h)\s*(?=$|[)\],|/:;-])|[(\[]ftc\b|^(?:(?:interim|temporary|temp|freelance|seasonal)\b|contract (?=(?:senior|sr|junior|jr|lead|program|project|product|technical|software|web|ux|ui|graphic|content|data|business|marketing|recruiter|designer|writer|developer|engineer)\b))/i;
+// Unpaid work, when it is this job's own terms: "Grant Writer (Volunteer)", "this is an unpaid role".
+// "Volunteer Coordinator" is a paid job about volunteers, and "volunteer time off" is a benefit.
+const HIRE_UNPAID_JOB = "(?:role|position|job|internship|opportunity|assignment|post)";
+const HIRE_UNPAID_TITLE = /[(\[](?:[^)\]]*[ ,/-])?(?:volunteer|unpaid|benevole|voluntari[oa]|voluntariado)(?: (?:role|position|opportunity))?\s*[)\]/,]|\bunpaid intern|\bintern ?\/ ?volunteer\b|\bvolunteer ?\/ ?intern\b|\s[-|:]\s*(?:unpaid )?(?:volunteer|benevole|voluntari[oa])(?: (?:role|position|opportunity))?\s*$|^unpaid\b|^(?:unpaid )?volunteer (?:role|position|opportunity)\b|^volunteer\s*[-:|]/i;
+// "Hospice Volunteer" and "Volunteer Firefighter", unless the title is for someone who runs volunteers.
+const HIRE_VOLUNTEER_TITLE = /^(?!.*\b(?:manag|coordinat|direct|supervis|lead|specialist|recruit|head|officer|administrat|engagement|services|program|relations|liaison|support|associate|operations|outreach|experience|development|assistant|resources|partner|organizer|training|community|paid|stipend)).*(?:\bvolunteers?\s*(?:$|[(\[,:-])|^volunteer )/i;
+const HIRE_UNPAID = new RegExp([`\\b(?:volunteer|unpaid|voluntary|non-paid)(?: \\(unpaid\\)|,? (?:unpaid|remote|part[- ]time|full[- ]time|volunteer|leadership|board|virtual))* ${HIRE_UNPAID_JOB}\\b(?! (?:description )?(?:program|management|coordinat|experience))`,
+  `\\b(?:this|the) (?:\\w+ )?${HIRE_UNPAID_JOB} is (?:(?:a|an|fully|entirely|strictly|currently|100%) )*(?:unpaid|voluntary|volunteer)\\b(?!-)`,
+  "\\bposte (?:de )?benevole\\b", "\\b(?:poste|stage) non remuneres?\\b", "\\b(?:puesto|trabajo) (?:de )?voluntari[oa]\\b", "\\b(?:puesto|practicas|trabajo) no remunerad[oa]s?\\b"].join("|"), "gi");
+// Paid and unpaid experience, a benefit, or something the job runs or asks for, not its own terms.
+const HIRE_UNPAID_ASIDE = /\b(?:paid (?:and|or|\/)|experience|previous(?:ly)?|prior|past|manag\w+|recruit\w*|coordinat\w*|oversee\w*|support\w*|any|other|offer\w*|through|former|each|every|as|including|internships?,?)\b[^.:]{0,40}$/i;
 const HIRE_NOT = /(?:\b(?:no|not|non|without|never|cannot|can't|won't|unable to|don't|doesn't|excluding|except|sin|pas d['e]|aucune?|sans|nor)\b[^.:]{0,45})$/i;
 const HIRE_NOT_AFTER = /^[^.:]{0,40}\b(?:(?:not|n't)(?: be| currently| being)? (?:accept\w*|allow\w*|available|consider\w*|eligible|support\w*|permit\w*|an option|possible|work\w*)|unavailable|no (?:se )?acepta\w*|ne sont pas)\b/i;
 // Tax paperwork, people the job manages, legal notices: a mention that isn't this job's own terms.
@@ -14044,6 +14077,11 @@ function hireTypesOf(job) {
   const title = plain(job.title), body = plain(job.body), field = plain(job.employmentType);
   const found = new Set(), ruledOut = new Set();
   const text = `${title}. ${body}`;
+  if (/^\W*volunteer\b/i.test(field) || HIRE_UNPAID_TITLE.test(title) || HIRE_VOLUNTEER_TITLE.test(title)) return ["volunteer"];
+  if (/volunt|unpaid|non-paid|benevol|remuner/i.test(body)) for (const m of body.matchAll(HIRE_UNPAID)) {
+    const before = body.slice(Math.max(body.lastIndexOf(". ", m.index) + 1, m.index - 110), m.index);
+    if (!HIRE_NOT.test(before) && !HIRE_UNPAID_ASIDE.test(before)) return ["volunteer"];
+  }
   if (HIRE_CUE.test(text)) for (const [type, re] of HIRE_RULES) {
     for (const m of text.matchAll(re)) {
       const from = Math.max(text.lastIndexOf(". ", m.index) + 1, m.index - 110);
@@ -16149,12 +16187,7 @@ async function processSource(src, settings, criteria, findEmployer, postedWithin
       else result.suppressed.push(q);
     }
     if (!runController?.signal.aborted) {
-      // Reuse this board's actual search decisions, including description and
-      // personal screening rules. Do not analyze the same jobs twice.
-      if (hiringSource(src)) {
-        const passed = new Set([...result.main, ...result.review].map(postingIdentity));
-        hiringBoard(src, jobs, { scope: hiringScreenKey({ ...settings, ageDays: postedWithin }, criteria), passed });
-      }
+      if (hiringSource(src)) hiringBoard(src, jobs);
       const retained = state.retainedBoards?.get(boardKey(src));
       if (retained && !jobs.partial) {
         for (const job of jobs) retained.delete(postingIdentity(job));
@@ -16695,6 +16728,23 @@ function saveFoundJobs(force = false) {
   // Too large even without descriptions: results stay on the page until it closes.
   boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
 }
+// Jobs saved before 2026-12-28 don't name their employer board, so no scan could tell when they closed
+// and they stayed listed. The posting's address or employer names the board. A job whose board isn't in
+// the search can never be checked again, so it leaves; if it is still open, a scan finds it again.
+const needsBoardName = job => !job.boardSlug && !isIntermediary(job);
+function withBoardNames(jobs, sources) {
+  const boards = new Map(sources.map(src => [boardKey(src).toLowerCase(), src.slug]));
+  return jobs.filter(job => {
+    if (!needsBoardName(job)) return true;
+    let names = [job.company];
+    try {
+      const url = new URL(job.url);
+      names = [...decodeURIComponent(url.pathname).split("/"), url.hostname.split(".")[0], ...names];
+    } catch { /* the employer's name alone */ }
+    job.boardSlug = names.map(name => boards.get(boardKey({ platform: job.source, slug: name || "" }).toLowerCase())).find(Boolean);
+    return Boolean(job.boardSlug);
+  });
+}
 function restoreFoundJobs() {
   try {
     let text = boardChecks.get("found");
@@ -16703,6 +16753,9 @@ function restoreFoundJobs() {
     }
     const saved = JSON.parse(text || "null");
     if (!saved || !Array.isArray(saved.main) || !Array.isArray(saved.review)) return 0;
+    const lists = ["main", "review", "held"].filter(key => Array.isArray(saved[key]) && saved[key].some(needsBoardName));
+    const sources = lists.length ? parseSources($("sourceList").value) : [];
+    if (sources.length) for (const key of lists) saved[key] = withBoardNames(saved[key], sources);
     // Restored jobs pass the current location screens and work arrangement again, so a scanner
     // update that screens out more jobs (abroad, not in English, an onsite role when only Remote and
     // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
@@ -18583,6 +18636,7 @@ function hiringType(value) {
   if (/^(contract|contractor|freelance|independentcontractor)$/.test(key)) return "Contract";
   if (/^(temporary|temp|seasonal)$/.test(key)) return "Temporary";
   if (/^(intern|internship)$/.test(key)) return "Internship";
+  if (/^volunteer/.test(key)) return "Volunteer";
   return "Unknown";
 }
 // A completed employer response replaces its previous snapshot. Each record
@@ -18590,104 +18644,8 @@ function hiringType(value) {
 const hiringSnapshots = new Map();
 const hiringOwners = new Map();
 const hiringCache = {
-  pending: new Map(), deferred: [], failed: false, loading: false, ready: true, first: new Set(), latest: 0
+  pending: new Map(), deferred: [], failed: false, loading: false, latest: 0
 };
-// The openings that pass the current settings, in any region, city or industry. Screening every saved
-// opening takes seconds, so it runs once per settings change and then follows each board's changes.
-// Choosing a region, a city or an industry counts only these. While a new screening runs, the last
-// one stays on the map.
-const hiringFit = {
-  scope: "", profile: null, jobs: null, // the finished screening
-  next: null, nextProfile: null, rest: null, // the one being built
-  queue: [], at: 0, // changes to the finished one: opening, +1 or -1
-  now: 0, timer: 0, saveTimer: 0, saved: ""
-};
-function noteHiringFit(job, delta) {
-  const fit = hiringFit;
-  // A screening being built walks the live list, so it reaches openings added meanwhile by itself.
-  if (fit.rest) { if (delta < 0) fit.next.delete(job); return; }
-  if (!fit.jobs) return;
-  fit.queue.push(job, delta);
-  runHiringFit();
-}
-function screenHiring(profile) {
-  const fit = hiringFit;
-  if ((fit.nextProfile || fit.profile)?.scope !== profile.scope) {
-    Object.assign(fit, { next: new Set(), nextProfile: prepareHiringProfile(profile), rest: hiring.jobs.values(), queue: [], at: 0, now: Date.now() });
-  } else if (fit.jobs && !fit.rest && Date.now() - fit.now > HIRING_CLOCK_MS) {
-    // Posted within is a rolling limit, so openings age out without any board changing.
-    fit.now = Date.now();
-    for (const job of fit.jobs) if (!hiringFresh(job, fit.profile.settings.ageDays, fit.now)) fit.queue.push(job, -1);
-  }
-}
-// Works for up to ms, then says whether the screened set is up to date.
-function stepHiringFit(ms) {
-  const fit = hiringFit, until = performance.now() + ms;
-  let seen = 0;
-  const late = () => ++seen % 64 === 0 && performance.now() >= until;
-  while (fit.rest) {
-    const { value: job, done } = fit.rest.next();
-    if (done) {
-      Object.assign(fit, { jobs: fit.next, scope: fit.nextProfile.scope, profile: { ...fit.nextProfile, screened: true },
-        next: null, nextProfile: null, rest: null });
-      saveHiringFirst();
-    } else {
-      if (hiringPasses(job, fit.nextProfile, fit.now)) fit.next.add(job);
-      if (late()) return false;
-    }
-  }
-  const report = hiring.report?.jobs === fit.jobs ? hiring.report : null;
-  while (fit.at < fit.queue.length) {
-    const job = fit.queue[fit.at], delta = fit.queue[fit.at + 1];
-    fit.at += 2;
-    if (delta < 0) {
-      if (fit.jobs.delete(job)) { report?.removed.push(job); saveHiringFirst(); }
-    } else if (!fit.jobs.has(job) && hiringPasses(job, fit.profile, fit.now)) {
-      fit.jobs.add(job);
-      report?.added.push(job);
-      saveHiringFirst();
-    }
-    if (late()) return fit.at === fit.queue.length;
-  }
-  fit.queue = [];
-  fit.at = 0;
-  return true;
-}
-function runHiringFit() {
-  const fit = hiringFit;
-  if (fit.timer) return;
-  fit.timer = setTimeout(() => {
-    fit.timer = 0;
-    const building = Boolean(fit.rest);
-    if (!stepHiringFit(12)) runHiringFit();
-    else if (building) scheduleHiringRefresh();
-  }, 0);
-}
-// The boards behind the map are read first the next time the page opens, so the saved map is back at
-// once instead of filling in while every other board loads. The empty key sorts before every board.
-const HIRING_FIRST_KEY = "";
-function saveHiringFirst() {
-  const fit = hiringFit;
-  if (!fit.saveTimer) fit.saveTimer = setTimeout(writeHiringFirst, 5000);
-}
-function writeHiringFirst() {
-  const fit = hiringFit, cache = hiringCache;
-  clearTimeout(fit.saveTimer);
-  fit.saveTimer = 0;
-  if (!fit.jobs || fit.rest || fit.at < fit.queue.length || cache.loading || cache.failed || !cache.db) return;
-  const boards = new Set();
-  for (const job of fit.jobs) {
-    const owners = hiringOwners.get(postingIdentity(job));
-    if (typeof owners === "string") boards.add(owners);
-    else for (const key of owners?.keys() || []) boards.add(key);
-  }
-  const text = textFingerprint([...boards].sort().join("\n"));
-  if (text === fit.saved) return;
-  try {
-    cache.db.transaction("boards", "readwrite").objectStore("boards").put({ key: HIRING_FIRST_KEY, boards: [...boards] });
-    fit.saved = text;
-  } catch { /* the next page load reads the boards in order */ }
-}
 function hiringSource(src) {
   return !FEED_RULES[src.platform] && !(src.platform === "lever" && norm(src.slug) === "jobgether");
 }
@@ -18711,11 +18669,9 @@ function hiringStart(sources, selected = sources) {
 function changeHiringJob(id, job) {
   const old = hiring.jobs.get(id);
   if (old === job) return;
-  // The view of every opening follows the whole list; every other view follows the screened set.
-  const all = hiring.report?.jobs === hiring.jobs ? hiring.report : null;
+  const all = hiring.report;
   if (old) {
     all?.removed.push(old);
-    noteHiringFit(old, -1);
     countHiringPlace(old, -1);
     hiring.jobs.delete(id);
   }
@@ -18723,7 +18679,6 @@ function changeHiringJob(id, job) {
     hiring.jobs.set(id, job);
     postingKeys.set(job, id);
     all?.added.push(job);
-    noteHiringFit(job, 1);
     countHiringPlace(job, 1);
     if (job.industry !== "unknown") hiring.industries.add(job.industry);
   }
@@ -18778,11 +18733,9 @@ function saveHiringBoard(key, jobs) {
 function finishHiringRestore() {
   const cache = hiringCache;
   cache.loading = false;
-  cache.ready = true;
-  cache.first.clear();
-  for (const {src, jobs, screen} of cache.deferred.splice(0)) {
+  for (const {src, jobs} of cache.deferred.splice(0)) {
     const key = boardKey(src);
-    if (hiring.enabled.has(key) && !cache.fresh.has(key)) hiringBoard(src, jobs, screen);
+    if (hiring.enabled.has(key) && !cache.fresh.has(key)) hiringBoard(src, jobs);
   }
   cache.fresh?.clear();
 }
@@ -18812,7 +18765,6 @@ function restoreHiringCache() {
   const cache = hiringCache, labels = new Map();
   hiringSources(currentCriteria().sources);
   cache.loading = true;
-  cache.ready = false;
   cache.fresh = new Set();
   try {
     const open = indexedDB.open(STORAGE_KEY + ":hiring", 1);
@@ -18823,53 +18775,9 @@ function restoreHiringCache() {
       cache.db = open.result;
       cache.db.onversionchange = () => cache.db.close();
       flushHiringCache();
-      readFirst();
+      readBatch();
     };
   } catch { hiringCacheError(); }
-  // The boards that were on the map when it was last saved, then every other board.
-  function readFirst() {
-    try {
-      const tx = cache.db.transaction("boards"), store = tx.objectStore("boards");
-      store.get(HIRING_FIRST_KEY).onsuccess = event => {
-        const boards = event.target.result?.boards;
-        if (!Array.isArray(boards)) return;
-        for (const key of boards) {
-          if (typeof key !== "string" || !hiring.enabled.has(key)) continue;
-          cache.first.add(key);
-          store.get(key).onsuccess = found => take(found.target.result);
-        }
-      };
-      tx.onabort = hiringCacheError;
-      tx.oncomplete = () => {
-        if (cache.failed) return;
-        if (cache.first.size) { cache.ready = true; scheduleHiringRefresh(); readBatch(); }
-        else foundJobsRestored.then(readFoundBoards);
-      };
-    } catch { hiringCacheError(); }
-  }
-  // No list saved yet: the boards behind Main Candidates and the Review Queue stand in for it.
-  function readFoundBoards() {
-    if (cache.failed) return;
-    const { main, review } = visibleCandidates(undefined, HELD_MAX_DAYS);
-    try {
-      const tx = cache.db.transaction("boards"), store = tx.objectStore("boards");
-      for (const job of [...main, ...review]) {
-        const key = job.boardSlug && boardKey({ platform: job.source, slug: job.boardSlug });
-        if (!key || cache.first.has(key) || !hiring.enabled.has(key)) continue;
-        cache.first.add(key);
-        store.get(key).onsuccess = found => take(found.target.result);
-      }
-      // With none, the map waits for every board rather than count up from 0.
-      if (!cache.first.size) { readBatch(); return; }
-      tx.onabort = hiringCacheError;
-      tx.oncomplete = () => {
-        if (cache.failed) return;
-        cache.ready = true;
-        scheduleHiringRefresh();
-        readBatch();
-      };
-    } catch { hiringCacheError(); }
-  }
   function take(record) {
     const { key, jobs, at } = record || {};
     if (!(jobs instanceof Map) || cache.fresh.has(key) || !hiring.enabled.has(key)) return;
@@ -18893,11 +18801,10 @@ function restoreHiringCache() {
       const request = cache.db.transaction("boards").objectStore("boards").getAll(range, 200);
       request.onerror = hiringCacheError;
       request.onsuccess = () => {
-        for (const record of request.result) if (!cache.first.has(record.key)) take(record);
+        request.result.forEach(take);
         if (request.result.length === 200) readBatch(request.result.at(-1).key);
         else {
           finishHiringRestore();
-          saveHiringFirst();
           scheduleHiringRefresh();
         }
       };
@@ -18905,13 +18812,11 @@ function restoreHiringCache() {
   }
   window.addEventListener("pagehide", () => {
     flushHiringCache();
-    if (hiringFit.saveTimer) writeHiringFirst();
     if (runController) saveFoundJobs(true);
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
     flushHiringCache();
-    if (hiringFit.saveTimer) writeHiringFirst();
     if (runController) saveFoundJobs(true);
   });
 }
@@ -18923,8 +18828,7 @@ function scheduleHiringRefresh() {
     requestMiniMap();
   }, 350);
 }
-// A board's search verdict is valid only for the screening inputs that produced it.
-// Board selection is handled separately by hiringSources.
+// Names one set of settings. Board selection is handled separately by hiringSources.
 function hiringScreenKey(settings, criteria) {
   return textFingerprint(JSON.stringify([settings, { ...criteria, sources: [] }]));
 }
@@ -18961,12 +18865,12 @@ function hiringSummary(job, location) {
   }
   return row;
 }
-function hiringBoard(src, jobs, screen) {
+function hiringBoard(src, jobs) {
   if (!hiringSource(src)) return;
   const key = boardKey(src);
   if (hiringCache.loading && jobs.partial && !hiringCache.fresh.has(key)) {
     // Merge partial pages after the older full snapshot has been read.
-    hiringCache.deferred.push({src, jobs, screen});
+    hiringCache.deferred.push({src, jobs});
     return;
   }
   hiring.boards++;
@@ -18985,10 +18889,6 @@ function hiringBoard(src, jobs, screen) {
     }
     const row = hiringSummary(job, postingLocations(job));
     if (!row.employer || row.employer === "unknown" || !job.title) continue;
-    if (screen) {
-      row.screenScope = screen.scope;
-      row.passed = screen.passed.has(id);
-    }
     if (job.secondaryLocations?.length) row.primaryLocation = job.location;
     const old = before?.get(id);
     next.set(id, old && Object.keys(old).length === Object.keys(row).length &&
@@ -19004,56 +18904,14 @@ function hiringBoard(src, jobs, screen) {
   }
   saveHiringBoard(key, next);
 }
-// The map only needs a yes/no answer. Compile the same normalized phrases and
-// ordered-token rules once, keeping symbol terms on their original regex path.
-function hiringTitleTest(terms, ordered) {
-  const phrases = [], symbols = [], byFirstWord = new Map();
-  for (const term of terms) {
-    const p = prepareTerm(term, true);
-    if (p.re) { symbols.push(p.re); continue; }
-    if (!p.q) continue;
-    const boundary = WHOLE_TITLE_WORDS || p.whole ? "\\b" : "";
-    phrases.push(boundary + p.q + boundary);
-    if (ordered && p.q.includes(" ")) {
-      const words = p.q.split(" ");
-      if (!byFirstWord.has(words[0])) byFirstWord.set(words[0], []);
-      byFirstWord.get(words[0]).push(words);
-    }
-  }
-  const pattern = phrases.length ? new RegExp(phrases.join("|")) : null;
-  return (raw, normalized) => {
-    if (pattern?.test(normalized) || symbols.some(re => re.test(raw))) return true;
-    if (!byFirstWord.size) return false;
-    const tokens = normalized.split(" ");
-    return tokens.some(word => byFirstWord.get(word)?.some(phrase => hasOrderedTitleTokens(tokens, phrase)));
-  };
-}
-// The map reads the same settings as Search (Marco, 2026-12-29): no map-only filters to set or
-// to contradict Configuration. A board scanned with the current settings already has Search's own
-// answer for each opening. The rest are matched on the facts saved for the map, using Search's
-// rules, until the next scan reads their descriptions.
+// A job you marked is judged on the facts its mark saved, by Search's rules.
 function prepareHiringProfile(profile) {
-  if (!profile) return null;
-  const { criteria } = profile;
-  const titles = criteria.titleStrong;
-  return { ...profile, include: titles.length ? hiringTitleTest(titles, true) : null,
-    exclude: hiringTitleTest(criteria.titleExclude, false), employers: new Map(), places: new Map() };
-}
-// Search's answer for this opening: true, false, or undefined until a scan uses these settings.
-function hiringVerdict(job, profile) {
-  if (job.id) return true;
-  return job.screenScope === profile.scope ? job.passed : undefined;
-}
-function hiringFresh(job, days, now) {
-  if (!Number.isFinite(job.posted)) return true;
-  const seen = Math.max(job.posted + (job.dateOnly ? DAY_MS - 1 : 0), job.arrived || 0);
-  return now - seen <= days * DAY_MS;
+  return profile && { ...profile, employers: new Map(), places: new Map() };
 }
 function hiringFactsMatch(job, profile) {
   const { criteria, settings } = profile;
-  const title = titleNorm(job.title);
-  if (profile.include && !profile.include(job.title, title)) return false;
-  if (profile.exclude(job.title, title) || titleHardRegex(job.title)) return false;
+  if (criteria.titleStrong.length && !hasAnyTitle(job.title, criteria.titleStrong).length) return false;
+  if (titleStops(job.title, criteria).some(stop => !payLiftsStop(stop)) || titleHardRegex(job.title)) return false;
   const company = job.rawCompany || job.company;
   const key = company + "\0" + job.company;
   if (!profile.employers.has(key)) {
@@ -19073,8 +18931,9 @@ function hiringFactsMatch(job, profile) {
     Boolean((job.equity && settings.extraEquity) || (job.bonus && settings.extraBonus));
 }
 // The places in a posting that pass Location & work, or null when the opening does not. Each place is
-// checked alone, so an included city does not bring the posting's other cities onto the map.
-function hiringFitPlaces(job, profile, verdict) {
+// checked alone, so an included city does not bring the posting's other cities onto the map. A job
+// Search lists has passed already.
+function hiringFitPlaces(job, profile, listed) {
   const { settings, places } = profile;
   const first = job.primaryLocation ?? job.location;
   const key = [job.work, job.payCurrency || "", first, job.location].join("\0");
@@ -19085,15 +18944,9 @@ function hiringFitPlaces(job, profile, verdict) {
     places.set(key, { fits: fits(first), location: (parts.length > 1 && parts.filter(fits).join("; ")) || job.location });
   }
   const place = places.get(key);
-  if (verdict) return place.location;
+  if (listed) return place.location;
   if (!place.fits || locationScreenReason({ title: job.title, body: "", location: "" }, settings)) return null;
   return hasAny(job.title + " " + first, profile.criteria.bodyExclude).length ? null : place.location;
-}
-function hiringPasses(job, profile, now) {
-  const verdict = hiringVerdict(job, profile);
-  if (verdict === false || (!job.id && !hiringFresh(job, profile.settings.ageDays, now))) return false;
-  if (!verdict && !hiringFactsMatch(job, profile)) return false;
-  return hiringFitPlaces(job, profile, verdict) !== null;
 }
 // Applied and Hidden jobs leave the map as they leave Search, unless its own box is cleared (Marco, 2026-12-30).
 // A mark covers every posting Search groups into that job.
@@ -19317,14 +19170,13 @@ function circlePlaces(places, report) {
   if (parts.size || recounted) inside.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   return { inside, outside, markedOnly, parts };
 }
-function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
-  return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
+function hiringReport(jobs, filters, previous, delta = 1) {
+  return hiringReportSteps(jobs, filters, previous, delta, false).next().value;
 }
-function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
+function* hiringReportSteps(jobs, filters, previous, delta, sliced) {
   const { industry, region } = filters;
   const home = filters.reach ? homeLimit() : null;
-  // The screened set carries its own prepared profile: every opening in it already passed.
-  const profile = filters.profile?.screened ? filters.profile : prepareHiringProfile(filters.profile);
+  const profile = prepareHiringProfile(filters.profile);
   let deadline = sliced ? performance.now() + 8 : 0;
   let visited = 0;
   const groups = previous?.groups || new Map();
@@ -19338,19 +19190,13 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     else map.delete(key);
   };
   let total = previous?.total || 0, undated = previous?.undated || 0, unmapped = previous?.unmapped || 0;
-  let awaiting = previous?.awaiting || 0;
   for (const job of jobs) {
     if (sliced && ++visited % 128 === 0 && performance.now() >= deadline) {
       yield;
       deadline = performance.now() + 8;
     }
     if (!hiringIndustryMatch(job, industry) || !hiringWorkMatch(job.work, filters.work)) continue;
-    let location = job.location, verdict = true;
-    if (profile) {
-      if (!profile.screened && !hiringPasses(job, profile, now)) continue;
-      verdict = hiringVerdict(job, profile);
-      location = hiringFitPlaces(job, profile, true);
-    }
+    const location = profile ? hiringFitPlaces(job, profile, true) : job.location;
     if (home && !jobInReach(hiringWork(job), location, home)) continue;
     const mark = hiringMark(job);
     if (filters.hideMarked && mark) continue;
@@ -19360,7 +19206,6 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     if (!local.length && !world && filters.nation && filters.nation !== "all") continue;
     const selected = (!region || local.includes(region)) && (!filters.city || cities.has(filters.city));
     if (selected && !Number.isFinite(job.posted)) undated += delta;
-    if (selected && !verdict) awaiting += delta;
     if (!local.length) unmapped += delta;
     for (const code of local) add(counts, code);
     let mappedCity = false;
@@ -19393,13 +19238,13 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     total += delta;
   }
   const rows = [...groups.values()].sort((a, b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
-  return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity, awaiting, marked };
+  return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity, marked };
 }
 
 // Snapshot the references, then yield to input and paint between batches.
 // Changes from boards arriving during the pass queue on the same cache entry.
-function buildHiringReport(cache, filters, now, jobs, previous, delta) {
-  const steps = hiringReportSteps(jobs, filters, now, previous, delta, true);
+function buildHiringReport(cache, filters, jobs, previous, delta) {
+  const steps = hiringReportSteps(jobs, filters, previous, delta, true);
   const advance = () => {
     if (hiring.report !== cache) return;
     const step = steps.next();
@@ -19413,29 +19258,20 @@ function buildHiringReport(cache, filters, now, jobs, previous, delta) {
   };
   setTimeout(advance, 0);
 }
-const HIRING_CLOCK_MS = 5 * 60 * 1000;
-// Apply only changes since the last render. Equal totals can hide a move
+// Every saved opening. Apply only changes since the last render. Equal totals can hide a move
 // from one city or company to another.
 function hiringEmployerReport(filters, interactive = false) {
-  const { profile, ...view } = filters, fit = hiringFit;
-  let jobs = hiring.jobs;
-  if (profile) {
-    screenHiring(profile);
-    if (!stepHiringFit(interactive ? 12 : Infinity)) runHiringFit();
-    if (!fit.jobs) return null;
-    jobs = fit.jobs;
-    filters = { ...view, profile: fit.profile };
-  }
-  const place = JSON.stringify(view), key = place + marksVersion + (profile ? fit.scope : "");
-  if (hiring.report?.key !== key || hiring.report.jobs !== jobs) {
+  const { jobs } = hiring;
+  const place = JSON.stringify(filters), key = place + marksVersion;
+  if (hiring.report?.key !== key) {
     // Keep the last counts on screen while the same view is only being brought up to date.
     const earlier = hiring.report?.place === place ? hiring.report.result || hiring.report.earlier : null;
-    const cache = hiring.report = { key, place, jobs, now: Date.now(), added: [], removed: [], result: null, earlier };
+    const cache = hiring.report = { key, place, added: [], removed: [], result: null, earlier };
     if (interactive && jobs.size > 5000) {
-      buildHiringReport(cache, filters, cache.now, [...jobs.values()], null, 1);
+      buildHiringReport(cache, filters, [...jobs.values()], null, 1);
       return earlier;
     }
-    cache.result = hiringReport(jobs.values(), filters, cache.now);
+    cache.result = hiringReport(jobs.values(), filters);
     cache.earlier = null;
   }
   const cache = hiring.report;
@@ -19446,10 +19282,10 @@ function hiringEmployerReport(filters, interactive = false) {
     if (interactive && jobs.length > 5000) {
       const previous = cache.earlier = cache.result;
       cache.result = null;
-      buildHiringReport(cache, filters, cache.now, jobs, previous, delta);
+      buildHiringReport(cache, filters, jobs, previous, delta);
       return previous;
     }
-    cache.result = hiringReport(jobs, filters, cache.now, cache.result, delta);
+    cache.result = hiringReport(jobs, filters, cache.result, delta);
   }
   return cache.result;
 }
@@ -19891,16 +19727,17 @@ function hiringInArea(key, area) {
   return key.startsWith(area + "/");
 }
 
-// Match the Search waiting count, excluding handled rows.
-function hiringWaiting({ main, review }) {
-  const waiting = new Map();
+// What Main Candidates and the Review Queue show, as rows for the map. With your settings on, the map
+// counts these and nothing else (Marco, 2027-01-02). It used to screen the saved openings itself, so it
+// listed jobs Search had not accepted and missed others.
+function hiringListed({ main, review } = shownCandidates()) {
+  const rows = new Map();
   for (const job of [...main, ...review]) {
-    if (isMarkedJob(job)) continue;
-    const id = resultKey(job);
     const location = jobPostings(job).map(postingLocations).join("; ");
-    waiting.set(id, { ...hiringSummary(job, location), id: postingIdentity(job) });
+    const id = postingIdentity(job);
+    rows.set(id, { ...hiringSummary(job, location), id });
   }
-  return waiting;
+  return rows;
 }
 
 // The one set of settings, as Search would use them now. All openings turns them off for this view,
@@ -20006,16 +19843,11 @@ function drawMiniMap(now) {
   $("miniTitle").textContent = uiText("Map") + " · " + name;
   const filters = hiringFilters();
   const filtered = filters.profile;
-  if (hiringLoading(filters) && $("hiringScope").value !== "waiting") {
+  if (hiringLoading(filters)) {
     $("miniStatus").textContent = uiText("Loading saved openings…");
     return;
   }
-  const report = filtered ? withMarkedJobs($("hiringScope").value === "waiting"
-    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters, true), filters) : null;
-  if (filtered && !report) {
-    $("miniStatus").textContent = uiText("Updating openings…");
-    return;
-  }
+  const report = filtered ? withMarkedJobs(hiringReport(hiringListed().values(), filters), filters) : null;
   m.regionCounts = report?.counts || placeCounts(world ? "countries" : "regions", filters.work);
   m.regionPeak = Math.max(1,...m.regionCounts.values());
   const counts = m.layer === "city" ? report?.cityCounts || placeCounts("cities", filters.work) : m.regionCounts;
@@ -20028,13 +19860,12 @@ function drawMiniMap(now) {
   m.peak = m.ranking[0]?.[1] || (limit ? 0 : 1);
   paintHiringMap(m,canvas,now);
   const count = m.layer === "city" && !limit ? m.hits.length : m.ranking.length - (split?.markedOnly.size || 0);
-  $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
-    : hiring.jobs.size ? uiText(limit ? "Cities with openings within " + (limit.text || "your distances") : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
+  $("miniStatus").textContent = (report ? report.total || report.marks?.size : hiring.jobs.size) ? uiText(limit ? "Cities with openings within " + (limit.text || "your distances") : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
     : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
 }
-// The view of every opening waits for every saved board; the others need only the boards on the map.
+// All openings waits for every saved board, and your own matches for the saved jobs.
 function hiringLoading(filters) {
-  return hiringCache.loading && (!hiringCache.ready || !filters.profile);
+  return filters.profile ? !foundJobsReady : hiringCache.loading;
 }
 function hiringProgress(fmt) {
   if (hiringCache.failed) return uiText("Browser storage unavailable. This map lasts for this visit.");
@@ -21600,13 +21431,13 @@ function renderHiring(candidates) {
   updateIndustryPicker();
   updateHiringFocus();
   const filters = hiringFilters();
-  const showWaiting = $("hiringScope").value === "waiting";
-  if (showWaiting && !hiring.report?.result) hiring.report = null;
+  const listed = hiringListed(candidates);
   // Saved openings on their way back are never shown as 0.
-  const loading = !showWaiting && hiringLoading(filters);
-  const employerReport = showWaiting || loading ? null : hiringEmployerReport(filters, true);
+  const loading = hiringLoading(filters);
+  if (filters.profile) hiring.report = null; // the running count of every opening
+  const openings = loading ? null : filters.profile ? hiringReport(listed.values(), filters) : hiringEmployerReport(filters, true);
   const view = $("hiringView");
-  const pending = !showWaiting && !employerReport;
+  const pending = !openings;
   if (view.getAttribute("aria-busy") !== String(pending)) view.setAttribute("aria-busy", String(pending));
   // Once a map is up it stays up, and stays usable, while new counts are worked out.
   if (pending && hiringMap.report) {
@@ -21625,8 +21456,7 @@ function renderHiring(candidates) {
     hiringMap.list = "";
     return;
   }
-  const waiting = hiringWaiting(candidates || shownCandidates());
-  const report = withMarkedJobs(showWaiting ? hiringReport(waiting.values(), filters) : employerReport, filters);
+  const report = withMarkedJobs(openings, filters);
   // Its last opening was marked or closed: go back to every city instead of an empty one.
   if (hiring.city && !report.cityCounts.get(hiring.city)) {
     hiring.city = hiring.region = hiringMap.openCity = "";
@@ -21634,9 +21464,8 @@ function renderHiring(candidates) {
     return;
   }
   const fmt = new Intl.NumberFormat(uiLocale()).format;
-  drawText("hiringCoverage", !showWaiting && filters.profile && hiringFit.rest ? uiText("Updating openings…") : hiringProgress(fmt));
+  drawText("hiringCoverage", filters.profile ? "" : hiringProgress(fmt));
   drawText("hiringAboutNow", [
-    report.awaiting ? uiText("Waiting for a scan with these settings") + " · " + fmt(report.awaiting) : "",
     report.undated ? uiText("No posting date") + " · " + fmt(report.undated) : "",
     hiringCache.latest ? uiText("Last update") + " " + new Date(hiringCache.latest).toLocaleString(uiLocale(), {dateStyle:"short", timeStyle:"short"}) : ""
   ].filter(Boolean).join("  |  "));
@@ -21644,7 +21473,7 @@ function renderHiring(candidates) {
   drawText("hiringEmpty", uiText(hiring.jobs.size ? "No openings fit your settings yet."
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring."));
   hiringMap.report = report;
-  renderHiringMap(report, fmt, waiting, filters.profile?.settings);
+  renderHiringMap(report, fmt, new Map([...listed].filter(([, row]) => !hiringMark(row))), filters.profile?.settings);
   if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
 }
 // One table in Main Candidates' columns. It opens with each company's jobs together, companies A to Z
@@ -22272,8 +22101,9 @@ function updateConfigSummary() {
   const enabled = sources.filter(src => !off.has(src.platform)).length;
   const stops = [exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`];
   const hires = HIRE_TYPES.filter(([, id]) => $(id).checked).length;
+  const hiresChanged = HIRE_TYPES.some(([, id]) => $(id).checked !== RUN_DEFAULTS[id]);
   const location = [country, work.join(", ") || "No arrangement selected",
-    hires < HIRE_TYPES.length ? `${hires} of ${HIRE_TYPES.length} employment types` : "", ageLabel(age)];
+    hiresChanged ? `${hires} of ${HIRE_TYPES.length} employment types` : "", ageLabel(age)];
   const pay = [minPay ? floor.selectedOptions[0]?.textContent : "No minimum"];
   if (extraPay && !$("extraPayNote").textContent) pay.push(lower.selectedOptions[0]?.textContent + " " + uiText("with extra pay"));
   if ($("requireSalaryRange").checked) pay.push("Pay range required");

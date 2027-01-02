@@ -25,7 +25,7 @@ test("a job that names none of your tools scores exactly as before", () => {
   const j = job("Program Manager", "Own the roadmap and track dependencies.");
   const before = analyzeJob(j, settings(), base, stats());
   const after = analyzeJob(j, settings(), withTools, stats());
-  assert.equal(before.score, 90); // 50 title + 10 level (implied by pay) + 20 evidence + 10 pay of 100
+  assert.equal(before.score, 92); // 50 title + 10 level (implied by pay) + 20 evidence + 30 pay of 120
   assert.equal(after.score, before.score);
   assert.equal(after.bucket, before.bucket);
   assert.equal(after.parts.tools.n, 0);
@@ -34,7 +34,7 @@ test("a job that names none of your tools scores exactly as before", () => {
 test("each named tool adds bonus points without raising the points available", () => {
   const j = job("Program Manager", "Own the roadmap in Jira and Smartsheet.");
   const out = analyzeJob(j, settings(), withTools, stats());
-  assert.equal(out.score, 90); // (80 + 2 x 5) of the same 100: 50 title + 10 level + 10 evidence + 10 pay
+  assert.equal(out.score, 92); // (100 + 2 x 5) of the same 120: 50 title + 10 level + 10 evidence + 30 pay
   assert.deepEqual([...out.parts.tools.words], ["Jira", "Smartsheet"]);
   assert.ok(out.signals.includes("tools: Jira, Smartsheet"));
 });
@@ -52,7 +52,7 @@ test("at most four tools count", () => {
   const out = analyzeJob(j, settings(), withTools, stats());
   assert.equal(TOOLS_MAX, 4);
   assert.equal(out.parts.tools.n, 4);
-  assert.equal(out.score, 90); // 50 title + 10 level (implied by pay) + 10 pay + 4 x 5 tools of 100
+  assert.equal(out.score, 92); // 50 title + 10 level (implied by pay) + 30 pay + 4 x 5 tools of 120
 });
 
 test("a score stops at 100%", () => {

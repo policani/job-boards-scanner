@@ -5,11 +5,13 @@ import { loadScanner } from "./scanner-sandbox.mjs";
 let timers;
 const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
   globals: { setTimeout: callback => { if (timers) timers.push(callback); return 0; } },
-  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "hiringFit", "screenHiring", "stepHiringFit", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "hiringTitleTest", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "homeGap", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked", "placeCounts", "hiringCompanyJobs"]
+  exports: ["hiringJob", "hiringMatches", "jobRow", "state", "salaryCell", "travelInfo", "travelLabel", "resultKey", "hiring", "hiringStart", "hiringBoard", "hiringReport", "hiringRegions", "hiringGeography", "NATIONS", "hiringCityFocus", "hiringEmployerReport", "boardTally", "tallyBoard", "keepTallies", "saveTallies", "restoreTallies", "removeHiringPosting", "postingIdentity", "miniMap", "hiringIndustryName", "hiringSector", "hiringIndustryMatch", "hasAnyTitle", "titleExcludeHits", "titleNorm", "hiringScreenKey", "locationMatches", "analyzeJob", "mapKm", "hiringPostedAt", "formatAge", "jobInReach", "homeGap", "reach", "saveMarks", "appliedJobs", "hiddenJobs", "mapCircle", "toRoad", "fromRoad", "hiringLocation", "hiringCities", "withMarkedJobs", "markTally", "placesInWords", "hiringMark", "hiringMarked", "placeCounts", "hiringCompanyJobs", "hiringListed", "hiringFactsMatch", "hiringFitPlaces", "prepareHiringProfile", "hiringSummary"]
 });
 const src = { platform: "ashby", slug: "acme" };
 const now = new Date(2026, 5, 17, 12).getTime();
-// The settings Search and the heat map share.
+// What the map holds under your settings: the jobs Search lists.
+const listed = (main, review = []) => s.hiringListed({ main, review });
+// The settings Search and the map share.
 function profileOf(settings = {}, criteria = {}) {
   const profile = {
     settings: { ageDays: 90, travelMax: 100, locationCountry: "United States", metroPreset: "", metroCities: [], compFloor: 0,
@@ -24,7 +26,7 @@ const job = (id, posted, extra = {}) => ({
   url: "https://jobs.ashbyhq.com/acme/" + id, posted, ...extra
 });
 function report(filters = {}) {
-  return s.hiringReport(s.hiring.jobs.values(), filters, now);
+  return s.hiringReport(s.hiring.jobs.values(), filters);
 }
 
 test("only current employer listings count, independent of search and Done marks", () => {
@@ -67,81 +69,31 @@ test("industry selection combines sectors and individual labels, including newly
   assert.equal(report({ industry: [] }).total, 5);
 });
 
-test("profile titles, exclusions and industry narrow the same company and city listings", () => {
+test("with your settings on, the map holds the jobs Main Candidates and the Review Queue show, and nothing else", () => {
   s.hiringStart([src]);
-  s.hiringBoard(src, [
-    job(1, "", { title: "Sr. Program Manager", industry: "Software" }),
-    job(2, "", { title: "Project Director", industry: "Software" }),
-    job(3, "", { title: "Program Manager", industry: "Banking" }),
-    job(4, "", { title: "Program Manager", industry: "Software", company: "Excluded" }),
-    job(5, "", { title: "Program Manager Intern", industry: "Software" }),
-    job(6, "", { industry: "Software" })
-  ]);
-  const profile = profileOf({}, { titleStrong: ["Program Manager", "Project Director"],
-    employerExclude: ["Excluded"], titleExclude: ["Intern"] });
-  const r = s.hiringEmployerReport({ industry: ["sector:Technology & telecom"], profile });
-  assert.equal(r.total, 2);
-  assert.equal(r.awaiting, 2);
-  assert.equal(r.rows.length, 1);
-  assert.equal(r.cityJobs.get("us/wa/Seattle").size, 2);
-  assert.equal(report().total, 6);
-  assert.equal(report({ profile: profileOf() }).total, 6, "no titles means every role");
+  const main = job(1, "", { title: "Program Manager", industry: "Software" });
+  const review = job(2, "", { title: "Project Director", industry: "Banking" });
+  // A recruiter's copy has no employer board, and Search lists it, so the map does too.
+  const feed = job(3, "", { source: "jobicy", title: "Program Manager", company: "Beta", url: "https://jobicy.com/jobs/3" });
+  s.hiringBoard(src, [main, review, job(4, "", { title: "Program Manager", company: "Not read yet" })]);
+  const rows = listed([main, feed], [review]), profile = profileOf({}, { titleStrong: ["Program Manager"] });
+  const r = s.hiringReport(rows.values(), { nation: "all", profile });
+  assert.deepEqual([...r.rows.flatMap(row => row.jobs.map(job => job.url))].sort(), [main, review, feed].map(job => job.url).sort());
+  assert.equal(r.cityJobs.get("us/wa/Seattle").size, 3);
+  assert.equal(s.hiringReport(rows.values(), { profile, industry: ["Software"] }).total, 1);
+  assert.equal(report().total, 3, "All openings still counts every board's openings");
+  assert.equal(s.hiringReport(listed([]).values(), { profile }).total, 0);
 });
 
-test("full profile uses actual board screening, including titles and hard stops", async () => {
-  const listings = ["PMO and steering committee. Own the roadmap, dependencies and risk management.",
-    "PMO and steering committee. Own the roadmap, dependencies and risk management. Clearance required.",
-    "Unrelated job."].map((descriptionPlain, i) => ({
-      title: i === 2 ? "Pastry Cook" : "Delivery Lead", location: "Seattle, WA", workplaceType: "Remote",
-      applyUrl: job(i, "").url, descriptionPlain, publishedAt: new Date().toISOString()
-    }));
-  const scan = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-    exports: ["hiringStart", "hiringBoard", "processSource", "hiringScreenKey", "hiringEmployerReport", "hiring"],
-    globals: { indexedDB: undefined, fetch: async () => ({ ok: true, json: async () => ({ jobs: listings }) }) }
-  });
-  const settings = { ageDays: 30, locationCountry: "United States", locationTypes: { remote:true },
-    scoreMain: 60, scoreReview: 30, compFloor: 0 };
-  const criteria = { titleStrong: ["Delivery Lead"], seniorityTerms: [],
-    bodyEvidence: ["roadmap", "dependencies", "risk management"],
-    titleExclude: [], bodyExclude: ["clearance"], employerExclude: [], toolTerms: [] };
-  const profile = { criteria, settings, scope: scan.hiringScreenKey(settings, criteria) };
-  const live = () => scan.hiringEmployerReport({ profile });
-  scan.hiringStart([src]);
-  scan.hiringBoard(src, [job(4, "", { title: "Delivery Lead", remote: "remote" })]);
-  assert.equal(live().awaiting, 1);
-  const result = await scan.processSource(src, settings, criteria);
-  assert.equal(result.sourceRun.status, "ok");
-  assert.equal(result.main.length + result.review.length, 1);
-  assert.equal(live().total, 1);
-  assert.equal(live().awaiting, 0);
-  assert.equal(live().rows[0].jobs[0].body, undefined);
-  profile.criteria = { ...criteria, bodyExclude: [], titleStrong: ["Program Manager"] };
-  profile.scope = scan.hiringScreenKey(settings, profile.criteria);
-  // Changed settings fall back to the saved facts: none of these titles is on the list.
-  assert.equal(live().total, 0);
-  profile.criteria = { ...criteria, bodyExclude: [], titleStrong: ["Delivery Lead", "Pastry Cook"] };
-  profile.scope = scan.hiringScreenKey(settings, profile.criteria);
-  assert.equal(live().total, 3);
-  assert.equal(live().awaiting, 3);
-});
-
-test("Posted within stretched for a day-dated board still counts as the current settings", async () => {
-  const scan = loadScanner(process.env.SCANNER_TEST_HTML || undefined, {
-    exports: ["hiringStart", "processSource", "hiringScreenKey", "hiringReport", "hiring"],
-    globals: { indexedDB: undefined, fetch: async () => ({ ok: true, json: async () => ({ jobs: [{ title: "Program Manager",
-      location: "Seattle, WA", workplaceType: "Remote", applyUrl: job(1, "").url, descriptionPlain: "", publishedAt: new Date().toISOString() }] }) }) }
-  });
-  const { settings, criteria } = profileOf({ ageDays: 1, scoreMain: 1, scoreReview: 1 }, { titleStrong: ["Program Manager"] });
-  scan.hiringStart([src]);
-  await scan.processSource(src, { ...settings, ageDays: 2 }, criteria, null, 1);
-  const r = scan.hiringReport(scan.hiring.jobs.values(), { profile: { settings, criteria, scope: scan.hiringScreenKey(settings, criteria) } });
+test("one job posted in several places is one row with every place", () => {
+  const first = job(1, "", { location: "Seattle, WA" }), second = job(2, "", { location: "Austin, TX" });
+  const r = s.hiringReport(listed([{ ...first, alternatePostings: [second] }]).values(), { nation: "all" });
   assert.equal(r.total, 1);
-  assert.equal(r.awaiting, 0);
+  assert.deepEqual([...r.cityCounts.keys()].sort(), ["us/tx/Austin", "us/wa/Seattle"]);
 });
 
 test("Location & work keeps included cities, drops excluded ones, and leaves remote roles alone", () => {
-  s.hiringStart([src]);
-  s.hiringBoard(src, [
+  const jobs = [
     job(1, "", { remote: "hybrid", secondaryLocations: ["Tacoma, WA", "Austin, TX", "Toronto, ON, Canada"] }),
     job(2, "", { remote: "onsite" }),
     job(3, "", { remote: "remote", location: "Remote, United States" }),
@@ -149,7 +101,8 @@ test("Location & work keeps included cities, drops excluded ones, and leaves rem
     job(5, "", { remote: "remote", location: "Austin, TX" }),
     job(6, "", { remote: "remote", location: "London, United Kingdom" }),
     job(7, "", { remote: "hybrid", location: "Bellevue, WA" })
-  ]);
+  ];
+  const report = ({ profile }) => s.hiringReport(listed(jobs.filter(job => s.locationMatches(job, profile.settings))).values(), { profile });
   const place = { regions: ["wa"], metroPreset: "custom", metroCities: ["Seattle", "Bellevue"],
     locationTypes: { remote: true, hybrid: true, onsite: false } };
   const r = report({ profile: profileOf(place) });
@@ -164,80 +117,17 @@ test("Location & work keeps included cities, drops excluded ones, and leaves rem
   assert.equal(report({ profile: profileOf({ locationCountry: "Canada" }) }).cityCounts.size, 0);
 });
 
-test("the map agrees with Search on every country, arrangement and place", () => {
-  const locations = ["Seattle, WA", "Tacoma, WA", "Austin, TX", "Remote", "Remote, United States", "Toronto, ON, Canada", "Vancouver, BC",
+test("a saved mark is judged on its place as Search judges a job", () => {
+  const places = ["Seattle, WA", "Tacoma, WA", "Austin, TX", "Remote", "Remote, United States", "Toronto, ON, Canada", "Vancouver, BC",
     "Monterrey, N.L., Mexico", "Mexico City, Mexico", "London, UK", "Dublin, CA", "Remote, East Coast", "Seattle", "Berlin, Germany", ""];
-  const works = ["remote", "hybrid", "onsite", "unclear"];
-  const jobs = locations.flatMap((location, i) => works.map((remote, k) => job(100 * i + k, "", { location, remote, body: "" })));
-  s.hiringStart([src]);
-  s.hiringBoard(src, jobs);
+  const jobs = places.flatMap((location, i) => ["remote", "hybrid", "onsite", "unclear"].map((remote, k) => job(100 * i + k, "", { location, remote, body: "" })));
   const types = [{ remote: true }, { hybrid: true }, { onsite: true }, { remote: true, hybrid: true, onsite: true }];
   for (const locationCountry of ["United States", "Canada", "Mexico", "Germany"]) {
     for (const locationTypes of types) for (const area of [{}, { regions: ["wa"] }, { metroPreset: "custom", metroCities: ["Seattle", "Toronto"] }]) {
-      const profile = profileOf({ locationCountry, locationTypes, ...area });
-      const shown = new Set(report({ profile }).rows.flatMap(row => row.jobs.map(job => job.url)));
-      const expected = jobs.filter(job => s.locationMatches(job, profile.settings)).map(job => job.url);
-      assert.deepEqual([...shown].sort(), [...expected].sort(), JSON.stringify(profile.settings));
+      const profile = s.prepareHiringProfile(profileOf({ locationCountry, locationTypes, ...area }));
+      for (const job of jobs) assert.equal(s.hiringFitPlaces(s.hiringSummary(job, job.location), profile) !== null, s.locationMatches(job, profile.settings), JSON.stringify([job.location, job.remote, profile.settings]));
     }
   }
-});
-
-test("compiled profile titles agree with search on whole words, abbreviations, symbols and gaps", () => {
-  for (const terms of [["Senior", "C#", "Program Manager", "HR"], ["Engineer", "Équipe", "IT"]]) {
-    const include = s.hiringTitleTest(terms, true);
-    const exclude = s.hiringTitleTest(terms, false);
-    for (const title of ["Sr. Analyst", "C# Developer", "C++ Developer", "Program Delivery Manager",
-      "HR Partner", "Engineering Manager", "Equipe", "IT Lead", "Audit Director"]) {
-      assert.equal(include(title, s.titleNorm(title)), Boolean(s.hasAnyTitle(title, terms).length), title);
-      assert.equal(exclude(title, s.titleNorm(title)), Boolean(s.titleExcludeHits(title, terms).length), title);
-    }
-  }
-});
-
-test("a settings change keeps the last counts up while it is screened, and board changes meanwhile count once", () => {
-  s.hiringStart([src]);
-  const jobs = Array.from({ length: 5001 }, (_, i) => job(i, ""));
-  s.hiringBoard(src, jobs);
-  const first = { profile: profileOf({}, { titleStrong: ["Engineer"] }) };
-  const latest = { profile: profileOf({}, { titleStrong: ["Analyst"] }) };
-  assert.equal(s.hiringEmployerReport(first).total, 5001);
-  timers = [];
-  try {
-    s.screenHiring(latest.profile);
-    s.stepHiringFit(0);
-    assert.ok(s.hiringFit.rest, "still screening");
-    assert.equal(s.hiringFit.jobs.size, 5001, "the last screening stays in use");
-    // The first is new to the board's list and the second has just closed.
-    s.hiringBoard(src, Object.assign([job(0, "", { title: "Analyst" }), job(1, "", { closed: true })], { partial: true }));
-    while (timers.length) timers.shift()();
-    while (!s.stepHiringFit(5));
-    const updated = s.hiringEmployerReport(latest, true);
-    assert.equal(updated.total, 1);
-    assert.equal(updated.cityJobs.get("us/wa/Seattle").size, 1);
-    assert.equal(s.hiringEmployerReport(latest, true).total, 1);
-  } finally {
-    timers = undefined;
-  }
-});
-
-test("choosing a region counts the screened openings only, and a rescan moves the total by what changed", () => {
-  const other = { ...src, slug: "second" };
-  s.hiringStart([src, other]);
-  const profile = profileOf({}, { titleStrong: ["Engineer"] });
-  s.hiringBoard(src, [job(301, ""), job(302, "", { location: "Austin, TX" }), job(303, "", { title: "Nurse" })]);
-  s.hiringBoard(other, [job(304, "")]);
-  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
-  const screened = s.hiringFit.jobs;
-  assert.equal(s.hiringEmployerReport({ nation: "all", region: "us/tx", profile }).total, 1);
-  assert.equal(s.hiringFit.jobs, screened, "no second screening");
-  // The next scan starts: nothing is cleared.
-  s.hiringStart([src, other]);
-  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
-  s.hiringBoard(src, [job(301, ""), job(302, "", { location: "Austin, TX" }), job(305, "")]);
-  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 4);
-  s.hiringBoard(other, []);
-  assert.equal(s.hiringEmployerReport({ nation: "all", profile }).total, 3);
-  assert.equal(s.hiringEmployerReport({ nation: "all", region: "us/tx", profile }).total, 1);
 });
 
 test("Search's counts keep each board's latest result between scans", () => {
@@ -266,21 +156,13 @@ test("Search's counts keep each board's latest result between scans", () => {
   assert.equal(s.boardTally.boards.size, 2);
 });
 
-test("age, pay and travel use compact facts and refresh even when the board size stays fixed", () => {
-  s.hiringStart([src]);
-  const opening = job(1, "2026-06-17", {
-    comp: { low: 150000, high: 155000, currency: "USD" }, body: "We offer equity. Travel up to 10% required."
-  });
-  const profile = profileOf({ ageDays: 1, compFloor: 160000, compFloorExtra: 150000, requireSalaryRange: true, extraEquity: true, travelMax: 20 });
-  s.hiringBoard(src, [opening, job(2, "2026-06-14", { comp: opening.comp, body: opening.body })]);
-  assert.equal(report({ profile }).total, 1);
-  const saved = s.hiring.jobs.get(s.postingIdentity(opening));
-  assert.equal(saved.body, undefined);
-  assert.equal(saved.travelHigh, 10);
-  const wide = profileOf({ ...profile.settings, ageDays: 9999 });
-  assert.equal(s.hiringEmployerReport({ profile: wide }).total, 2);
-  s.hiringBoard(src, [{ ...opening, body: "We offer equity. Travel up to 50% required." }, job(2, "")]);
-  assert.equal(s.hiringEmployerReport({ profile: wide }).total, 0);
+test("a saved mark's pay and travel follow your settings", () => {
+  const body = "We offer equity. Travel up to 10% required.";
+  const fits = (body, settings = {}) => s.hiringFactsMatch(s.hiringSummary(job(1, "", { comp: { low: 150000, high: 155000, currency: "USD" }, body }), "Seattle, WA"),
+    s.prepareHiringProfile(profileOf({ compFloor: 160000, compFloorExtra: 150000, requireSalaryRange: true, extraEquity: true, travelMax: 20, ...settings })));
+  assert.equal(fits(body), true);
+  assert.equal(fits(body, { extraEquity: false }), false);
+  assert.equal(fits("We offer equity. Travel up to 50% required."), false);
 });
 
 test("city focus uses configured places only and respects the map and profile regions", () => {

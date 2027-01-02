@@ -1,4 +1,4 @@
-// Employment type: permanent, contract on payroll, independent contractor or corp to corp, read from
+// Employment type: permanent, contract on payroll, independent contractor, corp to corp or unpaid, read from
 // a posting in the wording used in the United States, Canada and Mexico.
 // Run with: node --test "tests/*.test.mjs"
 import test from "node:test";
@@ -44,6 +44,16 @@ test("words that aren't this job's own terms are ignored", () => {
     "Sell B2B software to corporate clients.", "Atención a clientes persona moral.", "Supervisa la planta de producción.",
     "Classify independent contractor engagements for compliance."
   ]);
+});
+
+test("volunteer and unpaid jobs, not jobs or benefits that mention volunteers", () => {
+  each("volunteer", ["This is a volunteer position.", "This is an unpaid, part-time internship.", "This role is unpaid.", "This is a volunteer (unpaid) role, 5 hours a week.",
+    "Poste bénévole.", "Stage non rémunéré.", "Puesto voluntario.", "Prácticas no remuneradas."]);
+  each("unknown", ["We offer paid volunteer time off.", "Experience refers to paid and unpaid experience, including volunteer work.", "Manage volunteer roles across chapters.",
+    "This is not an unpaid position.", "2 years in a paid or unpaid position.", "Unpaid leave is available.", "Volunteer position experience is welcome."]);
+  for (const title of ["Grant Writer (Volunteer)", "Board Member - Volunteer", "Volunteer - Web Designer", "Unpaid Internship", "HR Coordinator (Volunteer/Remote)", "Writer Intern/Volunteer", "Hospice Volunteer", "Volunteer Firefighter"]) assert.equal(read("", title), "volunteer", title);
+  for (const title of ["Volunteer Coordinator", "Director, Volunteer Programs", "Manager, Volunteer Engagement (Remote)"]) assert.equal(read("", title), "unknown", title);
+  assert.equal(read("", "Program Manager", "Volunteer"), "volunteer");
 });
 
 test("titles and the board's own field", () => {

@@ -72,3 +72,14 @@ test("a previous feed date cannot keep a saved employer posting past the cutoff"
   assert.deepEqual(Array.from(s.visibleCandidates(undefined, 90).main, job => job.url), [recent.url]);
   assert.equal(s.visibleCandidates(undefined, 14).main.length, 0);
 });
+
+test("a saved job without its board gets it back from its address, and leaves when no board in the search is its own", () => {
+  const s = loadScanner(process.env.SCANNER_TEST_HTML || undefined, { exports: ["baseJob", "withBoardNames"] });
+  const job = (source, company, url, extra = {}) => ({ ...s.baseJob(company, "Program Manager", source, url, "Remote", "", "", null, "remote"), ...extra });
+  const kept = s.withBoardNames([
+    job("greenhouse", "Acme Inc", "https://job-boards.greenhouse.io/acme/jobs/1"), job("lever", "x", "https://jobs.lever.co/betaco/2"),
+    job("workable", "Gamma", "https://apply.workable.com/j/3"), job("lever", "gone", "https://jobs.lever.co/gone/4"),
+    job("lever", "kept", "https://jobs.lever.co/kept/5", { boardSlug: "kept" }), job("jobicy", "feed", "https://jobicy.com/jobs/6")
+  ], [{ platform: "greenhouse", slug: "acme" }, { platform: "lever", slug: "BetaCo" }, { platform: "workable", slug: "gamma" }]);
+  assert.equal(kept.map(job => `${job.source}|${job.boardSlug || ""}`).join(), "greenhouse|acme,lever|BetaCo,workable|gamma,lever|kept,jobicy|");
+});
