@@ -585,7 +585,11 @@ Do not paste private resumes, credentials, application drafts, or personal candi
 
 ## License
 
-Source code is licensed under MIT. Documentation and examples are licensed under CC BY 4.0 with attribution to Marco Policani. See `LICENSE.md`.
+Job Boards Scanner is free for noncommercial use and for your own job search, including a search for contract work. The code is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) with an added permission for job seekers.
+
+Career coaches, recruiters, staffing firms and other businesses need a commercial license. [Ask for one here](https://policani.net/contact.html).
+
+Documentation and examples are licensed under CC BY 4.0 with attribution to Marco Policani. Versions released before this change stay under the MIT License. See [LICENSE.md](LICENSE.md).
 
 ## Suggested GitHub Metadata
 
