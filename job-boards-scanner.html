@@ -1166,7 +1166,7 @@
   .an-count { display:inline-block; padding:0 8px; border-radius:999px; background:var(--count-bg); color:var(--amber); font-size:12px; font-weight:700; letter-spacing:0; font-variant-numeric:tabular-nums; }
   .an-link { align-self:flex-start; margin-top:auto; padding:10px 0 0; border:0; background:none; color:var(--accent); font:inherit; font-size:13px; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
   .an-link:hover { color:var(--accent-strong); }
-  .an-foot + .an-link { margin-top:0; }
+  .an-foot + .an-link, .an-link + .an-link { margin-top:0; }
   .an-bar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; padding:5px 0; }
   .an-k { min-width:0; color:var(--ink); font-size:13px; overflow-wrap:anywhere; }
   .an-k small { margin-left:4px; color:var(--muted); font-size:12px; }
@@ -2074,7 +2074,9 @@
   .cfg-lead { margin:0 0 8px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
   .cfg-check-help { margin-left:24px !important; }
   .config-view .cfg-hire { margin-top:18px; }
-  .hire-term { color:var(--muted); font-size:.75rem; }
+  .config-view .cfg-hire .cfg-toggle { max-width:100%; white-space:normal; }
+  #workHome > .cfg-field > .cfg-field:first-child { margin-top:0; }
+  .hire-term { color:var(--muted); font-size:.75rem; white-space:nowrap; }
   .config-view .cfg-check-top { margin-top:0; }
   /* Columns are fractions of the available width. Inside a row, labels, help, and inputs line up across columns. */
   .cfg-cols { display:grid; grid-template-columns:minmax(0, 1fr); column-gap:2.5%; }
@@ -2255,7 +2257,7 @@
     <div class="cfg-top-text">
       <h2 class="cfg-page-title view-title">Configuration</h2>
       <p class="cfg-intro view-intro">Changes save to your active profile in this browser.</p>
-      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Type a job you want under Job titles and press Enter. Check Where &amp; when, then click the play button to start.</p>
+      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Type a job you want under Job titles and press Enter. Check Location &amp; work, then click the play button to start.</p>
     </div>
       <div class="profile-tools">
         <div class="cfg-profile-bar">
@@ -2337,7 +2339,7 @@
   <nav class="cfg-jump" id="cfgJump" aria-label="Configuration sections">
     <a href="#secRole" aria-current="true">Role match<span id="summarysecRole"></span></a>
     <a href="#secStops">Hard stops<span id="summarysecStops"></span></a>
-    <a href="#secWhere">Where &amp; when<span id="summarysecWhere"></span></a>
+    <a href="#secWhere">Location &amp; work<span id="summarysecWhere"></span></a>
     <a href="#secSalary">Salary<span id="summarysecSalary"></span></a>
     <a href="#secSources">Sources<span id="summarysecSources"></span></a>
     <a href="#profileTitle">Profiles &amp; backup</a>
@@ -2427,25 +2429,15 @@
           </div>
         </div>
       </div>
-      <fieldset class="cfg-field cfg-hire">
-        <legend class="cfg-label" title="Check every type you would accept. Jobs that don't state a type stay in. A job that says only contract counts as any kind of contract.">Employment type</legend>
-        <div class="cfg-toggles">
-          <label class="cfg-toggle"><input type="checkbox" id="hireEmployee" checked aria-describedby="hireWarning"> <span>Permanent</span> <span class="hire-term" translate="no">W-2</span></label>
-          <label class="cfg-toggle"><input type="checkbox" id="hireContract" checked aria-describedby="hireWarning"> <span>Contract on payroll</span> <span class="hire-term" translate="no">W-2</span></label>
-          <label class="cfg-toggle"><input type="checkbox" id="hireIndependent" checked aria-describedby="hireWarning"> <span>Independent contractor</span> <span class="hire-term" translate="no">1099</span></label>
-          <label class="cfg-toggle"><input type="checkbox" id="hireCorp" checked aria-describedby="hireWarning"> <span>Corp to corp</span> <span class="hire-term" translate="no">C2C</span></label>
-        </div>
-        <div class="cfg-alert cfg-alert-warning" id="hireWarning" hidden></div>
-      </fieldset>
     </section>
 
     <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
       <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secWhere">Where &amp; when</h3>
+        <h3 class="cfg-section-title" id="secWhere">Location &amp; work</h3>
       </div>
-      <p class="cfg-section-line">Choose where you can work and how recent the posting should be. Check any arrangements you would accept.</p>
+      <p class="cfg-section-line">Choose where you can work and how recent the posting should be. Check every work arrangement and employment type you would accept.</p>
       <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
+        <summary>How this works<span class="sr-only">, Location &amp; work</span></summary>
         <div class="cfg-how-body">
           <p>Country decides which filters appear. United States searches offer states and US time zones. Canada searches offer provinces and territories, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
           <p>Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as "(m/w/d)", is always screened out.</p>
@@ -2514,16 +2506,28 @@
         </div>
       </div>
       <div class="cfg-cols cfg-cols-plain cfg-work-home" id="workHome">
-        <fieldset class="cfg-field">
-          <legend class="cfg-label">Work arrangement</legend>
-          <p class="cfg-lead" id="arrangement-help">Select one or more.</p>
-          <div class="cfg-toggles">
-            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
-          </div>
-          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
-        </fieldset>
+        <div class="cfg-field">
+          <fieldset class="cfg-field">
+            <legend class="cfg-label">Work arrangement</legend>
+            <p class="cfg-lead" id="arrangement-help">Select one or more.</p>
+            <div class="cfg-toggles">
+              <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
+              <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
+              <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
+            </div>
+            <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
+          </fieldset>
+          <fieldset class="cfg-field cfg-hire">
+            <legend class="cfg-label" title="Check every type you would accept. Jobs that don't state a type stay in. A job that says only contract counts as any kind of contract.">Employment type</legend>
+            <div class="cfg-toggles">
+              <label class="cfg-toggle"><input type="checkbox" id="hireEmployee" checked aria-describedby="hireWarning"> <span>Permanent</span> <span class="hire-term" translate="no">W-2</span></label>
+              <label class="cfg-toggle"><input type="checkbox" id="hireContract" checked aria-describedby="hireWarning"> <span>Contract on payroll</span> <span class="hire-term" translate="no">W-2</span></label>
+              <label class="cfg-toggle"><input type="checkbox" id="hireIndependent" checked aria-describedby="hireWarning"> <span>Independent contractor</span> <span class="hire-term" translate="no">1099</span></label>
+              <label class="cfg-toggle"><input type="checkbox" id="hireCorp" checked aria-describedby="hireWarning"> <span>Corp to corp</span> <span class="hire-term" translate="no">C2C</span></label>
+            </div>
+            <div class="cfg-alert cfg-alert-warning" id="hireWarning" hidden></div>
+          </fieldset>
+        </div>
         <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
           <span class="cfg-label" id="homeTitle">Distance from home</span>
           <div class="pin-tools">
@@ -3010,7 +3014,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3083,8 +3087,8 @@ const UI_STRINGS = [
   ["Select at least one role and enter a title for each selected role.", "Sélectionnez au moins un poste et saisissez un intitulé pour chacun.", "Selecciona al menos un puesto y escribe un título para cada uno."],
   ["Use up to 60 roles and 16 entries per field, with up to 100 characters per entry.", "Utilisez au maximum 60 postes et 16 entrées par champ, avec 100 caractères par entrée.", "Usa hasta 60 puestos y 16 entradas por campo, con hasta 100 caracteres por entrada."],
   ["Choose a unique profile name.", "Choisissez un nom de profil unique.", "Elige un nombre de perfil único."],
-  ["Profile saved. Check Where & when, then use the play button to start your search.", "Profil enregistré. Vérifiez Où et quand, puis utilisez le bouton de lecture pour lancer la recherche.", "Perfil guardado. Revisa Dónde y cuándo y usa el botón de reproducir para iniciar la búsqueda."],
-  ["Save your profile, check Where & when and start a search to see openings.", "Enregistrez votre profil, vérifiez Où et quand et lancez une recherche pour voir les offres.", "Guarda tu perfil, revisa Dónde y cuándo e inicia una búsqueda para ver las ofertas."],
+  ["Profile saved. Check Location & work, then use the play button to start your search.", "Profil enregistré. Vérifiez Lieu et mode de travail, puis utilisez le bouton de lecture pour lancer la recherche.", "Perfil guardado. Revisa Lugar y modalidad y usa el botón de reproducir para iniciar la búsqueda."],
+  ["Save your profile, check Location & work and start a search to see openings.", "Enregistrez votre profil, vérifiez Lieu et mode de travail et lancez une recherche pour voir les offres.", "Guarda tu perfil, revisa Lugar y modalidad e inicia una búsqueda para ver las ofertas."],
   ["Examples from earlier searches, before location and other filters", "Exemples de recherches précédentes avant application des filtres", "Ejemplos de búsquedas anteriores antes de aplicar los filtros"],
   // Header and toolbar
   ["Search", "Recherche", "Búsqueda"],
@@ -3391,7 +3395,7 @@ const UI_STRINGS = [
   ["1 active source", "1 source active", "1 fuente activa"],
   ["{#0} active sources", "{0} sources actives", "{0} fuentes activas"],
   ["One match can rule out a job, even with a high score. Use these lists for deal breakers.", "Une seule correspondance peut écarter une offre même bien notée. Réservez ces listes aux critères éliminatoires.", "Una sola coincidencia puede descartar un puesto aunque puntúe alto. Usa estas listas para requisitos indispensables."],
-  ["Choose where you can work and how recent the posting should be. Check any arrangements you would accept.", "Choisissez le lieu et l’ancienneté de l’offre. Cochez tous les modes de travail qui vous conviennent.", "Elige dónde puedes trabajar y la antigüedad de la oferta. Marca todas las modalidades que aceptarías."],
+  ["Choose where you can work and how recent the posting should be. Check every work arrangement and employment type you would accept.", "Choisissez le lieu et l’ancienneté de l’offre. Cochez tous les modes de travail et types d’emploi qui vous conviennent.", "Elige dónde puedes trabajar y la antigüedad de la oferta. Marca todas las modalidades y los tipos de empleo que aceptarías."],
   ["Look for local jobs and remote jobs open to people in this country.", "Trouvez les offres locales et les postes à distance ouverts dans ce pays.", "Busca puestos locales y remotos abiertos a personas de este país."],
   ["Choose the languages you can read. Changing countries resets this choice.", "Choisissez les langues que vous lisez. Un changement de pays réinitialise ce choix.", "Elige los idiomas que puedes leer. Cambiar de país restablece esta opción."],
   ["Select one or more.", "Sélectionnez un ou plusieurs modes.", "Elige una o más modalidades."],
@@ -3418,7 +3422,7 @@ const UI_STRINGS = [
   ["How this works", "Fonctionnement", "Cómo funciona"],
   [", Role match", ", Correspondance du poste", ", Coincidencia del puesto"],
   [", Hard stops", ", Critères éliminatoires", ", Criterios eliminatorios"],
-  [", Where & when", ", Où et quand", ", Dónde y cuándo"],
+  [", Location & work", ", Lieu et mode de travail", ", Lugar y modalidad"],
   [", Salary", ", Salaire", ", Salario"],
   [", Scoring", ", Pointage", ", Puntuación"],
   [", sources", ", sources", ", fuentes"],
@@ -3452,7 +3456,6 @@ const UI_STRINGS = [
   ["Removed {0} from {1}.", "{0} retiré de {1}.", "{0} se quitó de {1}."],
 
   // Configuration: where & when
-  ["Where & when", "Où et quand", "Dónde y cuándo"],
   ["One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.", "Un jour correspond à l'analyse quotidienne ; utilisez sept jours pour rattraper une période. Les fenêtres en heures captent les nouvelles offres entre deux analyses. Les sites qui ne donnent qu'une date de publication, comme Workable, gardent tout ce qui est daté d'aujourd'hui.", "Un día es el escaneo diario; usa siete días cuando haga falta ponerse al corriente. Las ventanas en horas captan ofertas nuevas entre escaneos. Los portales que solo dan la fecha de publicación, como Workable, conservan todo lo fechado hoy."],
   ["Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.",
    "Le pays décide des filtres affichés. Les recherches aux États-Unis proposent les États, les régions métropolitaines et les fuseaux horaires des États-Unis. Les recherches au Canada proposent les provinces et territoires, les régions métropolitaines canadiennes, les fuseaux horaires canadiens (Atlantique et Terre-Neuve compris) et un salaire minimum en dollars canadiens, et acceptent les offres rédigées en français. Les recherches au Mexique proposent les États mexicains, les régions métropolitaines mexicaines, les fuseaux horaires nord-américains et un salaire minimum annuel en pesos, et acceptent les offres rédigées en espagnol. Autre cherche le nom du pays dans le lieu de l'offre. Télétravail, hybride et sur place fonctionnent de la même façon dans chaque pays.",
@@ -3596,7 +3599,7 @@ const UI_STRINGS = [
   ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
   // Help popovers: a bold lead, then the explanation
   ["Start here.", "Commencez ici.", "Empieza aquí."],
-  ["Type a job you want under Job titles and press Enter. Check Where & when, then click the play button to start.", "Saisissez un métier dans Titres de poste et appuyez sur Entrée. Vérifiez Où et quand, puis cliquez sur le bouton de lecture.", "Escribe un puesto en Títulos de puesto y pulsa Intro. Revisa Dónde y cuándo y haz clic en el botón de reproducir."],
+  ["Type a job you want under Job titles and press Enter. Check Location & work, then click the play button to start.", "Saisissez un métier dans Titres de poste et appuyez sur Entrée. Vérifiez Lieu et mode de travail, puis cliquez sur le bouton de lecture.", "Escribe un puesto en Títulos de puesto y pulsa Intro. Revisa Lugar y modalidad y haz clic en el botón de reproducir."],
 
 
 
@@ -3620,7 +3623,7 @@ const UI_STRINGS = [
   // Time ranges once hours are converted (see uiTime)
   ["{#0} h to {#1} h", "{0} h à {1} h", "{0} h a {1} h"],
   ["{0}. m. to {1}. m.", "{0}. m. à {1}. m.", "{0}. m. a {1}. m."],
-  // Where & when layout
+  // Location & work layout
   ["Where", "Où", "Dónde"],
   ["When", "Quand", "Cuándo"],
   ["States and provinces only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.", "Les États et les provinces limitent les postes hybrides et sur place. Cochez Hybride ou Sur place pour les utiliser.", "Los estados y las provincias limitan los puestos híbridos y presenciales. Marca Híbrido o Presencial para usarlos."],
@@ -3776,7 +3779,7 @@ UI_STRINGS.push(
   ["about {0} left", "environ {0} restant", "faltan unos {0}"],
   ["steady pace, below the rate the site refused", "rythme régulier, sous le débit refusé par le site", "ritmo estable, por debajo del que rechazó el sitio"],
   ["the site allows {0} at a time", "le site en accepte {0} à la fois", "el sitio permite {0} a la vez"],
-  ["{#0} postings read. {#1} were posted before your date range, {#2} scored below Review, {#3} hit a hard stop, {#4} were below your salary minimum, {#5} were outside your location, {#6} were over your Travel limit. {#7} Main candidates and {#8} for Review.", "{0} offres lues. {1} publiées avant votre période, {2} sous le score À revoir, {3} écartées par un critère éliminatoire, {4} sous votre salaire minimum, {5} hors de votre lieu, {6} au-delà de votre limite de déplacements. {7} candidats principaux et {8} à revoir.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} por debajo de la puntuación de Revisión, {3} descartadas por un criterio eliminatorio, {4} por debajo de tu salario mínimo, {5} fuera de tu ubicación, {6} por encima de tu límite de viajes. {7} candidatos principales y {8} para revisar."],
+  ["{#0} postings read. {#1} were posted before your date range, {#2} scored below Review, {#3} hit a hard stop, {#4} were below your salary minimum, {#5} were outside your Location & work settings, {#6} were over your Travel limit. {#7} Main candidates and {#8} for Review.", "{0} offres lues. {1} publiées avant votre période, {2} sous le score À revoir, {3} écartées par un critère éliminatoire, {4} sous votre salaire minimum, {5} hors de vos réglages Lieu et mode de travail, {6} au-delà de votre limite de déplacements. {7} candidats principaux et {8} à revoir.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} por debajo de la puntuación de Revisión, {3} descartadas por un criterio eliminatorio, {4} por debajo de tu salario mínimo, {5} fuera de tus ajustes de Lugar y modalidad, {6} por encima de tu límite de viajes. {7} candidatos principales y {8} para revisar."],
   ["{#0} boards not checked {1}", "{0} sites non vérifiés {1}", "{0} portales sin revisar {1}"],
   ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
   ["Starting up", "Démarrage", "Iniciando"],
@@ -4053,7 +4056,7 @@ UI_STRINGS.push(
   ["Within your Travel limit", "Dans votre limite de déplacements", "Dentro de tu límite de viajes"],
   ["Posted before your date range", "Publiées avant votre période", "Publicadas antes de tu periodo"],
   ["Your hard stops", "Vos critères éliminatoires", "Tus criterios eliminatorios"],
-  ["Outside your location", "Hors de votre lieu", "Fuera de tu ubicación"],
+  ["Outside Location & work", "Hors lieu et mode de travail", "Fuera de Lugar y modalidad"],
   ["Below your salary minimum", "Sous votre salaire minimum", "Por debajo de tu salario mínimo"],
   ["Over your Travel limit", "Au-delà de votre limite de déplacements", "Por encima de tu límite de viajes"],
   ["Score below Review", "Score sous À revoir", "Puntuación por debajo de Revisión"],
@@ -11157,7 +11160,7 @@ const RUN_DEFAULTS = {
   tzNewfoundland: true,
   countryPreset: "United States",
   customCountry: "",
-  // States (United States) and provinces or territories (Canada) chosen in Where & when, as
+  // States (United States) and provinces or territories (Canada) chosen in Location & work, as
   // comma-separated codes. Empty means all. Each country keeps its own choice.
   usStates: "",
   caProvinces: "",
@@ -11696,7 +11699,7 @@ const US_STATE_NAMES = {
   tx: "texas", ut: "utah", vt: "vermont", va: "virginia", wa: "washington",
   wv: "west virginia", wi: "wisconsin", wy: "wyoming", dc: "district of columbia"
 };
-// Country (Configuration > Where & when). The United States, Canada and Mexico each bring their own states or
+// Country (Configuration > Location & work). The United States, Canada and Mexico each bring their own states or
 // provinces, metro areas, time zones, pay currency and test of where a job hires; any other country
 // is matched by name in the job's location.
 const CA_PROVINCE_NAMES = {
@@ -11743,7 +11746,7 @@ const NATIONS = {
   ca: { name: "Canada", short: "Canada", adjective: "Canadian", currency: "CAD", regions: CA_PROVINCE_NAMES, aliases: CA_PROVINCE_ALIASES, regionWords: ["province or territory", "provinces and territories"], inputId: "caProvinces" },
   mx: { name: "Mexico", short: "Mexico", adjective: "Mexican", currency: "MXN", regions: MX_STATE_NAMES, display: MX_STATE_DISPLAY, aliases: MX_STATE_ALIASES, regionWords: ["state", "states"], inputId: "mxStates" }
 };
-// Posting languages (Where & when, under Country): the languages a kept posting may be written in.
+// Posting languages (Location & work, under Country): the languages a kept posting may be written in.
 // An empty setting means the country's own languages.
 const POSTING_LANGUAGES = { en: "English", fr: "French", es: "Spanish" };
 const NATION_LANGUAGES = { us: ["en"], ca: ["en", "fr"], mx: ["en", "es"] };
@@ -13864,7 +13867,10 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (bodyExcludeHits.length) return finish("suppressed", "body exclude: " + bodyExcludeHits[0]);
 
   const hireStop = settings.hireTypes ? hireMismatch(hireNow(), settings.hireTypes) : "";
-  if (hireStop) return finish("suppressed", "employment type: " + hireStop);
+  if (hireStop) {
+    stop = "type"; // set under Location & work, so the scan flow counts it there
+    return finish("suppressed", "employment type: " + hireStop);
+  }
 
   // Checks after the hard stops: salary, location, travel. The salary minimum is in the country's
   // dollars (US dollars outside Canada), so pay posted in another currency is not compared with it.
@@ -15097,7 +15103,7 @@ function restoreTallies() {
     if (typeof key === "string" && !boardTally.boards.has(key)) setBoardTally(key, Array.from(saved.counts.subarray(i * width, (i + 1) * width)));
   });
 }
-const DROP_STATS = { hard: "dropHard", place: "dropPlace", pay: "dropPay", travel: "dropTravel", score: "dropScore" };
+const DROP_STATS = { hard: "dropHard", place: "dropPlace", type: "dropPlace", pay: "dropPay", travel: "dropTravel", score: "dropScore" };
 // The scan flow's one-word labels (when the full ones don't fit) and its short counts: 7.4k, 77k, 1.2M.
 function shortCount(n) {
   n = Math.round(n);
@@ -15151,7 +15157,7 @@ const scanDash = (() => {
     const parts = [], nodes = [];
     let counts = { read:0, old:0, inRange:0, hard:0, place:0, pay:0, travel:0, score:0, main:0, review:0 };
     const PILES = ["old", "score", "hard", "pay", "place", "travel"];
-    const FULL = ["Posted before your date range", "Score below Review", "Your hard stops", "Below your salary minimum", "Outside your location", "Over your Travel limit", "Review"];
+    const FULL = ["Posted before your date range", "Score below Review", "Your hard stops", "Below your salary minimum", "Outside Location & work", "Over your Travel limit", "Review"];
     const SHORT = ["Age", "Score", "Exclusions", "Pay", "Location", "Travel", "Review"];
     const postsBy = boardTally.platforms; // postings on each platform's boards, as last read
     const queue = [0, 0, 0, 0, 0, 0, 0]; // new postings per pool not yet drawn (below 0: drawn ahead of the count)
@@ -15959,7 +15965,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     const n = boardTally.sum;
     flow.update({ read:n.fetched, old:n.stale, inRange:n.analyzed, hard:n.dropHard, place:n.dropPlace, pay:n.dropPay,
       travel:n.dropTravel, score:n.dropScore, main:n.main, review:n.review }, scan);
-    set(els.dFlowText, `${fmt(n.fetched)} postings read. ${fmt(n.stale)} were posted before your date range, ${fmt(n.dropScore)} scored below Review, ${fmt(n.dropHard)} hit a hard stop, ${fmt(n.dropPay)} were below your salary minimum, ${fmt(n.dropPlace)} were outside your location, ${fmt(n.dropTravel)} were over your Travel limit. ${fmt(n.main)} Main candidates and ${fmt(n.review)} for Review.`);
+    set(els.dFlowText, `${fmt(n.fetched)} postings read. ${fmt(n.stale)} were posted before your date range, ${fmt(n.dropScore)} scored below Review, ${fmt(n.dropHard)} hit a hard stop, ${fmt(n.dropPay)} were below your salary minimum, ${fmt(n.dropPlace)} were outside your Location & work settings, ${fmt(n.dropTravel)} were over your Travel limit. ${fmt(n.main)} Main candidates and ${fmt(n.review)} for Review.`);
   }
   // Analytics: the line under Scanner health (postings read and board checks all time in this browser,
   // postings read today, boards an hour and the next scan) and Posting age when found; then the Search
@@ -18289,9 +18295,9 @@ function lostTitleMatches(suppressed) {
     const after = prefix => why.startsWith(prefix) ? why.slice(prefix.length) : "";
     const [label, term] = q.stop === "pay" ? [/required/.test(why) ? "No salary range posted" : "Salary below your minimum", ""]
       : q.stop === "place" ? [/work arrangement or (?:metro|location)/.test(why) ? "Work arrangement or location" : "Location outside your area", ""]
+      : q.stop === "type" ? ["Employment type", after("employment type: ")]
       : q.stop === "travel" ? ["More travel than your limit", ""]
       : after("employer exclude: ") ? ["Employer exclusion", after("employer exclude: ")]
-      : after("employment type: ") ? ["Employment type", after("employment type: ")]
       : after("body exclude: ") ? ["Description exclusion", after("body exclude: ")]
       : ["Title exclusion", after("title exclude: ")];
     const g = groups.get(label) || groups.set(label, { n: 0, terms: new Map() }).get(label);
@@ -18376,7 +18382,7 @@ function heldCard(review, mainAt, fmt) {
 }
 function lostCard(lost, fmt) {
   const rows = lost.map(g => ({ label: g.label, n: g.n, cls: "is-quiet", sub: g.terms.map(([t, c]) => `${t} ${fmt(c)}`).join(" · ") }));
-  return `<section class="dash-card" aria-labelledby="anLost"><div class="dash-head"><h4 id="anLost">Title matches you lost</h4><p>Postings whose title matched, then a later check set aside. Latest scan.</p></div>${anBars(rows, "quiet")}<button type="button" class="an-link" data-goto="secStops">Hard stops</button></section>`;
+  return `<section class="dash-card" aria-labelledby="anLost"><div class="dash-head"><h4 id="anLost">Title matches you lost</h4><p>Postings whose title matched, then a later check set aside. Latest scan.</p></div>${anBars(rows, "quiet")}<button type="button" class="an-link" data-goto="secStops">Hard stops</button><button type="button" class="an-link" data-goto="secWhere">Location &amp; work</button></section>`;
 }
 function nearCard(near, mainAt, fmt) {
   const rows = near.map(({ job, score, short, missed }) => {
@@ -19075,7 +19081,7 @@ function hiringFactsMatch(job, profile) {
   return settings.compFloorExtra > 0 && job.payHigh >= settings.compFloorExtra &&
     Boolean((job.equity && settings.extraEquity) || (job.bonus && settings.extraBonus));
 }
-// The places in a posting that pass Where & when, or null when the opening does not. Each place is
+// The places in a posting that pass Location & work, or null when the opening does not. Each place is
 // checked alone, so an included city does not bring the posting's other cities onto the map.
 function hiringFitPlaces(job, profile, verdict) {
   const { settings, places } = profile;
@@ -22273,16 +22279,15 @@ function updateConfigSummary() {
   const exclusions = lines("titleExclude").length + lines("bodyExclude").length + lines("employerExclude").length;
   const off = platformsOff();
   const enabled = sources.filter(src => !off.has(src.platform)).length;
-  const stops = [exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`];
   const hires = HIRE_TYPES.filter(([, id]) => $(id).checked).length;
-  if (hires < HIRE_TYPES.length) stops.push(`${hires} of ${HIRE_TYPES.length} employment types`);
-  const location = [country, work.join(", ") || "No arrangement selected", ageLabel(age)];
+  const location = [country, work.join(", ") || "No arrangement selected",
+    hires < HIRE_TYPES.length ? `${hires} of ${HIRE_TYPES.length} employment types` : "", ageLabel(age)];
   const pay = [minPay ? floor.selectedOptions[0]?.textContent : "No minimum"];
   if (extraPay && !$("extraPayNote").textContent) pay.push(lower.selectedOptions[0]?.textContent + " " + uiText("with extra pay"));
   if ($("requireSalaryRange").checked) pay.push("Pay range required");
   const summaries = {
     Role: titleCount === 0 ? "Add a title" : titleCount === 1 ? "1 title" : `${titleCount} titles`,
-    Stops: stops.join(" · "),
+    Stops: exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`,
     Where: location.filter(Boolean).join(" · "),
     Salary: pay.join(" · "),
     Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`
@@ -22294,7 +22299,7 @@ function updateConfigSummary() {
     Near: near?.text || (near?.rings || []).map(ring => ring.name + " " + ring.distance).join(" · "),
     Salary: minPay ? floor.selectedOptions[0]?.textContent : "",
     When: travelLimit() < 100 ? travelLimitLabel(travelLimit()) : "",
-    Stops: exclusions + HIRE_TYPES.length - hires ? String(exclusions + HIRE_TYPES.length - hires) : ""
+    Stops: exclusions ? String(exclusions) : ""
   };
   for (const [key, value] of Object.entries(quick)) {
     for (const label of document.querySelectorAll('[data-quick="' + key + '"]')) {
@@ -25560,7 +25565,7 @@ async function saveResumeProfile(scan = false) {
       return;
     }
     loadProfile(profile);
-    status.textContent = uiText("Profile saved. Check Where & when, then use the play button to start your search.");
+    status.textContent = uiText("Profile saved. Check Location & work, then use the play button to start your search.");
     $("resumePanel").classList.remove("welcome");
     $("resumeHeading").textContent = uiText("Import a resume");
     $("resumeManual").hidden = true;

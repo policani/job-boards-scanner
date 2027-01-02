@@ -41,6 +41,7 @@ test("Title matches you lost: only title matches a later check set aside, groupe
     q("pay", "posted salary range is below the selected minimum"), q("pay", "salary range required"),
     q("hard", "title exclude: intern"), q("hard", "title exclude: intern"), q("hard", "title exclude: associate"),
     q("hard", "employer exclude: Acme"), q("hard", "body exclude: clearance"), q("travel", "more travel than your Travel limit"),
+    q("type", "employment type: corp to corp"),
     q("score", "below the Review queue score"), q("place", "outside the selected states", ""),
   ]);
   const by = Object.fromEntries(lost.map(g => [g.label, g]));
@@ -53,7 +54,8 @@ test("Title matches you lost: only title matches a later check set aside, groupe
   assert.deepEqual(plain(by["Employer exclusion"].terms), [["Acme", 1]]);
   assert.deepEqual(plain(by["Description exclusion"].terms), [["clearance", 1]]);
   assert.equal(by["More travel than your limit"].n, 1);
-  assert.equal(lost.reduce((n, g) => n + g.n, 0), 11, "jobs that only scored too low are not counted");
+  assert.deepEqual(plain(by["Employment type"].terms), [["corp to corp", 1]]);
+  assert.equal(lost.reduce((n, g) => n + g.n, 0), 12, "jobs that only scored too low are not counted");
 });
 
 test("Near misses: Review jobs within 5 points of Main, closest first, with what they missed", () => {

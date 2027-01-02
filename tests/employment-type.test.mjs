@@ -64,7 +64,7 @@ test("a job is screened out only when it states a type and you accept none of th
     { scoreMain: 60, scoreReview: 30, compFloor: 170000, locationCountry: "United States", locationTypes: { remote: true }, travelMax: 100, ...(hireTypes ? { hireTypes } : {}) }, criteria, stats);
   const noCorp = ["employee", "payroll", "independent"];
   const out = run("Corp-to-corp only.", noCorp);
-  assert.deepEqual([out.bucket, out.stop, out.reason], ["suppressed", "hard", "employment type: corp to corp"]);
+  assert.deepEqual([out.bucket, out.stop, out.reason], ["suppressed", "type", "employment type: corp to corp"]);
   for (const body of ["This is a 12-month contract.", "Open to W2 or C2C.", "We build great software.", "No C2C."]) assert.equal(run(body, noCorp).bucket, "main", body);
   assert.equal(run("This is a 12-month contract.", ["employee"]).reason, "employment type: contract");
   assert.equal(run("Corp-to-corp only.").bucket, "main");

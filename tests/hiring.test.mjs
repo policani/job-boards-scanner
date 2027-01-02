@@ -139,7 +139,7 @@ test("Posted within stretched for a day-dated board still counts as the current 
   assert.equal(r.awaiting, 0);
 });
 
-test("Where & when keeps included cities, drops excluded ones, and leaves remote roles alone", () => {
+test("Location & work keeps included cities, drops excluded ones, and leaves remote roles alone", () => {
   s.hiringStart([src]);
   s.hiringBoard(src, [
     job(1, "", { remote: "hybrid", secondaryLocations: ["Tacoma, WA", "Austin, TX", "Toronto, ON, Canada"] }),

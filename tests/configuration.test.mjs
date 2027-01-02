@@ -1,4 +1,4 @@
-// Configuration layout (2027-01-01): field order in Where & when, the extra-pay minimum behind
+// Configuration layout (2027-01-01): field order in Location & work, the extra-pay minimum behind
 // Advanced, and the removed scan hours and connection limit.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,14 +11,20 @@ const at = text => {
   return i;
 };
 
-test("Where & when runs Country, States, Work arrangement, Distance from home", () => {
-  const order = ['id="nationToggle"', 'id="regionField"', 'id="locRemote"', 'id="homeField"', 'id="timingFields"'].map(at);
+test("Location & work runs Country, States, Work arrangement, Employment type, Distance from home", () => {
+  const order = ['id="nationToggle"', 'id="regionField"', 'id="locRemote"', 'id="hireEmployee"', 'id="homeField"', 'id="timingFields"'].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
 });
 
-test("Work arrangement and Distance from home share one row", () => {
+test("Hard stops holds only exclusion lists", () => {
+  const stops = html.slice(at('id="secStops"'), at('id="secWhere"'));
+  assert.doesNotMatch(stops, /type="checkbox"/);
+  for (const id of ["titleExclude", "bodyExclude", "employerExclude"]) assert.ok(stops.includes(`id="${id}"`), id);
+});
+
+test("Work arrangement and Employment type share a row with Distance from home", () => {
   const row = html.slice(at('id="workHome"'), at('id="timingFields"'));
-  for (const id of ["locRemote", "locHybrid", "locOnsite", "homeCity", "homeHybrid", "homeOnsite", "homeCanvas"]) assert.ok(row.includes(`id="${id}"`), id);
+  for (const id of ["locRemote", "locHybrid", "locOnsite", "hireEmployee", "hireCorp", "homeCity", "homeHybrid", "homeOnsite", "homeCanvas"]) assert.ok(row.includes(`id="${id}"`), id);
 });
 
 test("the lower minimum with extra pay sits under Advanced, closed by default", () => {
