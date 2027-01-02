@@ -22279,6 +22279,7 @@ function updateConfigSummary() {
   const exclusions = lines("titleExclude").length + lines("bodyExclude").length + lines("employerExclude").length;
   const off = platformsOff();
   const enabled = sources.filter(src => !off.has(src.platform)).length;
+  const stops = [exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`];
   const hires = HIRE_TYPES.filter(([, id]) => $(id).checked).length;
   const location = [country, work.join(", ") || "No arrangement selected",
     hires < HIRE_TYPES.length ? `${hires} of ${HIRE_TYPES.length} employment types` : "", ageLabel(age)];
@@ -22287,7 +22288,7 @@ function updateConfigSummary() {
   if ($("requireSalaryRange").checked) pay.push("Pay range required");
   const summaries = {
     Role: titleCount === 0 ? "Add a title" : titleCount === 1 ? "1 title" : `${titleCount} titles`,
-    Stops: exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`,
+    Stops: stops.join(" · "),
     Where: location.filter(Boolean).join(" · "),
     Salary: pay.join(" · "),
     Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`
