@@ -65,3 +65,23 @@ const kept = [
 for (const [text, want] of kept) {
   test(`still reads: ${text}`, () => assert.deepEqual(range(text), want));
 }
+
+test("benefits that end just before the pay line do not hide the pay", () => {
+  assert.deepEqual(range("medical, dental, and vision benefits; and wellness stipends. Compensation Range $135,000—$160,000 USD"), [135000, 160000]);
+  assert.deepEqual(range("Remote work flexibility and home office stipends Starting Pay Range $143,000—$164,000 USD"), [143000, 164000]);
+  assert.deepEqual(range("health insurance, and 401(k)). Pay range: $165,000-$185,000"), [165000, 185000]);
+  assert.deepEqual(range("contingent on future funding. Salary: $70,000 - $85,000"), [70000, 85000]);
+});
+
+test("benefits, budgets and bonuses are still not pay", () => {
+  assert.equal(parseComp("Relocation compensation: $20,000 - $30,000 for eligible moves."), null);
+  assert.equal(parseComp("You will manage revenue of $150,000 - $250,000 per account."), null);
+  assert.equal(parseComp("We closed our funding. $200,000 - $400,000 grants go to partners. Our budget grew."), null);
+  assert.equal(parseComp("Experience scaling approximately $50K-$250K+ per month in paid media across channels."), null);
+});
+
+test("a salary-sized range beside 'hourly' or 'weekly' is a yearly figure", () => {
+  assert.deepEqual(range("Employment Type: Full-Time | Hourly, Nonexempt Compensation: $90,000–$98,000 Annualized Base + Overtime"), [90000, 98000]);
+  assert.deepEqual(range("Base Salary/Hourly Range for this position is: $123,000 to $184,600 annually"), [123000, 184600]);
+  assert.deepEqual(range("Hourly pay: $50 - $60 per hour"), [104000, 124800]);
+});

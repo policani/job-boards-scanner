@@ -2993,7 +2993,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.6</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-02" translate="no">2027-01-02</time><span translate="no">.7</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -12925,6 +12925,18 @@ const PAY_OTHER_MONEY_RX = /\b(?:stipends?|allowances?|reimburs\w*|one[- ]time|s
 // ("$125,000 + sign-on bonus"); words that describe the figure itself (ARR, funding) always do.
 // Neither counts when the word starts the next label ("$180,000-235,000 Signing Bonus: $10,000").
 const PAY_OTHER_AFTER_RX = /^(?:[^.+]{0,12}?\b(?:stipends?|allowances?|one[- ]time|signing|sign[- ]on|referral|relocation)|[^.]{0,12}?\b(?:revenue|arr|funding|valuation|budgets?|per (?:employee|ee|family|person)))\b(?![^.:$]{0,15}:)/i;
+// Benefits often run straight into the pay line: "wellness stipends. Compensation Range $135,000",
+// "home office stipends Starting Pay Range $143,000". Only the figure's own phrase is checked for
+// money that is not pay: from the last sentence end, or from a capitalized pay label that follows a
+// lowercase word. Without a pay word in that phrase, everything before the figure still counts.
+const PAY_PHRASE_START_RX = /[.;!?)\]•·|]\s+|\n|[a-z]\s+(?=(?:(?:Starting|Base|Annual|Total|Target|Expected|Estimated|Hourly|Cash)\s+)*(?:Salary|Compensation|Pay|Wages?)\b)/g;
+const PAY_LABEL_RX = /\b(?:salary|salaries|compensation|pay|wages?|ote)\b/i;
+function payPhrase(before) {
+  let start = 0;
+  for (const m of before.matchAll(PAY_PHRASE_START_RX)) start = m.index + m[0].length;
+  const own = before.slice(start);
+  return PAY_LABEL_RX.test(own) ? own : before;
+}
 const PAY_FOREIGN_BEFORE_RX = /(?:[£€¥₹]|\b(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b|\b[ca]\$)\s*$/i;
 const PAY_FOREIGN_AFTER_RX = /^\s*(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b/i;
 // In a Canada search, Canadian dollars are the home currency and US dollars are kept as posted.
@@ -12983,7 +12995,7 @@ function parseComp(text, from = "description") {
   const foreignBefore = home === "CAD" ? PAY_FOREIGN_BEFORE_CA_RX : home === "MXN" ? PAY_FOREIGN_BEFORE_MX_RX : PAY_FOREIGN_BEFORE_RX;
   const foreignAfter = home === "CAD" ? PAY_FOREIGN_AFTER_CA_RX : home === "MXN" ? PAY_FOREIGN_AFTER_MX_RX : PAY_FOREIGN_AFTER_RX;
   const notPay = (before, after) => foreignBefore.test(before) || foreignAfter.test(after) ||
-    PAY_SCALE_AFTER_RX.test(after) || PAY_OTHER_MONEY_RX.test(before.slice(-40)) || PAY_OTHER_AFTER_RX.test(after);
+    PAY_SCALE_AFTER_RX.test(after) || PAY_OTHER_MONEY_RX.test(payPhrase(before).slice(-40)) || PAY_OTHER_AFTER_RX.test(after);
   // Another country's dollars or pesos are read as not pay; US dollars are kept as posted everywhere.
   const otherDollar = currency => Boolean(currency) && currency !== home && currency !== "USD";
   const payContext = s => PAY_CONTEXT_RX.test(s) || (home === "MXN" && PAY_CONTEXT_ES_RX.test(s));
@@ -12991,7 +13003,9 @@ function parseComp(text, from = "description") {
   // marked: the figures carry a currency ("$", "USD"), which makes them more surely pay than bare
   // numbers beside pay words.
   const keep = (lowRaw, highRaw, period, display, context, single, currency = "", marked = true) => {
-    const per = PAY_PER_YEAR[period || "year"];
+    // "Hourly, nonexempt. Compensation: $90,000-$98,000" and "$60,000-$150,000 with weekly pay" are
+    // yearly figures: a salary-sized amount cannot be for an hour, a day or a week.
+    const per = ["hour", "day", "week"].includes(period) && lowRaw >= 15000 && highRaw * PAY_PER_YEAR[period] > maxPay ? 1 : PAY_PER_YEAR[period || "year"];
     const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
     if (!(low >= 15000 && high <= maxPay && high >= low)) return false;
     found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from, context, single, marked });
@@ -17179,6 +17193,8 @@ function employerBoardUrl(job) {
       return /^[a-z0-9-]+\.careerplug\.com$/.test(host) && /^\/jobs\/\d+/.test(path) ? origin + "/jobs" : null;
     case "applicantpro":
       return /^[a-z0-9-]+\.applicantpro\.com$/.test(host) && /^\/jobs\/\d+\.html$/.test(path) ? origin + "/jobs/" : null;
+    case "isolvedhire":
+      return /^[a-z0-9-]+\.isolvedhire\.com$/.test(host) && /^\/jobs\/\d+\.html$/.test(path) ? origin + "/jobs/" : null;
     case "jazzhr":
       return /^[a-z0-9-]+\.applytojob\.com$/.test(host) && /^\/apply\/[a-z0-9]+/i.test(path) ? origin + "/" : null;
     case "paylocity":

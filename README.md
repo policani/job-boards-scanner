@@ -236,6 +236,11 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
 
+**January 2, 2027 (Build 2027-01-02.7: more posted pay is read).**
+
+- Pay is no longer missed when a benefit sits right before it, as in "wellness stipends. Compensation Range $135,000 - $160,000".
+- A salary beside the word "hourly" or "weekly", as in "Base Salary/Hourly Range: $123,000 to $184,600", is read as the full yearly range.
+
 **January 2, 2027 (Build 2027-01-02.6: simpler profiles).**
 
 - The top of Configuration has the **Active profile** menu and one button, **Edit profiles**, which lists your profiles to rename, delete, switch or add to. **Profiles & backup** shows the same list.
