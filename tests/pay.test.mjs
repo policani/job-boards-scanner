@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadScanner } from "./scanner-sandbox.mjs";
 
-const { parseComp } = loadScanner(undefined, { exports: ["parseComp"] });
+const { parseComp, payRange } = loadScanner(undefined, { exports: ["parseComp", "payRange"] });
 const range = text => { const c = parseComp(text); return c ? [c.low, c.high] : null; };
 
 test("Colorado's pay law number is not read as pay (Ping Identity posting)", () => {
@@ -84,4 +84,22 @@ test("a salary-sized range beside 'hourly' or 'weekly' is a yearly figure", () =
   assert.deepEqual(range("Employment Type: Full-Time | Hourly, Nonexempt Compensation: $90,000–$98,000 Annualized Base + Overtime"), [90000, 98000]);
   assert.deepEqual(range("Base Salary/Hourly Range for this position is: $123,000 to $184,600 annually"), [123000, 184600]);
   assert.deepEqual(range("Hourly pay: $50 - $60 per hour"), [104000, 124800]);
+});
+
+test("a period that belongs to a bonus is not the salary's period", () => {
+  for (const [text, low, high] of [
+    ["Compensation: $72,500 - $80,000 salary + monthly bonus", 72500, 80000],
+    ["Base salary $60,000-$75,000 plus monthly commissions", 60000, 75000],
+    ["Pay: $45,000 with quarterly reviews and monthly performance bonuses", 45000, 45000]
+  ]) { const c = parseComp(text); assert.deepEqual([c?.low, c?.high], [low, high], text); }
+  assert.equal(parseComp("Salary: $6,000 - $7,000 monthly").low, 72000);
+  assert.equal(parseComp("Pay: $30 - $35 hourly").low, 62400);
+});
+
+test("a board's yearly pay field holding short figures means thousands", () => {
+  assert.deepEqual([payRange(80, 90, "year").low, payRange(80, 90, "year").high], [80000, 90000]);
+  assert.match(payRange(105, 160, "year").display, /105,000/);
+  assert.equal(payRange(1, 2, "year"), null);
+  assert.equal(payRange(70, 85, "hour").low, 145600);
+  assert.equal(payRange(70000, 85000, "year").low, 70000);
 });

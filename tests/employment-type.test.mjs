@@ -90,3 +90,17 @@ test("every term in the tooltips is recognized", () => {
       for (const term of terms.split(", ")) if (!s.hireTypesOf({ title: "", body: term }).includes(type)) missed.push(`${country} ${type}: ${term}`);
   assert.deepEqual(missed, []);
 });
+
+test("recruiting notices, contract dates and trades are not this job's terms (Build 2027-01-02.8)", () => {
+  assert.equal(read("We reserve the right to hire any candidates sent unsolicited and will not pay any fees.", undefined, "Full-time"), "employee");
+  assert.equal(read("Certification within 12 months of contract award."), "unknown");
+  assert.equal(read("Scale our workforce, including 1099 and part-time supply."), "unknown");
+  assert.equal(read("Use existing resources (1099 pool, PRN) to meet demand."), "unknown");
+  assert.equal(read("Run projects in the field.", "Project Manager - Electrical Contractor", "Full-time"), "employee");
+  assert.equal(read("Lead the project team.", "Federal Program Manager", "Contingent on Award"), "unknown");
+  // The same words as real terms still count.
+  assert.equal(read("Right to hire after six months, W2 or 1099 contractor basis.", "Program Manager (Contract)").includes("payroll"), true); assert.equal(read("This is a temp to hire role."), "payroll+independent+corp");
+  assert.equal(read("Pay is $60 an hour on 1099."), "independent");
+  assert.equal(read("Six months.", "Project Manager - Contractor"), "payroll+independent+corp");
+  assert.equal(read("This is a 6 month contract position."), "payroll+independent+corp");
+});

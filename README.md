@@ -4,7 +4,7 @@
 
 Job Boards Scanner works like a reverse image search, but for jobs. It searches more than 900,000 openings worldwide, straight from employers. Upload your resume to see which ones match your experience, then refine the search as you work through them.
 
-The openings come from more than 38,000 hiring sources across 12 platforms, including Greenhouse, Lever, Ashby, SmartRecruiters, Workable, ADP and Get on Board, with three optional aggregate boards. Each opening is scored against what you're looking for.
+The openings come from more than 43,000 hiring sources across 12 platforms, including Greenhouse, Lever, Ashby, SmartRecruiters, Workable, ADP and Get on Board, with three optional aggregate boards. Each opening is scored against what you're looking for.
 
 The scanner reads public employer boards and open job feeds. When it verifies a feed listing on the employer's board, it uses the employer's application link. Continuous Scan keeps checking while the tab is open and awake, until you click Stop. From any result, choose **Read** beside **Apply** to review the job in place or copy a brief. You can also export the full shortlist as CSV.
 
@@ -126,7 +126,7 @@ The app can fetch postings from public job-board endpoints for:
 - Arbeitnow (jobs across Europe, many in Germany)
 - Jobicy (remote jobs worldwide; asks you to sign up before it opens the employer's application)
 
-The public scanner and the personal build share one catalog of 38,475 default sources, including 38,471 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
+The public scanner and the personal build share one catalog of 43,537 default sources, including 43,533 employer job boards worldwide. Your location and other filters apply to postings from those boards. Scan time depends on your connection and how quickly each board answers. For a faster, focused search, replace the source list with the companies you care about.
 
 ## Source Catalog
 
@@ -140,6 +140,8 @@ The November 29 expansion adds 27,970 employer board identifiers across seven su
 - 2,368 from the November 5 [Latmay ATS Career Page URLs](https://huggingface.co/datasets/latmay/ats-career-page-urls), CC BY 4.0, cross-checked against the [company-dataset board export](https://github.com/pa-nuzz/company-dataset/tree/8304904b7cdcca7ef1dccd3694da48c483b47f77/data/output).
 
 The December 4 ADP addition adds 2,119 ADP Workforce Now career centers with open jobs in the December 4 [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+The January 2, 2027 refresh adds 5,062 boards with open jobs in that day's [Stapply Data](https://data.stapply.ai/) tenant status snapshot, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): Greenhouse 830, Ashby 771, Lever 107, Rippling 661, Recruitee 204, Breezy HR 286 and ADP 2,203.
 
 The December 1 Rippling addition adds 1,564 Rippling boards, each checked that day for open jobs in the United States or open to remote work. The board names come from the [career-ops](https://github.com/career-ops-hq/career-ops) Rippling board list (MIT) and from Rippling careers-page addresses in the [Internet Archive](https://web.archive.org/) index.
 
@@ -235,6 +237,14 @@ Before the catalog expansion, the November 27, 2026 check found postings on 6,70
 ## Updates
 
 The build number at the bottom of the page, such as **Build 2026-12-07.5**, names the release you are running. The public download and the hosted page show the same build.
+
+**January 2, 2027 (Build 2027-01-02.8: remote jobs read correctly more often, and 5,062 more employers).** The scanner was checked against 3,000 postings read from employers' own boards.
+
+- A job whose location or board setting says Remote is no longer marked hybrid or onsite because of a company-wide office policy, a rule for people who live near an office, or an optional office. A requirement about the job itself still counts.
+- "Anywhere" and "Distributed" locations read as remote, and so does a title that says Remote. "Not a remote position" no longer reads as remote.
+- "$72,500 - $80,000 salary + monthly bonus" is yearly pay, not monthly. A yearly pay field holding 80 and 90 means $80,000 - $90,000.
+- "We reserve the right to hire", "months of contract award", "1099 pool" and "Electrical Contractor" no longer make a job contract work.
+- 5,062 employer boards with open jobs were added from today's Stapply Data snapshot.
 
 **January 2, 2027 (Build 2027-01-02.7: more posted pay is read).**
 
